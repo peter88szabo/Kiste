@@ -20,6 +20,7 @@ OUT ?= results
 JOBS ?= 2
 .PHONY: all run compare leuven study controls rates list species check test debug clean demo plots bundle
 .PHONY: campaign reports convergence pack-results forcing verify-campaign bulk-check
+.PHONY: paper paper-runs paper-assets check-paper
 all: $(BUILD)/kiste
 
 $(GEN)/.ready: model/mcm_latest_export.eqn model/kiste.eqn model/kiste.kpp tools/prepare_mechanism.py tools/generate.py
@@ -89,6 +90,28 @@ verify-campaign:
 # Fixed study design for the two cross-run reports. Individual targets
 # above and the Python CLI accept changes to mechanisms and forcing.
 CHAMBER = $(PYTHON) kiste.py --exe $(BUILD)/kiste --jobs $(JOBS)
+# The paper uses the standard runs plus an independent loss budget and a
+# repeat of all 73 perturbations with the nominal instead of inferred doses.
+paper-runs: all
+	$(CHAMBER) --out "$(OUT)/peroxy_fates" --no-plots --models mcm novelli_mcm m0 m1 m2 m3 lim1 lim2 lim2_ucc \
+	    --species ISOPAO2 ISOPBO2 CISOPAO2 ISOPCO2 ISOPDO2 CISOPCO2 NO3 NO HO2 ISOP34O2
+	$(CHAMBER) --out "$(OUT)/nominal_sensitivity" --no-plots --doses logged --models lim1 lim2 lim2_fig3 --study lim1 lim2
+	$(CHAMBER) --out "$(OUT)/nominal_controls" --no-plots --doses logged --models lim2 constant_c1 constant_c4 native_ratio
+	$(PYTHON) -m tools.peroxy_fates --out "$(OUT)"
+	$(PYTHON) -m tools.verify_campaign --out "$(OUT)" --paper
+
+# Reference edition. Typesetting only needs the checked-in TeX files and
+# figure PDFs. The aggregate CSV files suffice to regenerate the assets.
+paper-assets:
+	$(PYTHON) -m tools.paper_assets
+check-paper:
+	$(PYTHON) -m tools.paper_assets --check
+paper:
+	mkdir -p "$(BUILD)/paper"
+	cd report && latexmk -pdf -halt-on-error -interaction=nonstopmode -outdir="$(abspath $(BUILD)/paper)" kiste.tex
+	cp "$(BUILD)/paper/kiste.pdf" report/kiste.pdf
+	$(PYTHON) -m tools.pack_paper
+
 campaign: all
 	$(CHAMBER) --out "$(OUT)/study" --study lim1 lim2
 	$(CHAMBER) --out "$(OUT)/leuven" --models m2 m3 lim1 lim2

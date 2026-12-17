@@ -11,6 +11,13 @@
 !/results/reports/oh_regeneration.csv
 !/results/reports/python_comparison.csv
 !/results/reports/shift_exchange.csv
+!/results/reports/peroxy_fates.csv
+!/results/nominal_sensitivity/sensitivity_scores.csv
+!/results/nominal_sensitivity/lim1/sensitivity.csv
+!/results/nominal_sensitivity/lim2/sensitivity.csv
+!/results/nominal_controls/scores.csv
+!/results/nominal_controls/summary.csv
+!/results/assumptions/summary.csv
 !/results/study/plots/*.pdf
 !/results/study/plots/*.png
 !/results/study/figures.pdf
@@ -37,3 +44,10 @@
 __pycache__/
 .pytest_cache/
 .venv/
+/report/*.aux
+/report/*.fls
+/report/*.fdb_latexmk
+/report/*.log
+/report/*.out
+/report/*.toc
+/report/*.synctex.gz

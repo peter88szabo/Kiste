@@ -4,6 +4,8 @@ The [main README](README.md) is the quick start. This guide follows one calculat
 
 ## 1. Find the input that controls your question
 
+For interpretation of the results, open the [scientific report](report/kiste.pdf). The [LaTeX ZIP](report/kiste-latex.zip) includes the complete source and every required figure. The [report guide](report/README.md) lists the pages, data sources and commands to repeat the additional runs.
+
 | To change… | Start here | Rebuild? |
 |:--|:--|:--|
 | The entire mechanism | `--models mcm lim1 lim2` or `make run MODEL=lim2` | No |

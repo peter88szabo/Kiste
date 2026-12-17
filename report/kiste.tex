@@ -1,0 +1,1578 @@
+% Kiste, reference edition for the SAPHIR campaign.
+% In this directory run latexmk -pdf kiste.tex (or pdflatex at least twice).
+% The archive has all figures under figures/. The checkout also uses ../results.
+% Descriptive text is editable here. Regenerate tables.tex with make paper-assets.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scale=.91]{tgheros}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype}
+\usepackage[left=22mm,right=22mm,top=23mm,bottom=22mm,headheight=23pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,booktabs,array,tabularx,caption}
+\usepackage{fancyhdr,titlesec,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[pdfencoding=auto,psdextra]{hyperref}
+\usepackage{bookmark}
+\graphicspath{{figures/}{../results/study/plots/}{../results/reports/}}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{ink}{HTML}{1D3040}
+\definecolor{sea}{HTML}{006D67}
+\definecolor{slate}{HTML}{456074}
+\definecolor{rust}{HTML}{B4421D}
+\definecolor{ice}{HTML}{EAF4F3}
+\definecolor{mist}{HTML}{EFF3F6}
+\definecolor{linegray}{HTML}{CEDCE2}
+\hypersetup{colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,
+  pdftitle={Isoprene oxidation at low NO | Kiste chamber analysis},
+  pdfsubject={MCM, Novelli variants and the Leuven Isoprene Mechanisms in SAPHIR},
+  pdfauthor={Kiste project},pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt minus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.045}
+\raggedbottom
+\setlist{leftmargin=1.5em,parsep=0pt,itemsep=3pt,topsep=3pt}
+\setcounter{secnumdepth}{2}
+\newcommand{\running}{Overview}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{navy}KISTE\quad{\color{sea}SAPHIR}\quad
+  \normalfont\sffamily\small\color{slate}18--20 July 2016}
+\fancyhead[R]{\sffamily\small\color{slate}\running}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}\hyperref[sec:guide]{Contents}\qquad
+  \hyperref[sec:conclude]{Conclusions}\qquad\hyperref[sec:replay]{Reproduce the study}}
+\fancyfoot[R]{\sffamily\small\bfseries\color{navy}\thepage\quad{\color{linegray}/}\quad\pageref*{endpage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linegray}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy}}
+  {\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{17.2}{20.5}\selectfont\color{navy}}
+  {\color{sea}\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{8pt}
+\titlespacing*{\subsection}{0pt}{0pt}{8pt}
+\newcommand{\chapterpage}[3]{\clearpage\renewcommand{\running}{#1}\section{#2}\label{#3}}
+\newcommand{\subpage}[2]{\clearpage\subsection{#1}\label{#2}}
+\newcommand{\topic}[1]{\par\addvspace{9pt}{\sffamily\large\bfseries\color{sea}#1\par}\nobreak\vspace{-2pt}}
+\newcommand{\keypoint}[1]{\par\addvspace{7pt}\begingroup\setlength{\fboxsep}{8pt}%
+  \noindent\colorbox{ice}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}\sffamily\sloppy #1}}\par\endgroup}
+\newcommand{\fine}[1]{\par{\sffamily\small\color{slate}#1\par}}
+\newcommand{\sourcecode}[1]{\nolinkurl{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\ho}{\ensuremath{\mathrm{HO}_2^{*}}}
+\newcommand{\ro}{\ensuremath{\mathrm{RO}_2^{*}}}
+\newcommand{\koh}{\ensuremath{k_{\mathrm{OH}}}}
+\newcommand{\kshift}{\ensuremath{k_{1,6}}}
+\newcommand{\oxy}{\ensuremath{\mathrm{O}_2}}
+\newcommand{\ppm}{\ensuremath{\mathrm{ppbv}}}
+\newcommand{\zper}{\ensuremath{Z\text{-}\delta}}
+\newcommand{\gfive}{\ensuremath{\gamma5}}
+\newcommand{\dco}{\ensuremath{\Delta\mathrm{CO}}}
+\newcommand{\dens}{\ensuremath{\mathrm{cm}^{-3}}}
+\newcommand{\persec}{\ensuremath{\mathrm{s}^{-1}}}
+\newcommand{\bimol}{\ensuremath{\mathrm{cm}^{3}\,\mathrm{molecule}^{-1}\,\mathrm{s}^{-1}}}
+\newcommand{\hept}{OH & \ho & \ro & \koh & Isoprene & Products & \dco}
+\captionsetup{hypcap=false,font={sf,small},labelfont={bf,color=sea},textfont={color=slate},
+  justification=raggedright,singlelinecheck=false,labelsep=quad,skip=5pt}
+\captionsetup[table]{position=above}
+\newenvironment{results}[3]{%
+  \par\addvspace{7pt}\noindent\begin{minipage}{\linewidth}%
+  \captionof{table}{#1}\label{#2}\sffamily\small
+  \renewcommand{\arraystretch}{1.16}\setlength{\tabcolsep}{3.3pt}%
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#3@{}}\toprule
+}{\bottomrule\end{tabular*}\end{minipage}\par\addvspace{5pt}}
+\newcommand{\plot}[3][1]{\par\addvspace{5pt}\noindent\begin{minipage}{\linewidth}\centering
+  \includegraphics[width=#1\linewidth]{#2.pdf}
+  \captionof{figure}{#3}\label{fig:#2}\end{minipage}\par\addvspace{4pt}}
+\input{tables.tex}
+\begin{document}
+\color{ink}
+\thispagestyle{empty}
+\pdfbookmark[1]{Findings}{start}
+{\sffamily\bfseries\small\color{sea}KISTE\qquad CHAMBER STUDY\hfill 17 DECEMBER 2026\par}
+{\color{sea}\rule{\linewidth}{1.5pt}\par}
+\vspace{7pt}
+{\sffamily\bfseries\fontsize{29}{33}\selectfont\color{navy}Isoprene oxidation at low NO\par}
+{\sffamily\fontsize{15}{18.5}\selectfont\color{slate}
+Testing the Leuven Isoprene Mechanisms against the\\
+SAPHIR experiments of Novelli et al.\par}
+\vspace{6pt}
+
+\textbf{Which reactions help explain the radical measurements?}
+We used the Kiste box model to simulate three isoprene additions on 20~July
+2016, when NO averaged 126~pptv. We compared the Master Chemical Mechanism
+(MCM), the variants studied by Novelli et al.~\cite{novelli}, and two Leuven
+Isoprene Mechanisms (LIM1 and LIM2). The runs share the same chamber inputs.
+The principal comparison infers the amounts added from changes in OH reactivity.
+
+\plot{overview}{On 20~July, mechanisms that route about half of primary peroxy
+chemical loss through H shifts also give higher OH. Dashed lines mark 50\% loss
+and agreement of the OH means. The loss budget includes seven peroxy species.
+OH is paired at 314 measurement times.}
+
+\textbf{LIM2 improves on LIM1 for all seven measured signals in this comparison.}
+Normalized mean absolute error falls from 35.45\% to 33.61\% for OH and
+from 19.04\% to 10.93\% for the summed products. Mean OH remains 21.6\% low.
+M3 gives smaller errors for OH and summed products. The choice of dose matters.
+With the nominal amounts, the product error increases from 10.67\% in LIM1
+to 16.49\% in LIM2.
+
+\textbf{Case I controls more of the OH response.}
+Doubling its 1,6-H shift rate raises mean OH by 13.62\%, compared with 2.70\%
+for Case II. Changing the equilibrium that supplies the reactive isomer produces
+nearly the same response. Case II accounts for 99.82\% of predicted epoxide
+formation. The experiment contains no direct epoxide measurement.
+
+\keypoint{\textbf{Main inference.} The chamber supports substantial
+isomerization at low NO. It provides limited evidence for a unique intrinsic
+H-shift rate or a specific \gfive\ epoxide yield. Independent dose, primary
+OH source and isomer measurements would sharpen those constraints.}
+
+
+% The guide links to the chapter starts even when the pagination changes.
+\clearpage
+\section*{Contents and scope}\label{sec:guide}
+\pdfbookmark[1]{Contents and scope}{contents}
+\newcommand{\entry}[3]{\noindent\hyperref[#1]{%
+  \begin{minipage}{.93\linewidth}\sffamily\color{navy}\textbf{#2}\\[-1pt]%
+  {\small\color{slate}#3}\end{minipage}}\hfill
+  {\sffamily\large\bfseries\pageref{#1}}\par\smallskip}
+\entry{sec:model}{1\quad Chemical mechanisms}{The two radical generations, the Novelli variants and the two Leuven models}
+\entry{sec:chamber}{2\quad Reconstructing the experiment}{Forcing, injection profiles, instrument response and error measures}
+\entry{sec:data}{3\quad Comparison with SAPHIR}{Time series, seven signals, three additions, other days and the earlier Python run}
+\entry{sec:flux}{4\quad What happens to the radicals?}{Loss fractions, products, bulk rates and OH regeneration}
+\entry{sec:sens}{5\quad Sensitivity and interpretation}{Intrinsic rates, exchange, dose dependence, capture, epoxide and later oxidation}
+\entry{sec:conclude}{6\quad Conclusions and measurements to prioritize}{Which conclusions survive changes in the chamber assumptions}
+\entry{sec:replay}{A\quad Reproducing the calculations}{Files, run commands, diagnostic checks and supplementary model scores}
+\entry{sec:refs}{References and data}{Published sources, chamber datasets and working kinetic inputs}
+
+\topic{The comparison in context}
+OH starts much of the daytime oxidation of isoprene. When NO is scarce, fewer
+hydroperoxy radicals can return OH through reaction with NO. An alternative
+route begins when a first-generation organic peroxy radical rearranges. The
+rate at which the reactive isomer forms, its H-shift rate and the subsequent
+product chemistry can each affect the measured radical abundance
+\cite{lim1,teng,novelli}.
+
+The focus here is the low-NO experiment of 20~July 2016. Two companion days
+test whether the trends persist when the imposed gases and light change.
+Kiste represents a well-mixed chamber. It does not resolve injection jets,
+instrument inlets or spatial mixing, and these calculations make no regional
+or global prediction.
+
+\topic{Three quantities with different denominators}
+\begin{description}[style=multiline,leftmargin=36mm,font=\sffamily\bfseries\color{sea},labelsep=6pt]
+\item[Shift fraction] How much irreversible first-generation peroxy loss
+passes through a 1,5- or 1,6-H shift? See page~\pageref{sec:flux}.
+\item[Product yield] Of the allyls captured after the 1,6-H shift, how many
+form each product? See page~\pageref{sec:gross}.
+\item[OH regeneration] What fraction of the OH loss remains after subtracting
+the estimated primary production? See page~\pageref{sec:regen}.
+\end{description}
+
+\fine{LIM means Leuven Isoprene Mechanism. LIM2 denotes the version tested
+in this project. The 2020 paper predates the new capture and epoxide inputs.}
+
+\chapterpage{Mechanisms}{Chemical mechanisms}{sec:model}
+\topic{Two families and two generations}
+The site of OH addition defines the family for the entire calculation.
+Case~I begins with 1-OH addition to C1 and Case~II with 4-OH addition to C4.
+In each family, reversible \oxy\ addition connects the cis and trans adducts
+to three peroxy isomers. Only the \zper\ member undergoes the targeted
+first-generation 1,6-H shift. The shift produces a hydroperoxy allyl radical.
+A second \oxy\ capture controls its product distribution.
+
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Stealth,thick,font=\sffamily\small,
+ box/.style={rounded corners=1.5pt,draw=none,fill=mist,text=navy,align=center,
+   inner sep=4pt,minimum height=11mm},
+ lab/.style={font=\sffamily\footnotesize,text=slate,fill=white,inner sep=1.5pt},
+ flow/.style={->,draw=slate,line width=.9pt},
+ ex/.style={<->,draw=sea,line width=.9pt}]
+\node[box,text width=27mm] (a) at (15,63) {OH + isoprene};
+\node[box,text width=32mm] (b) at (64,63) {cis and trans\\OH adducts};
+\node[box,text width=55mm,fill=ice] (p) at (133,63)
+  {First-generation peroxy\\$E$-$\delta\quad\beta\quad \boldsymbol{Z}$-$\boldsymbol{\delta}$};
+\draw[flow] (a)--node[lab,above]{I or II}(b);
+\draw[ex] (b)--node[lab,above]{\oxy}(p);
+\node[box,text width=48mm] (other) at (26,36)
+  {Competing channels\\NO, HO$_2$, RO$_2$, NO$_3$, 1,5-H};
+\node[box,text width=49mm,fill=ice] (allyl) at (133,36)
+  {Post-shift allyl\\ZZOH1 or ZZOH4};
+\draw[flow] (p.south west) -- (other.north east);
+\draw[flow] (p) -- node[lab,right]{\zper\ 1,6-H} (allyl);
+\node[box,text width=41mm] (ald) at (23,6) {HPALD + HO$_2$};
+\node[box,text width=44mm] (dhp) at (81,6) {di-HPCARP-RO$_2$};
+\node[box,text width=38mm,fill=orange!12,text=rust] (epox) at (142,6) {HPCE + OH};
+\coordinate (fork) at (111,23);
+\draw[draw=sea] (allyl.south) -- (fork);
+\draw[flow] (fork) -| node[lab,pos=.30,above]{$\alpha$ capture} (ald.north);
+\draw[flow] (fork) -- node[lab,below,sloped]{$\gamma$ remainder} (dhp.north);
+\draw[flow] (fork) -- node[lab,above,sloped]{$\gamma$ capture, \gfive} (epox.north);
+\end{tikzpicture}
+\captionof{figure}{Net LIM2 pathways in either family. Both terminal adduct
+families have competing losses. The $\beta$ isomer can shift by 1,5-H.
+Reversible \oxy\ exchange redistributes the first-generation pool. The lower
+branches describe the second capture under the default yield assumptions.}
+\label{fig:scheme}
+\end{minipage}
+
+\begin{results}{Kiste names used in the reaction files and saved trajectories.}{tab:names}{lll}
+Species or group & Case I, 1-OH & Case II, 4-OH\\\midrule
+cis / trans adducts & CISOPA / TISOPA & CISOPC / TISOPC\\
+$E$-$\delta$ / $\beta$ peroxy & ISOPAO2 / ISOPBO2 & ISOPCO2 / ISOPDO2\\
+\zper\ peroxy & CISOPAO2 & CISOPCO2\\
+Hydroperoxy allyl & ZZOH1 & ZZOH4\\
+Hydroperoxy aldehyde & C5HPALD1 & C5HPALD2\\
+di-HPCARP peroxy & C536O2 & C537O2\\
+Hydroperoxy epoxy carbonyl & HPCE1 & HPCE4\\
+\end{results}
+
+York assigns 57.6\% of OH attack to C1 and 34.0\% to C4. The remaining
+8.4\% includes a minor peroxy channel (ISOP34O2) and two channels forming
+HO$_2$. These initial fractions are separate from the $\alpha/\gamma$ split.
+The $\delta$-hydroperoxy aldehydes are abbreviated HPALD. The symbol
+di-HPCARP denotes a dihydroperoxy carbonyl peroxy radical. HPCE is the
+epoxy carbonyl product associated with \gfive.
+
+\subpage{What changes from one model to the next}{sec:presets}
+
+The common network is the York MCM v3.3.1 isoprene export
+\cite{jenkin,saunders,mcm}, with 1,944 reactions and 610 active species.
+The larger York database covers many other volatile organic compounds.
+Kiste adds 15 switchable reactions to the isoprene network. A separate
+Fortran namelist selects each scenario. One solver and one set of chamber
+conditions are used throughout a comparison.
+
+\begin{results}{Principal model files. Intrinsic \kshift\ values are in \persec\
+at exactly 298~K. The HPALD columns give net fractions per shifted radical.
+The direct variants assign the balance to di-HPCARP. LIM2 resolves capture.}
+{tab:models}{llrrrr}
+ & First-generation & \multicolumn{2}{c}{\kshift} & \multicolumn{2}{c}{HPALD}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Model & \oxy\ exchange & I & II & I & II\\\midrule
+York MCM & York & 0.1075 & 1.1777 & 0.50 & 0.50\\
+Novelli MCM & York & 0.1075 & 1.1777 & 0.50 & 0.50\\
+M0 & Direct peroxy & 0 & 0 & --- & ---\\
+M1 & Caltech & 0.3633 & 3.5383 & 0.40 & 0.40\\
+M2 & York & 0.3633 & 3.5383 & 0.40 & 0.40\\
+M3 & York & 0.3633 & 3.5383 & 0.75 & 0.75\\
+LIM1 & Leuven, Table S8 & 0.5208 & 5.7279 & 0.50 & 0.50\\
+\rowcolor{ice}LIM2 & York with revised $K$ & 0.7700 & 6.1200 & 0.85 & 0.50\\
+LIM2 UCC & Alternate Case II $K$ & 0.7700 & 9.3700 & 0.85 & 0.50\\
+\end{results}
+
+\topic{The two MCM references}
+\textbf{York MCM} retains the original isoprene kinetics, including native
+photolysis and di-HPCARP loss. \textbf{Novelli MCM} uses the chamber
+modifications from the article and supplement \cite{novelli,si}.
+The HPALD and PACALD photolysis frequencies are $100J_{\rm MACR}$ and
+$2J_{\rm MACR}$. The di-HPCARP aldehyde shift uses
+$6.5\times10^{-53}T^{20.52}\exp(1669/T)$ in \persec, with $T$ in kelvin.
+M0--M3 and the Leuven runs share these downstream settings.
+
+\topic{What the published contrasts test}
+\textbf{M0} forms peroxy radicals directly and removes the targeted
+isomerizations. The four printed Table S2 fractions total 0.920. With
+minor channels the sum is 1.004. A control rescales the four to 0.916.
+\textbf{M1 and M2} use the same Caltech shift equations and HPALD fraction.
+Changing the reversible exchange between them tests access to the reactive
+isomer. \textbf{M3} increases the M2 HPALD fraction to 0.75
+\cite{berndt}. As in the supplement, the represented HPALD is the
+$\delta$ species.
+
+\textbf{LIM1} is the Leuven variant on the Novelli background, following
+Fig.~S5, the eight printed Table~S8 exchange pairs and the intrinsic
+laws of Peeters et al.~\cite{lim1}. \textbf{LIM2} changes both
+first-generation kinetics and subsequent oxygen capture. The controls
+on page~\pageref{sec:stages} separate those changes.
+
+\subpage{Intrinsic shifts and access to the reactive isomer}{sec:rates}
+For each family $i$, denote the \zper\ and $\beta$ peroxy concentrations
+by $[Z_i]$ and $[B_i]$. The first-order rate coefficient acts only on
+$[Z_i]$. The flux and the equilibrium ratio have different units and
+roles,
+\begin{equation}
+ F_{16,i}(t)=k_{1,6,i}(T)[Z_i](t), \qquad
+ K_i(T)=\left.\frac{[Z_i]}{[B_i]}\right|_{\rm eq}.
+ \label{eq:k}
+\end{equation}
+The MCM, LIM1 and Caltech laws take the form $k(T)=A\exp(-B/T+C/T^3)$.
+The unscaled coefficients below follow the York export, Peeters et al.\
+\cite{lim1} and Tables S3--S5 \cite{si}. Evaluating LIM1 at 298.15~K
+gives the rounded 0.5 and 5.8~\persec\ entries in Novelli's Table~2.
+
+\begin{results}{Temperature laws for the two intrinsic rates. $A$ is in
+\persec, $B$ in K and $C$ in K$^3$.}{tab:profiles}{lrrrrrr}
+&\multicolumn{3}{c}{Case I}&\multicolumn{3}{c}{Case II}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Profile & $A$ & $B$ & $C/10^8$ & $A$ & $B$ & $C/10^8$\\\midrule
+York & $8.14\times10^9$ & 8591 & 1.000 & $2.20\times10^{10}$ & 8174 & 1.000\\
+LIM1 & $3.56\times10^{10}$ & 8591 & 1.027 & $1.07\times10^{11}$ & 8174 & 1.000\\
+Caltech & $5.00\times10^{15}$ & 12200 & 1.000 & $2.20\times10^9$ & 7160 & 1.000\\
+\end{results}
+
+\topic{LIM2 rate inputs}
+\textbf{Case I.} A single 298~K calculation supplies the
+$0.77$~\persec\ anchor \cite{working}. We scale the full LIM1 Case~I
+curve by $0.77/k_{\rm LIM1,I}(298)$ and use
+$K_{\rm I}=2.14\exp(-1653/T)$. The temperature dependence of this
+new rate is an assumption. Its effect is large in this warm experiment.
+
+\textbf{Case II.} The supporting tabulation \cite{working} supplies a
+rate including tunnelling and its corresponding equilibrium ratio.
+RCCSD(T) is the default, UCCSD(T) a paired alternative. We interpolate
+$\ln k$ and $\ln K$ linearly in $1/T$ from 280 to 320~K. The solver
+rejects temperatures outside the tabulated range.
+
+\begin{results}{LIM2 inputs by temperature. The two Case II calculations
+have separate rate and equilibrium columns. The 300~K entries for Case II
+are interpolated. All rates are in \persec.}{tab:rates}{rrrrrrr}
+&\multicolumn{2}{c}{I, rescaled}&\multicolumn{2}{c}{II, RCCSD(T)}&\multicolumn{2}{c}{II, UCCSD(T)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$T$ (K) & \kshift & $K$ & \kshift & $K$ & \kshift & $K$\\\midrule
+\KineticRows
+\end{results}
+
+\topic{How an equilibrium constant enters a kinetic calculation}
+The ratio gives one constraint on four cis-adduct exchange coefficients.
+We retain the two York addition rates and $\beta$ redissociation, and set
+$k_{-Z}=(k_{+Z}/k_{+B})\,k_{-B}/K$. Loss to NO, HO$_2$, other radicals
+and H shifts can draw the evolving $[Z]/[B]$ away from $K$. Other choices
+of which coefficient to change could preserve $K$ while changing the
+approach to equilibrium. This matters when interpreting the exchange tests.
+
+\subpage{What the second oxygen capture produces}{sec:branch}
+In LIM2 the first shift creates an explicit allyl $A_i$. Direct York
+1,6-H product reactions are switched off to avoid counting the same flux
+twice. The new allyl reacts at a total rate
+$k_{{\rm cap},i}[\mathrm{O}_2][A_i]$. The capture calculations
+\cite{capture} supply the total coefficient and the probability $a_i$
+of capture at $\alpha$. The alternative probability is $g_i=1-a_i$ at
+$\gamma$. In LIM1 the analogous input controls the direct HPALD yield.
+
+Let $h_\alpha$ and $h_\gamma$ be the fractions producing HPALD within each
+site, and let $e_\gamma$ be the conditional probability of \gfive\ within
+$\gamma$. Dropping the case subscript, the four net yields per capture are
+\begin{align}
+ Y_{\rm HPALD} &= a h_\alpha + g h_\gamma, &
+ Y_{\rm HPCE} &= g e_\gamma, \nonumber\\
+ Y_{\rm di\text{-}HPCARP} &= g(1-h_\gamma-e_\gamma), &
+ Y_{\rm other} &= a(1-h_\alpha).
+ \label{eq:yields}
+\end{align}
+They sum to one. The default assigns $h_\alpha=1$ and $h_\gamma=0$.
+This approximates the near-quantitative $\delta$-HPALD and HO$_2$ route
+at $\alpha$ \cite{alpha}. The model combines prompt and thermal formation.
+A selectivity test can send some $\alpha$ capture to an unassigned tracer.
+
+\begin{results}{LIM2 capture and product probabilities. The coefficients
+apply at 300~K. The working \gfive\ data are for 760~Torr \cite{gamma}.
+The run holds these values fixed over the chamber trajectory.}
+{tab:yield}{lrr}
+Input or derived yield & Case I & Case II\\\midrule
+$k_{\rm cap}$ (\bimol) & $2.4\times10^{-11}$ & $1.3\times10^{-11}$\\
+$\alpha$ / $\gamma$ capture (\%) & 85 / 15 & 50 / 50\\
+\gfive\ within $\gamma$ (\%) & 0.02 & 2.5\\
+\midrule
+HPALD per capture (\%) & 85 & 50\\
+di-HPCARP per capture (\%) & 14.997 & 48.75\\
+\rowcolor{ice}HPCE per capture (\%) & 0.003 & 1.25\\
+Effective HPCE coefficient (\bimol) & $7.20\times10^{-16}$ & $1.625\times10^{-13}$\\
+\end{results}
+
+\topic{A check on the denominator}
+In a million Case~I captures, 150,000 reach $\gamma$. The V3 text value
+of 0.02\% sends 30 of those to HPCE + OH. In Case~II, 500,000 reach
+$\gamma$ and 12,500 form HPCE. We reserve the approximate 0.25\% reading
+of Case~I in V3 Fig.~3 for a separate test.
+
+The remaining $\gamma$ flux goes to di-HPCARP through a net channel that
+includes further rapid oxygen addition. Its fast aldehydic H shift yields
+OH, CO and a carbonyl. HPALD feeds later radical production through photolysis.
+The \gfive\ channel releases OH promptly and stores an epoxide. HPCE
+experiences dilution alone in the reference calculation. The model omits
+subsequent chemistry of this epoxide because its products and rates are
+uncertain.
+
+\chapterpage{Experiment}{Reconstructing the experiment}{sec:chamber}
+\topic{SAPHIR on 20 July 2016}
+The archived minute record \cite{data} contains 385 rows from 08:35:30 to
+14:59:30 UTC. NO ranges from 69 to 152~pptv and averages 126~pptv. The
+temperature spans 308.59--318.52~K with a mean of 312.97~K. The numerical
+values in the file correspond to kelvin despite the temperature unit in
+its header. The first isoprene addition precedes the first observation by
+210~s. Thus the first rising edge is unobserved.
+
+\begin{results}{Doses and start times. The principal run uses the logged
+starts, 120~s feeds and inferred amounts. The nominal run changes only the
+amounts. The Tier-2 pulse run uses the inferred amounts at the anchor times.}
+{tab:events}{lrrrr}
+Addition & Log UTC & Nominal (ppbv) & Anchor UTC & Inferred (ppbv)\\\midrule
+1 & 08:32:00 & 4.3 & 08:35:30 & 4.824\\
+2 & 10:35:00 & 4.0 & 10:35:30 & 5.192\\
+3 & 12:36:50 & 4.0 & 12:35:30 & 5.536\\\midrule
+Total & & 12.3 & & 15.551\\
+\end{results}
+
+\topic{How the dose estimate enters the comparison}
+Novelli et al.~\cite{novelli} adjusted the isoprene source to the reactivity
+change at each injection. We use the earlier reduced Tier-2 procedure. With
+$M$ the air number density in molecules \dens, the inferred amount is
+\begin{equation}
+ D_j=\frac{10^9\,\Delta k_{{\rm OH},j}}{M\,k_{\rm OH+isoprene}(T)}
+ \quad{\rm ppbv}, \qquad
+ k_{\rm OH+isoprene}=2.70\times10^{-11}\exp(390/T)
+ \label{eq:dose}
+\end{equation}
+in \bimol. At the first anchor we subtract a background of 1~\persec\
+from the first valid \koh. For subsequent additions we subtract the median
+from 12 to 3 minutes before the anchor from the maximum 3 to 12 minutes
+after it. The third anchor precedes the logged start by 80~s.
+
+A rectangular addition of $D_j$ ppbv over $\tau_j$ seconds contributes
+$D_j/\tau_j$ ppbv~\persec\ on $[t_j,t_j+\tau_j)$. The solver splits steps
+at event boundaries. A zero-duration event adds its amount immediately
+and the state saved at the event includes that addition. The 120~s feed
+approximates the reported mixing timescale \cite{novelli}. The actual
+delivery profile was unavailable.
+
+\keypoint{\textbf{The inferred total is 26.4\% above the nominal total.}
+All mechanisms use the same amounts within a run. Because \koh\ helps set
+those amounts, agreement in \koh\ is partly built into the principal test.
+A second set of sensitivity runs uses the nominal doses throughout.}
+
+\subpage{Which quantities are imposed on the box?}{sec:forcing}
+For a freely evolving species $j$ with volume mixing ratio $x_j$ in ppbv,
+the chamber balance can be written
+\begin{equation}
+ \frac{{\rm d}x_j}{{\rm d}t}=
+ \frac{10^9}{M(t)}\sum_r \nu_{jr}v_r(t)
+ +q_{j,\rm feed}(t)+q_{j,\rm wall}(t)-\lambda(t)x_j(t),
+ \label{eq:box}
+\end{equation}
+where $\nu_{jr}$ is the signed stoichiometric coefficient, $v_r$ is the
+reaction rate in molecules \dens\,\persec, and $\lambda$ is the measured
+dilution rate. Kiste integrates number densities and rescales them when air
+density changes to conserve inert mixing ratios. Prescribed gases follow
+the imposed history. Their simulated values cannot validate the chemistry.
+
+\topic{Measured constraints}
+The model uses pressure, temperature, water vapour, solar zenith angle,
+dilution, NO, NO$_2$, ozone and measured photolysis frequencies. The
+calculation sets $[\mathrm{O}_2]=0.21M$ and $[\mathrm{N}_2]=0.78M$.
+We interpolate the forcing linearly between records and evaluate it at
+the midpoint of intervals no longer than 10~s.
+
+Measured $J$ values include NO$_2$, the O($^1$D) channel of ozone,
+H$_2$O$_2$, both HCHO branches, acetaldehyde, methacrolein (MACR), methyl
+vinyl ketone (MVK) and three glyoxal channels. The two MACR channels
+share their total equally, as do the MVK channels. Other photolysis rates,
+including $J_{\rm HONO}$, use the measured to clear-sky ratio for
+$J_{\rm NO_2}$. Photolysis stops under a closed roof or at night.
+
+\topic{Sources inherited from the earlier study}
+Novelli et al.~\cite{novelli} used empirical sunlit chamber sources and
+a zero-air background. The archived time series available here lacks the
+corresponding fitted source functions. We impose the same proxies for all
+mechanisms and days.
+\begin{itemize}
+\item Effective HONO is $3.13944\times10^9$ molecules \dens. The earlier
+Tier-2 analysis used early OH through 10:30 UTC to set this value.
+Those OH observations are therefore partly involved in the model setup.
+\item The wall supplies HCHO at $0.30\,J_{\rm NO_2}/(0.005\,{\rm s}^{-1})$
+ppbv~h$^{-1}$. A separate background sink converts OH to HO$_2$ at
+1~\persec.
+\end{itemize}
+
+\topic{Conditions before and after the measurements}
+The 20~July calculation ramps ozone over 25~s from 07:10 and NO and NO$_2$
+from roof opening at 07:16 to the first record. It extends boundary weather
+and sunlit forcing outside the observed window. The roof closes at 15:00.
+Unconstrained species start at zero unless supplied by an event. Only the
+measured window contributes to the reported scores.
+
+\subpage{How we compare model and instrument}{sec:metrics}
+The observations are temporally sparse for several species. At each valid
+measurement time we construct the corresponding instrument signal
+from the model, following the interference assumptions in
+Novelli et al.~\cite{novelli}. We retain finite negative observations,
+including noise in CO. We never fill gaps by interpolating the observations.
+
+\begin{results}{Signals in the 20~July record. Each instrument has its own mask.
+The combined product measurement contains no resolved HPALD or HPCE channel.}
+{tab:signal}{lrl}
+Signal & Valid times & Model quantity used in the comparison\\\midrule
+OH & 314 & OH number density, compared with LIF\\
+\ho & 209 & Hydroperoxy radical plus the interference $I$\\
+\ro & 158 & OH + HO$_2$ + total RO$_2$ minus \ho\\
+\koh & 146 & Gross OH loss frequency excluding ISOPOOH\\
+Isoprene & 12 & Gas chromatograph (GC) isoprene channel\\
+Product sum & 12 & MVK + MACR + all five ISOPOOHs\\
+\dco & 385 & Change in the CO mixing ratio\\
+\end{results}
+
+The laser-induced fluorescence (LIF) response includes an estimated
+interference $I=0.30P+0.10S$. Here $P$ sums the seven primary peroxy
+species and $S$ sums HMVKAO2, HMVKBO2, MACO3, MACRO2 and MACROHO2.
+This adds to \ho\ and subtracts from \ro. The chemical rate laws use the
+unmodified radical concentrations. The two starred channels share an
+interference model and so do not provide two fully independent checks.
+
+ISOPOOH denotes isoprene hydroxy hydroperoxides. We assume their instrument
+response equals that of MVK and MACR in the product sum. We exclude their OH
+reactions from the reactivity signal because of rapid OH recycling, while
+retaining those reactions in the chemical mechanism.
+
+\topic{Mean level, pointwise error and correlation}
+Let $f_j$ and $y_j$ denote paired predictions and measurements on the
+valid times $V$ for one signal. We use
+\begin{equation}
+ R=\frac{\sum_{j\in V}f_j}{\sum_{j\in V}y_j},\qquad
+ E=100\,\frac{\sum_{j\in V}|f_j-y_j|}{\sum_{j\in V}|y_j|}.
+ \label{eq:score}
+\end{equation}
+$R$ is the ratio of means. $E$ is normalized mean absolute error
+(NMAE) in percent. A value of $R$ near unity can hide compensating
+positive and negative residuals. Pearson $r$ describes covariation.
+The root mean square error (RMSE) retains the signal's units.
+
+\keypoint{\textbf{Interpretation.} Each signal is scored separately.
+The errors have no uncertainty weights. Serially correlated observations,
+shared inputs and only four GC samples per addition limit statistical
+inference. Differences of a few tenths of a percentage point do not
+establish a preferred mechanism.}
+
+\chapterpage{SAPHIR results}{Comparison with SAPHIR}{sec:data}
+\plot{kinetics}{20~July, inferred amounts. Points are measurements.
+The curves use the same event times and forcing. NO in panel h is a
+constraint. Panel f shows the combined GC product signal, including
+ISOPOOH. The changing light and three additions are shared by every run.}
+
+\topic{A clear difference between M1 and M2}
+All three injections produce a sharp rise in reactivity as isoprene
+consumes OH. M0 leaves too much isoprene between additions. York MCM,
+Novelli MCM and M1 recover some OH but still give low radical levels and
+too much combined product. M2 and M3 bring the model closer to both.
+M1 and M2 have identical intrinsic shift laws. Their separation points
+to the importance of supplying the reactive \zper\ population.
+
+This ordering agrees with the low-NO comparison in Figs.~4 and~5 of
+Novelli et al.~\cite{novelli}. The size of the residuals differs. The
+next page compares all seven signals using the same instrumental masks.
+
+\subpage{Seven signals give different rankings}{sec:ranking}
+\begin{results}{Predicted mean divided by observed mean, $R$, on 20~July with
+inferred doses. Unity is agreement of means. The products column is
+MVK + MACR + ISOPOOH throughout the report.}{tab:ratios}{lrrrrrrr}
+Model & \hept\\\midrule
+\RatioRows
+\end{results}
+
+\begin{results}{Pointwise NMAE in percent for the same runs, Eq.~\eqref{eq:score}.
+Smaller values indicate closer agreement. Each instrument has its own
+denominator.}{tab:errors}{lrrrrrrr}
+Model & \hept\\\midrule
+\ErrorRows
+\end{results}
+
+\topic{How much does LIM2 improve on LIM1?}
+The OH mean rises by 0.038 of the measured mean and OH NMAE falls by
+1.84 percentage points. The largest error reduction is in the product sum
+(8.11 points), followed by \ho\ (3.94) and isoprene (3.81). The
+improvements in \ro, \koh\ and \dco\ are each below one point.
+Despite these gains, the LIM2 means remain 21.6\%, 20.1\% and 30.6\% low
+for OH, \ho\ and \ro, respectively.
+
+\topic{How close is the reconstruction to Novelli's results?}
+Of these nine runs, M3 gives the lowest NMAE for OH, \ho, \ro, \koh\ and
+products. M2 gives the lowest for isoprene and \dco. Increasing the HPALD
+fraction from 0.40 to 0.75 between M2 and M3 changes $R_{\rm OH}$ by
+only 0.008, increases $R_{\ho}$ by 0.073 and decreases $R_{\dco}$ by
+0.078. The simultaneous production of HO$_2$ with HPALD and the prompt
+CO route through di-HPCARP help explain the different responses.
+
+Novelli et al.~\cite{novelli} report near-unity M2 ratios for OH,
+summed products and CO (0.97, 0.98 and 0.98, as quoted in their
+Section~4). Our model-over-measurement ratios are 0.805, 1.035 and
+0.816. Absolute agreement is weaker for OH and CO. We compare departures
+from unity because the paper's ratio wording, measurement selection and
+source calibration differ from the explicit convention in Eq.~\eqref{eq:score}.
+
+\subpage{What remains unexplained in the time series}{sec:traces}
+\plot{leuven}{The two Leuven runs alongside M2 and M3. The models track
+the repeated reactivity changes. The OH observations scatter widely, while
+the peroxy measurements rise over successive additions. The downward offset
+in simulated \ro\ persists in all four calculations.}
+
+The \ho\ and \ro\ correlations exceed 0.92 even with large mean deficits.
+Their variation in time is better reproduced than their magnitudes.
+Isoprene shows the converse bias. Its mean is 22.2\% high, consistent
+with too little OH oxidation, too much initial isoprene, or both. An OH observation has more scatter than a reactivity measurement.
+Matching the shape of the decay in \koh\ therefore does not imply an
+equally good prediction of the instantaneous OH levels.
+
+\subpage{Paired measurements and successive additions}{sec:windows}
+\begin{results}{LIM2 on the valid samples of each instrument. The units
+apply to the observed and model means and RMSE. $R$ and $r$ are dimensionless.
+Radical values are number densities.}{tab:match}{llrrrrrr}
+Signal & Unit & $n$ & Observed & LIM2 & RMSE & $R$ & $r$\\\midrule
+\MatchRows
+\end{results}
+
+Novelli et al.~\cite{novelli} give nominal one-standard-deviation
+accuracies of 13\% for LIF OH and 16\% for the peroxy signals in Table~4.
+Each mean deficit here exceeds that scale. These accuracies alone cannot
+define a confidence interval for the differences. They do not account for
+the fitted chamber inputs, model errors, temporal dependence or the common
+response correction applied to the two peroxy channels.
+
+The \koh\ RMSE is 0.435~\persec\ against a mean of 9.31~\persec.
+For the product sum, a difference of just 0.135~ppbv between window-wide
+means conceals a systematic change over the three additions.
+
+\topic{Do the same residuals recur?}
+\begin{results}{LIM2 ratios for successive intervals starting at the logged
+additions. An observation at the next start belongs to the new interval.
+The final interval ends at the last observation.}{tab:windows}{lrrrrrrr}
+Window & \hept\\\midrule
+\WindowRows
+\end{results}
+
+The OH deficit narrows over time. At the OH sample times, the observed
+mean falls from 6.75 to 4.51 and the model mean from 5.18 to 3.78, in
+$10^6$ molecules \dens. The three windows contain 115, 119 and 80 OH
+samples. A larger ratio in the third window therefore accompanies lower
+absolute OH in both traces.
+
+The product residual changes sign. Mean model minus measurement is
+$-0.024$, $+0.126$ and $+0.303$~ppbv in sequence. The absolute \dco\
+shortfall grows from 0.45 to 4.32~ppbv. These patterns motivate checking
+the carbonyl sinks and background sources as well as the new branches.
+Only four GC samples inform each product mean. Molecules from earlier
+additions remain in the chamber, so each window contains material with a
+range of oxidation ages.
+
+\topic{After the early OH calibration period}
+The second and third windows start after the 10:30 UTC cutoff used by
+Tier-2 to set effective HONO. Pooling their 199 OH pairs gives NMAE of
+36.05\% for LIM1 and 34.87\% for LIM2, with $R$ of 0.766 and 0.796.
+The modest improvement persists. This is a within-day check because
+the windows share the same source assumptions and chemical history.
+
+\subpage{Amount and timing have different effects}{sec:delivery}
+\plot[.91]{delivery}{Three delivery assumptions for LIM2. The two
+120~s schedules differ only in amount. Tier-2 pulses use the inferred
+amounts at different start times, as specified in Table~\ref{tab:events}.}
+
+\begin{results}{LIM2 ratios for the three schedules on 20~July.}
+{tab:delivery}{lrrrrrrr}
+Schedule & \hept\\\midrule
+\ScheduleRows
+\end{results}
+
+Using 12.30 instead of 15.55~ppbv raises $R_{\rm OH}$ and reverses the
+mean bias of \koh, isoprene and products. Smaller doses reduce the
+immediate OH sink and the supply of oxidation products. The improved OH
+mean alone would therefore be a poor reason to choose the nominal doses.
+
+At fixed logged starts and inferred amounts, durations of 0, 60, 120
+and 300~s give OH ratios of 0.7837--0.7849. The isoprene ratio changes
+more, from 1.206 to 1.248. Short transients can matter even when the
+window-mean radical response is small.
+
+\subpage{Transfer to 18 and 19 July}{sec:transfer}
+To compare dates under a common delivery convention, we use the nominal
+amounts for all three experiments. Each run uses its own measured gases,
+weather, photolysis and dilution. We retain the 20~July effective HONO,
+background and wall prescription without refitting. All three use a
+120~s rectangular feed at each logged addition \cite{data}.
+
+\plot{transfer}{Ratios of paired means on the three days. Vertical lines
+mark unity. The 20~July row here uses the nominal amounts. Model rankings
+and even the sign of the \ro\ bias vary with the experiment.}
+
+\begin{results}{NMAE in percent for the Leuven mechanisms. Mean NO is
+in pptv over each record. The three experiments differ in more than NO.}
+{tab:transfer}{llrrrrrr}
+& &\multicolumn{2}{c}{OH}&\multicolumn{2}{c}{\ho}&\multicolumn{2}{c}{Products}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Date & NO & LIM1 & LIM2 & LIM1 & LIM2 & LIM1 & LIM2\\\midrule
+\TransferRows
+\end{results}
+
+\topic{A repeatable radical response and a conditional product result}
+LIM2 reduces OH and \ho\ NMAE relative to LIM1 on every nominal-dose
+day. For OH the reductions range from 0.28 to 2.16 percentage points.
+The product improvement is small on 19~July and reverses on 20~July.
+Mean \ro\ in LIM2 is high by 10.8\% on 18~July and 4.3\% on 19~July,
+but low by 36.8\% on 20~July. A single scale factor applied to every
+\ro\ signal would therefore have difficulty fitting all three days.
+
+\topic{Limits of a between-day comparison}
+On 18~July the nominal doses are 5, 4 and 4~ppbv. The model shuts off
+photolysis as the roof signal crosses its midpoint at 15:17:30, retaining
+the last three samples of 320. On 19~July the doses are 4.5, 4 and
+4~ppbv. The first precedes the 360-row record by 13.5~min. Measured NO
+already contains the effect of an NO addition. We do not add a second
+NO pulse. Changes in initial state, temperature and light prevent assigning
+the differences solely to the NO concentrations.
+
+\subpage{Comparison with the reduced Tier-2 calculation}{sec:python}
+\plot[.89]{python}{Identical isoprene amounts and pulse times from the
+earlier Python experiment. Tier-2 branching uses the rounded shift anchors
+and the earlier 85/50\% HPALD hypothesis on the detailed MCM network.}
+
+\begin{results}{NMAE in percent for the pulse comparison. This calculation
+uses the anchor times in Table~\ref{tab:events}.}{tab:python}{lrrrrrrr}
+Model & \hept\\\midrule
+\PythonRows
+\end{results}
+
+LIM2 reduces the \ro, \koh, product and \dco\ errors. The reduced model
+gives smaller OH, \ho\ and isoprene errors. The largest gain is in \ro,
+whose NMAE falls from 65.21\% to 30.77\%. Changes in the bath, downstream
+chemistry and measurement operators accompany the change of mechanism.
+
+The reduced run samples immediately before a pulse and Kiste immediately
+after it. Excluding all three exact pulse times gives OH NMAEs of
+31.6\%, 36.5\% and 34.2\%, respectively, in table order. This convention
+affects the scores but leaves the ordering of these three OH errors intact.
+
+\chapterpage{Radical budgets}{What happens to the radicals?}{sec:flux}
+Novelli et al.~\cite{novelli} associated good low-NO agreement with roughly
+half of isoprene peroxy loss proceeding by isomerization. We test this
+quantity separately from the OH means. The budget counts irreversible
+chemical exits from the six $E$-$\delta$, $\beta$ and \zper\ species plus
+ISOP34O2. We also evaluate a six-species pool omitting the latter.
+
+\topic{Accounting for competition}
+For each exit class $r$, let $Q_r$ be the time integral of the loss
+flux from the selected pool in equivalent ppbv. We estimate
+\begin{equation}
+ f_{\rm iso} =
+ \frac{Q_{16}+Q_{15}}{Q_{16}+Q_{15}+Q_{\rm NO}+Q_{\rm HO_2}+
+ Q_{\rm NO_3}+Q_{\rm RO_2}} .
+ \label{eq:fate}
+\end{equation}
+Each rate is weighted by its actual reactant concentration. The sum
+includes both product channels of RO$_2$ + NO and the summed permutation
+rates for RO$_2$ + RO$_2$. Reversible exchange, dilution and secondary
+peroxy reactions lie outside this chemical budget. We integrate the
+sampled rates from the first to the last measured minute using trapezoids
+and time-dependent air density. The 1,6-H integral differs from the solver
+counter by at most 0.029\% for runs with nonzero shifts.
+
+\begin{results}{Fraction of primary peroxy chemical loss in percent.
+The first five columns use the seven-species denominator. Other combines
+NO$_3$ and RO$_2$. The final columns give $100f_{\rm iso}$ for each pool.}
+{tab:loss}{lrrrrrrr}
+Model & 1,6-H & 1,5-H & NO & HO$_2$ & Other & Iso., 7 & Iso., 6\\\midrule
+\LossRows
+\end{results}
+
+\topic{Agreement on a fraction does not fix a rate}
+M2, M3 and LIM2 give 51.64\%, 50.96\% and 49.41\% in the seven-species
+budget. M1 gives 33.17\%. M2 and M3 thus recover the approximate regime
+reported by Novelli, while LIM2 is near the same range. Removing the
+minor peroxy species moves LIM2 to 50.59\%. A sharp 50\% threshold would
+be sensitive to the denominator.
+
+For LIM2, 45.06 percentage points come from the targeted 1,6-H shift
+and 4.35 from the 1,5-H shift. NO remains a major sink at 35.30\%.
+A peroxy molecule leaving by either shift may generate OH promptly,
+later, or through multiple steps. This loss fraction cannot be interpreted
+as the fraction of OH regenerated.
+
+\subpage{Which LIM2 changes influence the observations?}{sec:stages}
+\topic{A controlled path from the paper reference to LIM2}
+The model files allow the chemistry to be added in stages. The first
+step changes both intrinsic rates and both $Z/\beta$ equilibrium ratios,
+leaving the 50/50 direct split in place. The second introduces explicit
+allyls and the 85/15 and 50/50 capture splits, with all $\gamma$ capture
+going to di-HPCARP. The last activates \gfive\ in both families.
+
+\begin{results}{Stepwise changes in $R$ at fixed forcing. The extra digit
+helps distinguish the last two rows. It indicates numerical resolution.}
+{tab:steps}{lrrrr}
+Model & OH & \ho & Products & \dco\\\midrule
+\StageRows
+\end{results}
+
+Large changes in OH and products occur in the first step. OH moves from
+0.575 to 0.787 and products from 1.605 to 1.086. The second step raises
+\ho\ and lowers \dco\ while leaving mean OH nearly unchanged. The last
+step changes $R_{\rm OH}$ by about 0.0002. Thus the main improvement over
+Novelli MCM is already present before introducing the epoxide. This
+sequence depends on the order in which the inputs change. The individual
+perturbations in Section~\ref{sec:sens} test them around the final state.
+
+\topic{The modelled products change more than OH}
+\begin{results}{Predicted concentrations averaged over all 385 rows.
+HPALD and HPCE refer to the case-specific model species. The product sum
+in the preceding table has a different composition.}{tab:products}{lrrrr}
+ &\multicolumn{2}{c}{HPALD (ppbv)}&\multicolumn{2}{c}{HPCE (pptv)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Model & I & II & I & II\\\midrule
+\ProductRows
+\end{results}
+
+Changing the Case~I HPALD fraction from 0.50 to 0.85 raises its mean
+from 0.1090 to 0.1841~ppbv. Case~II remains close to 0.141~ppbv.
+The new Case~I branch can therefore be important for product speciation
+even when the summed radical response is modest. Both HPALD photolysis
+and the competing di-HPCARP route ultimately supply OH.
+
+The UCCSD(T) input raises Case~II HPALD to 0.1496~ppbv and HPCE to
+23.17~pptv. OH NMAE falls from 33.61\% to 33.05\% and product NMAE from
+10.93\% to 8.15\%. The UCC run changes both the rate and $K$.
+It cannot isolate the effect of the tunnelling-corrected shift alone.
+
+\subpage{Gross product formation by case}{sec:gross}
+The solver integrates the number of reactions occurring in each channel.
+We convert these extents to equivalent ppbv. A gross integral retains the
+history of a molecule even after photolysis, reaction or dilution removes
+it. A time-mean concentration, as in Table~\ref{tab:products}, depends on
+both formation and survival.
+
+\plot{gross_products}{LIM2 gross formation in each injection window.
+The left panel stacks the three products. The separate right panel resolves
+HPCE on a logarithmic scale in pptv. Case~I HPCE is too small to
+distinguish on the linear scale at left.}
+
+\begin{results}{Cumulative formation from 08:32:00 through 14:59:30 UTC.
+The integral starts 210~s before the loss analysis in Table~\ref{tab:loss}.
+The last column is the HPCE fraction per captured allyl, in percent.}
+{tab:gross}{lrrrrr}
+Case & 1,6-H (ppbv) & HPALD (ppbv) & di-HPCARP (ppbv) & HPCE (pptv) & \%\\\midrule
+\GrossRows
+\end{results}
+
+\topic{Why the Case II epoxide dominates}
+The two cases contribute 43.47\% and 56.53\% of 5.962~ppbv of shifts.
+Weighting the yields by the actual capture integrals $C_i$ gives
+\begin{equation}
+ \overline{Y}_{\rm HPCE}=
+ \frac{0.00003\,C_{\rm I}+0.01250\,C_{\rm II}}{C_{\rm I}+C_{\rm II}}
+ = 0.007079 .
+\end{equation}
+The post-shift products therefore comprise approximately 65.21\% HPALD,
+34.08\% di-HPCARP and 0.71\% HPCE. This 0.71\% is conditional on
+post-shift capture. It should not be reported as a yield per injected
+isoprene molecule or compared directly to a conditional \gfive\ input.
+
+Case~II accounts for 99.82\% of the gross HPCE. Its larger share of
+shifts contributes, but the main reason is the roughly 417-fold difference
+in net yield per capture. The predicted peaks are 0.069~pptv for
+Case~I and 37.29~pptv for Case~II. Both depend on the assumed absence of
+chemical or wall loss of HPCE.
+
+\subpage{Why the bulk rates still differ from the paper}{sec:bulk}
+An intrinsic \kshift\ describes one \zper\ species. A bulk coefficient
+divides a shift flux by a population that contains other isomers. Let
+$P_i=[E_i]+[B_i]+[Z_i]$ and let $f^{\rm ss}_{Z,i}$ denote the stationary
+fraction of $P_i$ in $Z_i$ at a specified chemical bath. We report
+\begin{align}
+ k_{\rm pool} &=
+ \frac{\sum_t\left(F_{16,{\rm I}}(t)+F_{16,{\rm II}}(t)\right)}
+ {\sum_t\left(P_{\rm I}(t)+P_{\rm II}(t)\right)}, \label{eq:pool}\\
+ k_{\rm ss}(t) &=0.576 f^{\rm ss}_{Z,{\rm I}}(t)k_{1,6,{\rm I}}(t)
+ +0.340 f^{\rm ss}_{Z,{\rm II}}(t)k_{1,6,{\rm II}}(t).
+ \label{eq:ss}
+\end{align}
+Equation~\eqref{eq:pool} weights the actual time-dependent trajectory by
+pool size. Equation~\eqref{eq:ss} uses OH-addition weights. For each family
+we separately solve the steady balances of two adducts and three peroxy
+isomers with the current NO, NO$_3$, HO$_2$ and RO$_2$ concentrations,
+including competing shifts. These calculations are diagnostics and leave
+the evolving chamber concentrations unchanged.
+
+\begin{results}{Three definitions compared with the rounded entries of
+Novelli et al.~\cite{novelli}, Table~2. All entries are in \persec.
+Stationary columns average over the 385 rows. The last column changes
+the temperature of the coefficients while retaining bath number densities.}
+{tab:bulk}{lrrrr}
+Model & Published & $k_{\rm pool}$ & Mean $k_{\rm ss}$ & Mean $k_{\rm ss}$ at 298 K\\\midrule
+\BulkRows
+\end{results}
+
+\topic{A discrepancy that survives the temperature correction}
+The stationary M2 estimate falls from 0.04480 to 0.01327~\persec\ when
+the rates are evaluated at 298~K. This remains 2.2 times the published
+0.006~\persec. The corresponding LIM1 estimate is 1.44 times the
+published value. The article associates its bulk rates with the experimental
+concentrations in Fig.~4. Fixing the coefficients at 298~K is a diagnostic
+comparison here, with no claim that it reconstructs the authors' averaging.
+
+The ordering can also change. LIM2 has a smaller $k_{\rm pool}$ than M2
+and a larger mean $k_{\rm ss}$. A rapidly consumed isomer contributes
+substantial flux while maintaining a small population. Pool weighting
+and the prescribed addition weights emphasize different parts of that
+balance.
+
+\keypoint{\textbf{Remaining discrepancy.} None of these definitions
+reproduces Table~2 quantitatively. The precise averaging, bath history
+and denominator used in the original calculation would help resolve
+the difference. We left the input kinetics unchanged.}
+
+\subpage{An independent test of the stationary calculation}{sec:sb}
+\plot[.92]{bulk_rates}{The upper panel compares the five-species
+stationary LIM1 balance with the Peeters et al.~\cite{lim1} supporting
+expressions SB4. The lower panel compares mechanisms at 298~K with
+identical external peroxy loss. M2 and M3 coincide for a prescribed sink.}
+
+To remove the varying chemical bath, we impose the same competing
+first-order loss $k_{\rm tr}$ on $E$, $\beta$ and $Z$ from 0.010 to
+0.100~\persec\ in steps of 0.001~\persec. The $\beta$ and $Z$ shifts
+remain active. The upper comparison uses the original weights 0.62 and
+0.31 for both solutions. The lower comparison uses 0.576 and 0.340.
+
+Across 455 points at 290, 295, 298, 300 and 305~K, the maximum absolute
+relative difference from SB4 is 3.58\%. At 298~K and
+$k_{\rm tr}=0.010$~\persec, the LIM1 calculation gives 0.00746~\persec\
+against 0.00736~\persec\ from SB4. This agreement supports the controlled
+balance calculation. It cannot determine which effective sink represents
+the changing chamber. We restrict the SB4 comparison to the common
+temperature range of the two published fits.
+
+\subpage{OH regeneration depends on the primary source}{sec:regen}
+Novelli et al.~\cite{novelli} use an OH budget to infer the fraction of
+total loss offset by chemical regeneration. Following their Eq.~2, we
+evaluate
+\begin{equation}
+ {\rm RE}=1-\frac{P}{L},\quad
+ L=\koh[\mathrm{OH}],\quad
+ P=y[\mathrm{O}_3]J_{\mathrm{O}(^1\!D)}
+     +[\mathrm{HONO}]J_{\mathrm{HONO}}.
+ \label{eq:re}
+\end{equation}
+Here $y$ is twice the fraction of photochemically produced O($^1$D)
+reacting with water. The calculation uses an OH steady-state budget.
+Substituting measured OH and \koh\ in $L$ yields a measurement-based
+\emph{proxy}. The numerator still uses assumed HONO and estimated
+$J_{\rm HONO}$. The second estimate uses modelled loss and the same $P$.
+
+\begin{results}{Effect of varying the common effective HONO. OH $R$ and
+NMAE (\%) use 314 paired times. Production, loss and RE use the 119
+illuminated times with coincident positive OH and \koh. Rates are means
+in $10^6$ molecules \dens\,\persec. RE columns give medians.}
+{tab:source}{rrrrrrr}
+HONO factor & OH $R$ & NMAE & $P$ & $L_{\rm LIM2}$ & Proxy RE & LIM2 RE\\\midrule
+\SourceRows
+\end{results}
+
+\topic{Why similar estimates can both be too high}
+At the reference source, the proxy median is 0.867 (interquartile range
+0.816--0.901) and the LIM2 median is 0.845 (0.822--0.858). Pooling the
+rates as $1-\sum P/\sum L$ gives 0.871 and 0.844. The difference between
+these two aggregation methods is small here. Both exceed the roughly
+0.5 discussed for low NO in the paper. Neither the sample selection nor
+the estimated source matches the original analysis exactly.
+
+Mean observed loss on these rows is $48.64\times10^6$ molecules
+\dens\,\persec. As a scale check, obtaining a pooled value of 0.5 at
+that fixed loss would require mean primary production of
+$24.32\times10^6$, about 3.9 times the present $6.25\times10^6$.
+This arithmetic quantifies the gap. It does not estimate a missing HONO
+concentration or account for the response of the chemistry to a new source.
+
+\topic{A good OH mean can mask a poor time series}
+Twice the effective HONO raises $R_{\rm OH}$ to 0.977 while OH NMAE
+remains 28.92\%. The proxy RE is still 0.800. Agreement between two RE
+estimates sharing a numerator provides little independent evidence for
+that numerator. Recovering the original primary-production history would
+therefore be especially useful before fitting any rates to OH.
+
+\chapterpage{Sensitivity}{Sensitivity and interpretation}{sec:sens}
+The experiment can be sensitive to a rate even when increasing that rate
+worsens agreement with a measurement. We therefore ask two questions
+for each perturbation. How much does the simulated signal change? Does
+the change bring the predictions closer to the observations?
+
+\topic{A controlled change to one input}
+For each dose convention we run 27 contrasts for LIM1 and 38 for LIM2,
+with 31 and 42 additional integrations. Centered contrasts require two
+trajectories. Each run restarts from the same initial conditions and
+recalculates the full coupled chemistry. The tables store 93 quantities
+per contrast. The design covers both isomer families, downstream reaction
+groups and a wall-source scan.
+
+For a mean $B$ across all 385 model times, define the percent response
+using perturbed means $H$ and $L$ as
+\begin{equation}
+ S_{\rm local}=50\,\frac{H-L}{B},\qquad S_{\rm trial}=100\,\frac{H-B}{B}.
+ \label{eq:sens}
+\end{equation}
+The first expression uses $\pm1\%$ in a rate or $\pm0.01$ in a branching
+fraction. It estimates the response to a positive step of that size.
+The second compares a single trial with the baseline. A zero baseline
+leaves the percentage undefined. We report the change in paired NMAE
+as $\Delta E=E_{\rm trial}-E_{\rm base}$ in percentage points (pp).
+
+\begin{results}{Mean OH response in percent with inferred doses. The first
+two columns are local. Each other column doubles one input for the selected
+case. $J_{\rm H}$ is HPALD photolysis and $k_{\rm H+OH}$ its OH loss.}
+{tab:local}{lrrrrrr}
+& \multicolumn{2}{c}{Local change} & \multicolumn{4}{c}{Separate factor-of-two changes}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+Family & \kshift\ +1\% & $\alpha$ +1 pp & \kshift & $K$ & $J_{\rm H}$ & $k_{\rm H+OH}$\\\midrule
+\LocalRows
+\end{results}
+
+\begin{results}{Change in paired NMAE (pp) after doubling the intrinsic
+1,6-H rate for one case. Negative values mean smaller error. These
+measurements use the masks of Table~\ref{tab:signal}.}{tab:shiftfit}{lrrrrrrr}
+Family & \hept\\\midrule
+\FitRows
+\end{results}
+
+Both models respond more strongly to Case~I. In LIM2, doubling the Case~I
+rate reduces six errors but increases the product error. Doubling Case~II
+reduces all seven errors for these doses. LIM1 begins with a larger product
+excess, so the stronger Case~I perturbation can reduce that error in LIM1
+even when it increases the same error in LIM2.
+
+\subpage{Why the slower Case I shift matters more to OH}{sec:shift}
+\plot[.97]{lim2_hshift_traces}{Each trial doubles one intrinsic rate at
+all temperatures, holding exchange and delivery fixed. The final panel
+shows total HPALD. That panel is a model prediction. The combined
+product measurement appears separately in panel f.}
+
+\topic{The reactive population falls as the rate increases}
+Over all 385 analysis times, doubling Case~I \kshift\ lowers its mean
+$[Z]$ by 24.7\% and raises its mean 1,6-H flux by 49.9\%. Doubling Case~II
+lowers its mean $[Z]$ by 44.8\%, leaving a flux increase of only 10.2\%.
+Rapid removal partly offsets the increased intrinsic rate, especially in
+Case~II. The flux mean uses the instantaneous products in Eq.~\eqref{eq:k}.
+
+Case~II carries more baseline flux. Case~I has more capacity to increase
+that flux in these tests and receives more initial OH attack. These
+results explain why ranking the families by the 298~K rate constants
+alone would miss the larger OH response in Case~I.
+
+\subpage{Can the data separate exchange and the shift?}{sec:exchange}
+\plot[.97]{shift_exchange}{Doubling \kshift\ or doubling the prescribed
+$Z/\beta$ ratio produces nearly overlapping responses. Curves show
+perturbed minus baseline signals, scaled by the baseline window mean.
+The two columns use different vertical scales.}
+
+For a fixed case, let $u$ be the change in a time series when \kshift\
+doubles and $v$ the change when $K$ doubles. The second test halves the
+$Z$ redissociation coefficient. On the valid times of each instrument
+we measure the mismatch as
+\begin{equation}
+ D=100\,\frac{\operatorname{RMS}(u-v)}{\operatorname{RMS}(u)} .
+ \label{eq:similar}
+\end{equation}
+For LIM2, $D$ is 1.22\% in Case~I and 1.33\% in Case~II for OH.
+For the product sum it is 0.79\% and 0.38\%. Both OH response vectors
+have a cosine similarity above 0.99999. The small mismatches are relative
+to the perturbation itself.
+
+When exchange rapidly replenishes $Z$, a first approximation is
+$F_{16}\simeq k_{1,6}K[B]$. Both perturbations can then change flux in
+nearly the same way. The model still resolves the kinetic populations.
+This finite test reveals weak separation under one forcing history.
+It provides no general proof that the two parameters are inseparable.
+Direct constraints on $Z/\beta$ or measurements at different temperatures
+and peroxy lifetimes would help distinguish them.
+
+\subpage{Temperature extrapolation and exchange assumptions}{sec:temp}
+The mean temperature is nearly 15~K above the Case~I anchor. The
+principal LIM2 run has time-mean intrinsic rates of 1.816 and
+14.444~\persec\ for Cases~I and II. The corresponding 298~K inputs are
+0.77 and 6.12~\persec. The following three controls use both dose
+conventions without adjusting any source terms.
+
+\begin{description}[style=multiline,leftmargin=21mm,labelsep=5pt,font=\sffamily\bfseries\color{sea}]
+\item[Fixed I] Hold Case~I at 0.77~\persec, retaining the temperature
+dependence of $K_{\rm I}$ and all Case~II inputs.
+\item[Fixed II] Hold Case~II at 6.12~\persec, retaining the RCCSD(T)
+equilibrium curve and all Case~I inputs.
+\item[York $K$] Restore the original two York redissociation rates for
+$Z$, keeping the LIM2 shifts, capture rates and product yields.
+\end{description}
+
+\begin{results}{Effect of first-generation assumptions. The first column
+gives the mean OH change in percent over 385 model times with inferred doses.
+The other columns give paired NMAE in percent.}{tab:control}{lrrrrrrr}
+& & \multicolumn{3}{c}{Inferred amounts} & \multicolumn{3}{c}{Nominal amounts}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Control & OH change & OH & Isoprene & Products & OH & Isoprene & Products\\\midrule
+\ControlRows
+\end{results}
+
+\topic{A lower product error can accompany a larger OH error}
+With inferred doses, holding Case~I fixed reduces mean Case~I HPALD by
+43.80\%. The resulting lower OH slows isoprene oxidation. Isoprene and
+products already have positive mean biases, and their errors increase.
+With nominal doses the initial product bias is negative. The same fixed
+shift brings the product ratio from 0.835 to 1.008, but the OH error
+rises from 30.45\% to 33.25\%.
+
+\topic{A competing explanation for a better OH comparison}
+Restoring York $K$ improves all seven NMAEs for inferred doses.
+It also lowers the OH error under nominal delivery, but then the product
+error is 30.61\% and the isoprene error is 20.88\%. In that control the
+mean OH ratio reaches 0.971 while the product ratio falls to 0.694.
+Selecting the chemistry solely on mean OH would discard this constraint.
+
+\keypoint{\textbf{Priority for rate calculations.} A temperature series for
+Case~I across 309--319~K and independent exchange information for both
+cases would reduce two material uncertainties. The fixed rates are
+limiting scenarios, with no uncertainty distribution attached.}
+
+\subpage{Which sensitivities depend on the injected amount?}{sec:dosesens}
+We repeated every perturbation at the nominal amounts, retaining the logged
+times, 120~s feeds and light history. Within each dose convention we
+subtract that convention's own unperturbed error. This isolates the change
+in the response to a chemical assumption from the initial difference
+between the two baseline errors.
+
+\plot{tradeoffs}{Effect of doubling one LIM2 rate or reaction group at
+a time. Each horizontal segment connects the two dose assumptions for the
+same perturbation. Points left of zero indicate reduced NMAE. Panel scales
+differ. The product panel has only 12 paired times.}
+
+\begin{results}{Doubling \kshift\ in LIM2. The first two numeric columns
+describe changes in the all-row model means. The last three measure
+changes in agreement with the observations.}{tab:dosechanges}{llrrrrr}
+& & \multicolumn{2}{c}{Mean response (\%)} & \multicolumn{3}{c}{Change in NMAE (pp)}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-7}
+Amounts & Case & OH & Products & OH & Isoprene & Products\\\midrule
+\DoseRows
+\end{results}
+
+\topic{The chemical response survives a change in dose}
+Increasing either shift raises mean OH and lowers mean products for both
+dose conventions. The larger effect of Case~I persists. The reduction in
+products is about 22\% for Case~I and 4.5\% for Case~II in both runs.
+
+\topic{The interpretation of the fit changes}
+For inferred doses the Case~II change moves a positive product bias
+towards the data and reduces NMAE by 4.12~pp. For nominal doses the
+product signal already starts below the observations. It moves farther
+away and NMAE rises by 3.78~pp. Increasing the Case~I rate raises product
+NMAE by 18.27~pp in the nominal run. Similarly, faster ISOPOOH loss can
+improve or degrade the measured product sum depending on the dose.
+These sign changes make an independently measured dose particularly
+valuable for constraining the chemistry.
+
+\subpage{Capture speed, capture site and HPALD selectivity}{sec:capture}
+An increase in the total capture coefficient leaves the site probabilities
+unchanged. Increasing the $\alpha$ fraction reallocates captures between
+two sites. Decreasing HPALD formation within $\alpha$ changes what one of
+those sites produces. Their effects follow from Eq.~\eqref{eq:yields}.
+
+\plot{lim2_yields}{Mean percent changes relative to the principal LIM2
+run. The first and third rows transfer ten percentage points of capture
+from $\gamma$ to $\alpha$. The other two rows retain the sites and lower
+$h_\alpha$ from 1.0 to 0.9. Each change applies to one family.}
+
+\topic{A fast capture step with little competition}
+For the explicit allyl $A_i$, a useful limiting balance is
+\begin{equation}
+ \frac{{\rm d}[A_i]}{{\rm d}t}
+ \simeq F_{16,i}-k_{{\rm cap},i}[\mathrm{O}_2][A_i],\qquad
+ [A_i]\simeq\frac{F_{16,i}}{k_{{\rm cap},i}[\mathrm{O}_2]} .
+\end{equation}
+With almost no competing loss in the model, doubling capture halves the
+affected allyl concentration while the stable product flux remains close
+to $F_{16,i}Y$. Mean OH changes by about $10^{-5}$\% in the calculation.
+The resulting weak response is a consequence of the assumed network.
+A competing unimolecular allyl loss would change this reasoning.
+
+\topic{Moving capture between sites}
+Raising Case~I $\alpha$ from 0.85 to 0.95 reduces $\gamma$ from 0.15 to
+0.05. Mean HPCE I falls 66.8\% and HPALD I rises 11.6\%. OH falls only
+0.20\%. Raising Case~II $\alpha$ from 0.50 to 0.60 lowers HPCE II by
+20.1\%, increases HPALD II by 19.6\% and raises OH by 0.55\%.
+The small OH responses coexist with large compositional changes.
+
+\topic{Removing part of the HPALD yield}
+Lowering $h_\alpha$ to 0.90 reduces mean OH by 2.02\% for Case~I and
+1.44\% for Case~II. The missing fraction enters a tracer with no secondary
+radical production. Interpretation depends on that fate. Assigning a
+radical-producing channel to the remainder would define a different trial.
+
+\subpage{Can the chamber resolve the epoxide channel?}{sec:gamma}
+The V3 text gives a Case~I \gfive\ probability of 0.02\% within
+$\gamma$ capture. Its approximate Fig.~3 reading is 0.25\%. We use the
+text for the main calculation and test the figure reading separately.
+The Case~II reference is 2.5\% of $\gamma$. Each trial reallocates
+products between HPCE + OH and di-HPCARP while keeping $a$, $g$ and
+$h_\gamma$ fixed.
+
+\begin{results}{Single-case changes to \gfive. HPCE is the absolute mean
+of the perturbed family. Remaining columns are percent changes in full-window
+model means. The extra decimals resolve small numerical contrasts.}
+{tab:gamma}{lrrrrr}
+Case & \% of $\gamma$ & HPCE (pptv) & OH (\%) & Products (\%) & \dco\ (\%)\\\midrule
+\GammaRows
+\end{results}
+
+\topic{A 12.5-fold product change with a small OH signature}
+The figure interpretation raises mean Case~I HPCE from 0.0388 to
+0.4845~pptv, approximately a factor of 12.5. Mean OH changes by
+$-0.00221$\%. In Case~II, increasing the branch from 2.5\% to 6\%
+raises mean HPCE from 21.60 to 51.85~pptv. Even then the mean OH change
+is only $+0.04694$\%. The decrease of 0.73\% in \dco\ is consistent
+with redirecting some flux away from the fast di-HPCARP source of CO.
+
+Changing \gfive\ alters the timing of OH release and the carbonyl
+products. It diverts only a small fraction of captures, and both
+competing routes can produce OH. Across the single-case alternatives,
+the largest absolute change in OH NMAE is about 0.013~pp. The baseline
+OH NMAE is 33.61\%.
+
+\topic{Checking whether the small OH differences are numerical}
+We repeated two paired calculations with 2~s forcing updates and tenfold
+tighter solver tolerances. The Fig.~3 versus text difference changes from
+$-0.002208$\% to $-0.002212$\%. Switching off \gfive\ in both cases changes
+mean OH by $-0.033254$\% at 10~s and $-0.033261$\% in the finer run.
+These are stable numerical differences under this check.
+
+\keypoint{\textbf{What the data can tell us.} The seven indirect signals
+offer little discrimination between the tested \gfive\ yields. A selective
+HPCE measurement, an independent estimate of epoxide losses and
+temperature-dependent branching data would directly address this gap.
+The calculation alone does not establish an experimental yield.}
+
+\subpage{Later chemistry competes with the H-shift signal}{sec:later}
+\begin{results}{Separate factor-of-two changes to downstream rates.
+The first three columns are percent changes in simulated means.
+The last two give changes in LIM2 NMAE in pp. Results use inferred doses.
+Values rounding to zero can be nonzero in the output.}{tab:later}{lrrrrr}
+&\multicolumn{3}{c}{Mean response (\%)}&\multicolumn{2}{c}{LIM2 $\Delta E$ (pp)}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Reaction group & OH, LIM1 & OH, LIM2 & \dco, LIM2 & OH & Products\\\midrule
+\LaterRows
+\end{results}
+
+Doubling HPALD photolysis increases mean LIM2 OH by 8.58\% and
+\dco\ by 9.42\%, while lowering both HPALD means by about 31\%.
+The response exceeds that from doubling the Case~II shift. Conversely,
+accelerating the later carbonyl reactions with OH decreases OH by 9.44\%.
+Either change can affect what one would infer about the first generation
+from an OH fit.
+
+The di-HPCARP shift is fast already. Doubling it has little influence on
+the competing fluxes under these conditions. ISOPOOH + OH offers an
+example of measurement dependence. It changes OH by only $-0.46$\% but
+decreases product error by 5.13~pp. ISOPOOH is included directly in
+the measured product sum.
+
+\plot[.84]{lim2_wall}{LIM2 response to the assumed HCHO wall source.
+The rate is specified at $J_{\rm NO_2}=0.005$~\persec\ and scales with
+light. Each trial retains the 20~July inferred doses and effective HONO.}
+
+Increasing the reference wall source from 0.30 to 0.60~ppbv~h$^{-1}$
+raises mean \dco\ by 7.26\% and lowers OH by 0.35\%. The CO signal
+therefore provides a useful check on downstream chemistry only in
+combination with a chamber source constraint.
+
+\chapterpage{Discussion}{Conclusions and next measurements}{sec:conclude}
+\topic{What the comparison supports}
+\textbf{Substantial low-NO isomerization helps explain the SAPHIR data.}
+The no-isomerization calculation gives only 36\% of the observed OH
+mean. The models that approach half of primary peroxy loss through H
+shifts give roughly 78--81\% of that mean. M1 and M2 demonstrate why
+a faster intrinsic shift alone is insufficient. The reactive population
+depends on reversible oxygen addition and competing sinks.
+
+\textbf{The Leuven update improves the principal comparison.}
+LIM2 reduces all seven NMAEs relative to LIM1 for the inferred amounts.
+The product improvement is the largest. With nominal amounts the OH and
+\ho\ improvements persist across all three days, but the product
+improvement reverses on 20~July. M2 and M3 remain useful benchmarks.
+Neither the absolute radical deficits nor the original bulk-rate and
+regeneration estimates are fully explained.
+
+\textbf{The two families constrain different questions.}
+Case~I gives the larger OH response to an increased shift rate. The
+Case~II pathway dominates predicted HPCE. The new capture scheme thus
+makes a testable product prediction even though it changes mean OH little
+once the revised first-generation chemistry is active. The present
+observations cannot discriminate the V3 \gfive\ alternatives or select
+one electronic structure calculation with confidence.
+
+\topic{Which additional observations would help most?}
+\begin{enumerate}[label=\textcolor{sea}{\textbf{\arabic*.}},leftmargin=1.6em,itemsep=5pt]
+\item \textbf{Separate dose and chemistry.} An independent measurement
+of delivered isoprene, synchronized with rapid concentration and \koh\
+measurements through mixing, would test whether residual product growth
+reflects the source size or its subsequent oxidation.
+\item \textbf{Close the primary OH budget.} The original zero-air
+calibrations, HONO measurements, $J_{\rm HONO}$ and a direct HCHO source
+constraint would help evaluate the radical and CO deficits together.
+\item \textbf{Separate shift and exchange.} Obtain Case~I rates across
+the actual chamber temperatures and measure the isomer distribution
+under controlled peroxy lifetimes. A common shift flux can arise from
+different combinations of rate and population.
+\item \textbf{Resolve the second generation.} Speciated HPALD, HPCE
+and ISOPOOH signals, with known interferences, response factors and
+wall losses, could test branching independently of the composite GC
+measurement. The Case~II epoxide is the larger predicted target.
+\end{enumerate}
+
+\keypoint{Use LIM2 as an isomer-resolved hypothesis alongside LIM1, M2
+and M3. The sensitivity experiments identify useful measurements and
+competing explanations. No parameter was optimized separately for a
+mechanism, and these contrasts do not provide fitted rate uncertainties.}
+
+\appendix
+\chapterpage{Reproducibility}{Reproducing the calculations}{sec:replay}
+The \href{https://github.com/peter88szabo/Kiste}{Kiste repository}
+contains the Fortran chemistry, Python analysis, model files and aggregate
+results. The reference campaign used model code from revision
+\texttt{6d2a2b7}. The accompanying analysis adds the peroxy budget,
+nominal-dose perturbations and nominal controls without changing the
+chemical solver.
+
+\topic{Rebuild the report}
+From the project directory, \sourcecode{make paper} compiles the LaTeX
+source and packages the figures. \sourcecode{make check-paper} compares
+the generated table rows with the archived CSVs.
+\sourcecode{make paper-assets} regenerates those rows and four compact
+figures. The archive is self-contained for typesetting. Extract it and
+run \sourcecode{latexmk -pdf kiste.tex} inside the extracted folder.
+
+\topic{Reproduce the model runs independently}
+A new campaign needs the three original EDF chamber files \cite{data}.
+The default configurations look for them in a neighbouring
+\sourcecode{Novelli_data} folder. The reduced Python comparison additionally
+uses its original archived simulation. The working manuscript and private
+supporting tables are unnecessary at run time because the selected
+coefficients are in the Fortran profiles and model files.
+
+\begin{verbatim}
+make -j4
+make -j4 test
+make campaign OUT=results/repeat JOBS=3
+make paper-runs OUT=results/repeat JOBS=3
+\end{verbatim}
+The first campaign reproduces the main and companion experiments, forcing
+tests and convergence studies. The last command adds nine runs exporting
+individual peroxy concentrations, two Leuven sensitivity studies at nominal
+doses, a Fig.~3 check and four nominal controls. The verifier checks 99
+baseline trajectories, including repeats, and 146 perturbations in all.
+The report describes the reference results. A separate output directory
+keeps trial results from overwriting them.
+
+\topic{Change one chemical assumption}
+Copy \sourcecode{models/lim2.nml} to \sourcecode{models/trial.nml}.
+In the appropriate \sourcecode{case_i} or \sourcecode{case_ii} block,
+set \sourcecode{k16_298_s} for the first-generation rate. Set
+\sourcecode{alpha} and its complement \sourcecode{gamma} for the
+post-shift split. Product probabilities are
+\sourcecode{hpald_from_alpha}, \sourcecode{hpald_from_gamma} and
+\sourcecode{hpce_from_gamma}. The last is a fraction within $\gamma$.
+For example, the Case~I text value is \texttt{0.0002}.
+\begin{verbatim}
+make rates MODEL=trial
+make run MODEL=trial OUT=results/trial
+\end{verbatim}
+Changes to these values need no recompilation. The run writes its own
+input files, time series, scores and plots. See \sourcecode{readm.md} for
+custom injections and species selection.
+
+\subpage{Supplementary mechanisms and result files}{sec:files}
+The nine principal rows in Table~\ref{tab:errors} and the six rows
+below cover the 15-model low-NO comparison. Three further input files
+test the assumptions in Table~\ref{tab:control}. The full catalogue
+of 18 Fortran presets is in \sourcecode{models/README.md}.
+
+\begin{results}{Additional 20~July NMAEs in percent, using the same doses
+and measurement masks as Table~\ref{tab:errors}.}{tab:extra}{lrrrrrrr}
+Variant & \hept\\\midrule
+\ExtraRows
+\end{results}
+
+\textbf{M0 normalized} preserves the York minor fraction and rescales
+the four direct channels. This changes OH NMAE from 64.88\% to 64.82\%.
+The printed fractions therefore have little bearing on the large
+no-isomerization discrepancy.
+
+\textbf{Tier-2 Caltech} and \textbf{Tier-2 split} apply the older Python
+study's rounded anchors to the detailed network. The latter uses
+$0.50/5.80$~\persec, York exchange divided by five and direct HPALD
+fractions of 0.85 and 0.50. It differs from LIM1's printed exchange
+coefficients as well as LIM2's explicit second capture. The Tier-2 rows
+here use 120~s feeds. Table~\ref{tab:python} uses instantaneous pulses.
+
+The intermediate steps in Table~\ref{tab:steps} use
+\sourcecode{lim2_shift.nml} for the first-generation update and
+\sourcecode{lim2_no_hpce.nml} for capture with the epoxide off.
+\sourcecode{lim2_fig3.nml} tests the alternate Case~I epoxide fraction.
+
+\topic{Where to inspect the numbers}
+All paths below are relative to \sourcecode{results/}. The CSVs store NMAE
+as a fraction. The columns \sourcecode{response_pct} and
+\sourcecode{delta_nmae_pp} already contain percent and percentage
+points, respectively.
+\begin{itemize}\raggedright
+\item \sourcecode{study/scores.csv}, \sourcecode{study/injection_scores.csv}
+and \sourcecode{reports/all_scores.csv} contain the instrument comparisons.
+\item \sourcecode{study/summary.csv}, \sourcecode{study/formation.csv} and
+\sourcecode{reports/peroxy_fates.csv} give concentrations, cumulative
+formation and the independent first-generation loss calculation.
+\item The \sourcecode{study/} and \sourcecode{nominal_sensitivity/} folders
+each have \sourcecode{lim1/sensitivity.csv} and
+\sourcecode{lim2/sensitivity.csv}. Each \sourcecode{sensitivity_scores.csv}
+contains 511 paired scores.
+\item The \sourcecode{reports/} folder contains the additional comparisons
+in \sourcecode{oh_regeneration.csv}, \sourcecode{shift_exchange.csv},
+\sourcecode{lim1_sb4.csv}, \sourcecode{forcing_sensitivity.csv}
+and \sourcecode{python_comparison.csv}.
+\item The nominal temperature and exchange scores are stored in
+\sourcecode{nominal_controls/scores.csv}. The inferred case is under
+\sourcecode{assumptions/} and in \sourcecode{reports/all_scores.csv}.
+\end{itemize}
+
+After compilation, \sourcecode{build/gen/rate_groups.csv} in the project
+lists the reactions perturbed together. For example, the C$_4$ group
+contains OH reactions of MVK, MACR, HC4ACHO and HC4CCHO. The later carbonyl
+group includes the hydroperoxy products DHPMEK and DHPMPAL as well as
+glyoxal, methylglyoxal and other oxygenates.
+
+\subpage{Numerical checks and scope of verification}{sec:checks}
+The Kinetic PreProcessor (KPP) generated the Fortran chemistry kernel.
+The reference calculation used KPP 3.1.1 and the Rodas4 Rosenbrock
+integrator \cite{kpp}. It advances 616 selectable species and tracers,
+a redundant sum of 117 RO$_2$ species and ten reaction extents. The
+redundant pool lets the sparse Jacobian account for the dependence of
+permutation reactions on the evolving radical pool.
+
+\topic{Comparison with the unmodified York chemistry}
+The native mechanism selection was checked against a separate compilation
+of the original KPP sources at 280, 300 and 320~K. The comparison covered
+1,944 fluxes and 610 chemical derivatives per test state. The largest
+relative discrepancy in these tests was below $4\times10^{-15}$. Other
+tests cover the sparse Jacobian, the peroxy sum, yield and rate inputs,
+dilution, overlapping events and instrument matching.
+
+\topic{Product accounting}
+For each family, the difference between cumulative shifts and cumulative
+formation of all four product classes equals the remaining allyl inventory
+up to numerical error and any loss of that intermediate. In the archived
+runs the largest absolute residual after subtracting the remaining allyl
+was $6.95\times10^{-13}$~ppbv. This is a channel bookkeeping test. It
+does not establish the chemical completeness of individual product fates.
+
+The loss analysis independently uses the seven saved radical concentrations,
+NO, NO$_3$, chemical HO$_2$ and the RO$_2$ sum. The bimolecular NO, NO$_3$
+and HO$_2$ coefficients are $2.7\times10^{-12}\exp(360/T)$,
+$2.3\times10^{-12}$ and $0.706(2.91\times10^{-13})\exp(1300/T)$ in
+\bimol. The summed permutation coefficients and two $\beta$ shift laws
+are specified in \sourcecode{tools/peroxy_fates.py}. The repeat runs
+match all common diagnostic columns of the original trajectories.
+
+\topic{Forcing updates and tolerances}
+The reference runs use relative tolerance $10^{-5}$ and absolute
+tolerance 0.01 molecules \dens. We compare LIM2 with a 2~s update
+interval and tenfold tighter tolerances.
+\begin{results}{Sensitivity to the forcing interval. The ratio column is
+the largest absolute relative change among the seven instrument ratios.
+The OH RMS difference is scaled by reference mean OH.}{tab:numeric}{lrr}
+Maximum interval & Change of mean ratios (\%) & OH trace RMS (\%)\\\midrule
+60~s & 0.0250 & 1.602\\
+10~s & 0.0032 & 0.207\\
+\end{results}
+At fixed 60~s forcing, tightening the two solver tolerances by a factor
+of 100 changes each ratio by less than 0.00001\% relative. The chamber
+and mechanism uncertainties are appreciably larger than these numerical
+differences. The small \gfive\ contrasts were checked separately on
+page~\pageref{sec:gamma}.
+
+\clearpage
+\renewcommand{\running}{References}
+\renewcommand{\refname}{References and data}
+\phantomsection\label{sec:refs}
+\pdfbookmark[1]{References and data}{references}
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4.5pt}
+\setlength{\parskip}{0pt}
+\setlength{\parsep}{0pt}
+
+\bibitem{novelli} A.~Novelli et al. (2020).
+Importance of isomerization reactions for OH radical regeneration from the
+photo-oxidation of isoprene investigated in the atmospheric simulation
+chamber SAPHIR. \emph{Atmos. Chem. Phys.} \textbf{20}, 3333--3355.
+\doi{10.5194/acp-20-3333-2020}.
+
+\bibitem{si} A.~Novelli et al. (2020). Supplement to the SAPHIR study.
+Tables S2--S5 define the MCM variants, Table~S8 gives exchange coefficients
+and Fig.~S5 shows LIM1. \doi{10.5194/acp-20-3333-2020-supplement}.
+
+\bibitem{data} A.~Novelli and the SAPHIR team (2021).
+Isoprene + OH gas-phase oxidation product studies, Forschungszentrum
+J\"ulich. EUROCHAMP chamber records distributed by AERIS. 18~July
+\doi{10.25326/F367-JY28}, 19~July \doi{10.25326/5MZZ-AD77}, 20~July
+\doi{10.25326/TYRE-HH66}. The dates refer to the 2016 experiments.
+
+\bibitem{jenkin} M.~E.~Jenkin, S.~M.~Saunders and M.~J.~Pilling (1997).
+Mechanism development protocol for tropospheric VOC degradation.
+\emph{Atmos. Environ.} \textbf{31}, 81--104.
+\doi{10.1016/S1352-2310(96)00105-7}.
+
+\bibitem{saunders} S.~M.~Saunders et al. (2003).
+Protocol for the development of the Master Chemical Mechanism, part A,
+non-aromatic VOCs. \emph{Atmos. Chem. Phys.} \textbf{3}, 161--180.
+\doi{10.5194/acp-3-161-2003}.
+
+\bibitem{mcm} M.~E.~Jenkin, J.~C.~Young and A.~R.~Rickard (2015).
+The MCM v3.3.1 degradation scheme for isoprene.
+\emph{Atmos. Chem. Phys.} \textbf{15}, 11433--11459.
+\doi{10.5194/acp-15-11433-2015}.
+Chemical mechanistic information comes from the
+\href{https://mcm.york.ac.uk/MCM/}{University of York MCM v3.3.1 website}.
+
+\bibitem{lim1} J.~Peeters, J.-F.~M\"uller, T.~Stavrakou and V.~S.~Nguyen
+(2014). Hydroxyl radical recycling in isoprene oxidation and the upgraded
+LIM1 mechanism. \emph{J. Phys. Chem. A} \textbf{118}, 8625--8643.
+\doi{10.1021/jp5033146}. See also supporting information S4, Eqs.~SB4.
+
+\bibitem{teng} A.~P.~Teng, J.~D.~Crounse and P.~O.~Wennberg (2017).
+Isoprene peroxy radical dynamics. \emph{J. Am. Chem. Soc.} \textbf{139},
+5367--5377. \doi{10.1021/jacs.6b12838}.
+
+\bibitem{berndt} T.~Berndt, N.~Hyttinen, H.~Herrmann and A.~Hansel
+(2019). First oxidation products from the reaction of hydroxyl radicals
+with isoprene for pristine environmental conditions. \emph{Commun. Chem.}
+\textbf{2}. \doi{10.1038/s42004-019-0120-9}.
+
+\bibitem{alpha} P.~Szab\'o, Z.~Liu, J.-F.~M\"uller, J.~N.~Harvey and
+J.~Peeters (2024). Reaction pathways leading to HPALD intermediates in the
+OH-initiated oxidation of isoprene. \emph{Phys. Chem. Chem. Phys.}
+\textbf{26}, 26129--26137. \doi{10.1039/D4CP02106A}.
+
+\bibitem{capture} P.~Szab\'o, J.~N.~Harvey, J.-F.~M\"uller and J.~Peeters
+(2026). Branching ratios of \oxy\ addition in isoprene peroxy radicals via
+quasiclassical trajectories. \emph{J. Phys. Chem. A} \textbf{130}, 8209--8215.
+\doi{10.1021/acs.jpca.6c01766}.
+
+\bibitem{working} Leuven project working inputs. Case~I rate anchor and
+recommended $Z/\beta$ ratio from the REVOCS kinetic notes. Case~II equilibrium
+and tunnelling-inclusive 1,6-H rates from the 2022 supporting tables.
+The profiles used here are given in Table~\ref{tab:rates}.
+
+\bibitem{gamma} Leuven project, second-generation $\gamma$-peroxy chemistry,
+working manuscript V3, 4~December 2026. The primary calculation uses the
+300~K, 760~Torr text values. The Case~I figure estimate is a sensitivity
+scenario. These inputs are provisional.
+
+\bibitem{kpp} \href{https://kpp.readthedocs.io/}{Kinetic PreProcessor}
+and its Rosenbrock integrators. See also A.~Sandu and R.~Sander (2006),
+\emph{Atmos. Chem. Phys.} \textbf{6}, 187--195.
+\doi{10.5194/acp-6-187-2006}.
+\end{thebibliography}
+\endgroup
+\label{endpage}
+\end{document}

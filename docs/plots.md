@@ -1,8 +1,21 @@
 # Kiste plot gallery
 
+**[Scientific report · 35 pages](../report/kiste.pdf)** · [Editable LaTeX ZIP](../report/kiste-latex.zip) · [Page guide](../report/README.md)
+
 [Chamber comparison · 14 pages](../results/reports/chamber.pdf) · [Sensitivity analysis · 16 pages](../results/reports/sensitivity.pdf) · [All 35 low-NO figures](../results/study/figures.pdf)
 
 The main comparison uses the 20 July 2016 SAPHIR experiment in [Novelli et al. (2020)](https://acp.copernicus.org/articles/20/3333/2020/). The points show measurements. Vertical lines mark injection starts. Open a PNG for a quick view or a PDF for the vector figure.
+
+## New figures in the scientific report
+
+| Figure | Vector PDF | PNG |
+|:--|:--|:--|
+| Share of peroxy loss through H shifts and agreement with OH | [Page 1](../report/figures/overview.pdf) | [Preview](../report/figures/overview.png) |
+| Ratios of paired means on 18, 19 and 20 July at nominal doses | [Page 15](../report/figures/transfer.pdf) | [Preview](../report/figures/transfer.png) |
+| Gross HPALD, di-HPCARP and HPCE formation per case and interval | [Page 19](../report/figures/gross_products.pdf) | [Preview](../report/figures/gross_products.png) |
+| How dose assumptions affect the sensitivity of measurement errors | [Page 27](../report/figures/tradeoffs.pdf) | [Preview](../report/figures/tradeoffs.png) |
+
+[![Paired sensitivity results for nominal and inferred isoprene amounts](../report/figures/tradeoffs.png)](../report/figures/tradeoffs.pdf)
 
 ## Chamber comparison
 

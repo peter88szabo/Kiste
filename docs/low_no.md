@@ -1,5 +1,7 @@
 # Low-NO SAPHIR comparison
 
+The [scientific report](../report/kiste.pdf) discusses all mechanisms and individual signals. Pages 17–22 cover peroxy losses, gross product formation, bulk rates and OH regeneration. Pages 23–30 compare the sensitivity tests, including their dependence on the dose assumptions.
+
 [Chamber report (PDF)](../results/reports/chamber.pdf) · [Sensitivity report (PDF)](../results/reports/sensitivity.pdf) · [Plot gallery](plots.md)
 
 **What improves with LIM2?** With the same chamber forcing on 20 July, LIM2 has smaller normalized mean absolute errors than LIM1 for all seven signals. The largest improvement is the combined product signal, from 19.04% to 10.93% error. The OH error falls from 35.45% to 33.61%. Both versions still underpredict the observed mean radical signals. The inferred isoprene amounts and effective HONO influence the fit substantially.
@@ -96,6 +98,14 @@ Replacing the Case I text value by the approximate Fig. 3 value increases Case I
 The [branching and HPALD figure](../results/study/plots/lim2_yields.pdf) compares the response to changing the capture site with the response to changing product selectivity at a fixed site. Moving Case I α from 85% to 95% reduces the γ fraction from 15% to 5%. The Case I HPCE concentration drops by about two thirds, while the mean OH changes by just −0.195%. Reducing the fraction of α capture forming HPALD from 100% to 90% in Case I lowers mean OH by 2.02%. The missing 10% goes to the unassigned tracer, so this test assumes no subsequent radical production from that fraction.
 
 For the centered ±1% and ±0.01 tests, `response_pct = 50 (high_mean − low_mean) / baseline_mean`. Other rows use `100 (trial_mean − baseline_mean) / baseline_mean`, with the baseline stored in the low column. A zero denominator leaves the response blank. The perturbations include compensating γ changes, the two capture coefficients, Z/β equilibrium ratios, HPALD production and destruction, γ5 alternatives, di-HPCARP, grouped product reactions and HCHO wall-source scenarios. They are local and one-at-a-time contrasts. The chamber and all other parameters remain fixed within each chemical contrast.
+
+## Which fraction of primary peroxy loss goes through H shifts?
+
+The [loss budget](../results/reports/peroxy_fates.csv) sums chemically irreversible losses of the six terminal E, β and Z species plus ISOP34O2. Counts include 1,6-H and 1,5-H shifts and reactions with NO, HO₂, NO₃ and the organic peroxy pool. Reversible O₂ exchange, dilution and secondary peroxy chemistry are excluded. The rates are integrated as equivalent ppbv from 08:35:30 to 14:59:30. The minute-grid 1,6-H integral agrees with the independent solver counter within 0.029% for all nonzero cases.
+
+The combined H-shift fractions are 30.69% for Novelli MCM, 33.17% for M1, 51.64% for M2, 50.96% for M3, 45.71% for LIM1 and 49.41% for LIM2. For LIM2, 45.06 percentage points come from 1,6-H and 4.35 from 1,5-H. Restricting the pool to the six terminal species gives 50.59%. This recovers the approximate half-loss regime described by [Novelli et al.](https://acp.copernicus.org/articles/20/3333/2020/) under a specific weighting. OH regeneration below uses a different budget.
+
+[![Peroxy H-shift fractions and OH mean ratios](../report/figures/overview.png)](../report/figures/overview.pdf)
 
 ## OH regeneration and the common primary source
 

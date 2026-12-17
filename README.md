@@ -6,6 +6,10 @@ Kiste simulates gas-phase isoprene oxidation in a well-mixed chamber. A Fortran 
 
 ## Results from the completed runs
 
+**[Read the 35-page scientific report](report/kiste.pdf)** · [Editable LaTeX package](report/kiste-latex.zip) · [Main TeX file](report/kiste.tex) · [Page and build guide](report/README.md)
+
+The report compares the mechanisms, follows each isomer through both generations and tests how the interpretation changes with the dose. It includes a new [primary peroxy loss budget](report/figures/overview.pdf) and [paired sensitivity tests with inferred and nominal amounts](report/figures/tradeoffs.pdf).
+
 | Open | Contents |
 |:--|:--|
 | [Chamber report · PDF](results/reports/chamber.pdf) | Agreement with SAPHIR for 18–20 July 2016, the three injections, comparison to the reduced Python model, product formation and limitations |
@@ -59,8 +63,11 @@ make reports OUT=results/repeat
 
 The example has two isoprene feeds and an NO pulse. It works without chamber files. The other commands use the adjacent `../Novelli_data` tree. The EDF path in a YAML file is relative to that file. Use `--edf /path/to/experiment.edf` for a single run elsewhere. Use the configuration for the corresponding date.
 
-| Command | Action under `OUT`, default `results` |
+| Command | Action and output location |
 |:--|:--|
+| `make paper` | Build the reference PDF and portable LaTeX ZIP under `report/` from checked-in sources and figures. No EDF files or chemical solver needed |
+| `make check-paper` / `make paper-assets` | Check the numeric table rows or regenerate the rows and four compact plots from the reference summaries |
+| `make paper-runs JOBS=3` | After `make campaign`, add the loss calculation and nominal-dose sensitivity and control runs, then verify both campaigns |
 | `make run MODEL=mcm` | Run one model in `run/`. Also accepts `MODEL="lim1 lim2"` |
 | `make leuven` | Compare M2, M3, LIM1 and LIM2 in `leuven/` |
 | `make compare` | Run the 15 presets listed in [the main configuration](config/novelli.yaml) in `compare/` |
@@ -104,5 +111,5 @@ The tests use separately compiled original KPP sources to check every York react
 * [Worked guide](readm.md) covers changing parameters and events, choosing species, file formats, output units and troubleshooting.
 * [Model catalogue](models/README.md), [chemical derivation](docs/chemistry.md) and [chamber data guide](docs/chamber.md) provide the input reference and provenance.
 * `make bundle` writes `results/kiste-models.zip` and `results/kiste-source.zip`. The [editable models](models/README.md) come with the [rate table](results/reference_rates_all.csv) and species list. Both archives omit experimental data and private research papers.
-* After a campaign, `make pack-results` writes `results/kiste-reports.zip` and `results/kiste-study.zip`. The full study archive includes the measured series and derived forcing as well as simulations. Check the original data terms before sharing it.
+* After a campaign, `make pack-results` writes `results/kiste-reports.zip` and `results/kiste-study.zip`. For the reference `results/` folder both include the scientific PDF and LaTeX package when present. The full study archive includes the measured series and derived forcing as well as simulations. Check the original data terms before sharing it.
 * The original [license](LICENSE), [MCM references](docs/chemistry.md) and source attribution remain in the project.

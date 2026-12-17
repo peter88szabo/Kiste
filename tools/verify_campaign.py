@@ -39,6 +39,7 @@ def check_scores(folder, model, series, obs, scores, split):
 
 def check_sensitivities(study):
     scores = pd.read_csv(study/"sensitivity_scores.csv")
+    obs = pd.read_csv(study/"observations.csv")
     require(len(scores) == 73*7, "Missing scores for perturbations")
     original = pd.read_csv(study/"scores.csv").set_index(["model","metric"])
     for model, runs, comparisons in (("lim1",31,27), ("lim2",42,38)):
@@ -55,6 +56,16 @@ def check_sensitivities(study):
         np.testing.assert_allclose(tests.response_pct, expected, rtol=1.e-8, atol=5.e-9, equal_nan=True)
         for (kind, param, value, side), trial in traces.groupby(["kind","parameter","trial_input","side"]):
             np.testing.assert_array_equal(trial.time_s.values, base.time_s.values)
+            paired = scores[(scores.model == model) & (scores.kind == kind) &
+                            (scores.parameter == param) & (scores.trial_input == value) &
+                            (scores.side == side)].set_index("metric")
+            for metric, source in COMPARISONS.items():
+                valid = obs[source].notna().to_numpy()
+                y, f = obs[source].to_numpy()[valid], trial[metric].to_numpy()[valid]
+                row = paired.loc[metric]
+                np.testing.assert_allclose([row.n, row.ratio, row.nmae],
+                                           [len(y), f.sum()/y.sum(), abs(f-y).sum()/abs(y).sum()],
+                                           rtol=1.e-10)
             tests_for_param = tests[(tests.kind==kind) & (tests.parameter==param)]
             field = "low" if side=="minus" else "high"
             matching = tests_for_param[tests_for_param[field+"_input"]==value].set_index("metric")
@@ -69,10 +80,11 @@ def check_sensitivities(study):
     np.testing.assert_allclose(estimate.high_mean, estimate.metric.map(alt), rtol=1.e-9, atol=1.e-18)
 
 
-def check(root):
+def check(root, paper=False):
     models, common, solvers = {}, {}, set()
     files, trajectories, maximum = 0, 0, 0.
-    for name in RUNS:
+    extra = ["peroxy_fates", "nominal_sensitivity", "nominal_controls"] if paper else []
+    for name in [*RUNS, *extra]:
         folder = root/name
         manifest = json.loads((folder/"manifest.json").read_text())
         solvers.add(manifest["solver_sha256"])
@@ -107,11 +119,27 @@ def check(root):
         print(f"{name}   {len(manifest['models'])} trajectories checked")
     require(len(solvers)==1 and len(models)==18, "Use a consistent standard campaign with all 18 mechanism files")
     check_sensitivities(root/"study")
-    print(f"Checked {files} run files, {trajectories} baselines and 73 perturbations.")
+    if paper:
+        nominal = root / "nominal_sensitivity"
+        check_sensitivities(nominal)
+        for model in ("lim1", "lim2"):
+            reference = root / "logged" / model / "timeseries.csv"
+            require(digest(nominal/model/"timeseries.csv") == digest(reference),
+                    f"Nominal baseline differs from the logged-dose run for {model}")
+        require(digest(root/"nominal_controls"/"lim2"/"timeseries.csv") ==
+                digest(root/"logged"/"lim2"/"timeseries.csv"),
+                "Controls use a different nominal LIM2 baseline")
+        fates = pd.read_csv(root/"reports"/"peroxy_fates.csv")
+        require(len(fates) == 18 and (fates.groupby("model").species.sum() == 13).all(),
+                "Expected both loss definitions for nine mechanisms")
+        require(fates.H16_quadrature_error_pct.abs().max() < 0.1, "Sampled 1,6-H flux differs from solver integral")
+    print(f"Checked {files} run files, {trajectories} baselines and {146 if paper else 73} perturbations.")
     print(f"Maximum absolute shift balance residual {maximum:.3g} ppbv.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT/"results")
-    check(parser.parse_args().out)
+    parser.add_argument("--paper", action="store_true", help="Also verify the additional paper runs")
+    args = parser.parse_args()
+    check(args.out, args.paper)

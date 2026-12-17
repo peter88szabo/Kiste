@@ -1,5 +1,7 @@
 # Interpreting the sensitivity experiments
 
+The [scientific report](../report/kiste.pdf) discusses the sensitivity tests on pages 23–30. The [LaTeX package](../report/kiste-latex.zip) includes the figures and the editable text.
+
 [Illustrated report](../results/reports/sensitivity.pdf) · [LIM1 responses](../results/study/lim1/sensitivity.csv) · [LIM2 responses](../results/study/lim2/sensitivity.csv) · [Paired instrument errors](../results/study/sensitivity_scores.csv)
 
 ## What is most visible in the low-NO chamber?
@@ -26,6 +28,21 @@ A one-sided test instead reports `100 (H − B) / B` with L set to B. The column
 | LIM2, Case II | +2.70 | −0.85 | −0.74 | −0.36 | −0.28 | −2.34 | −4.12 | −1.92 |
 
 There are 314 OH samples but only 12 GC samples for the product signal. The changes above describe the observed times in this experiment. They are one-at-a-time tests with no uncertainty weights, parameter optimization or independent validation.
+
+## Does a rate change still help with nominal doses?
+
+The [nominal-dose repeat](../results/nominal_sensitivity/sensitivity_scores.csv) repeats the same 73 perturbations with 4.3, 4 and 4 ppbv at the logged times. Both dose conventions use 120 s feeds and the same effective HONO. Each error change is relative to the baseline for that dose convention.
+
+| LIM2 input doubled | OH mean, inferred | OH mean, nominal | Product NMAE change, inferred | Product NMAE change, nominal |
+|:--|--:|--:|--:|--:|
+| Case I shift | +13.62% | +11.96% | +3.80 pp | +18.27 pp |
+| Case II shift | +2.70% | +2.29% | −4.12 pp | +3.78 pp |
+
+Both shifts increase OH and reduce mean products with either dose assumption. For Case II the same decrease of about 4.5% in products improves the fit with inferred amounts and worsens it with nominal amounts. The baseline product ratio is 1.085 for inferred amounts and 0.835 for nominal amounts. A preference for a larger Case II rate based on product agreement alone would therefore depend on the assumed doses.
+
+[![How the change in paired NMAE depends on isoprene delivery](../report/figures/tradeoffs.png)](../report/figures/tradeoffs.pdf)
+
+The [additional controls](../results/nominal_controls/scores.csv) show a related trade-off. Preserving York Z/β with the LIM2 shifts brings the nominal OH ratio to 0.971 and the product ratio to 0.694. Holding the Case I rate fixed at 0.77 s⁻¹ gives 0.796 and 1.008 respectively. The [report guide](../report/README.md) shows how to reproduce both sets.
 
 ## First-generation shift versus Z/β exchange
 
