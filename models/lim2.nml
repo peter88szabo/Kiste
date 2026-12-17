@@ -1,0 +1,23 @@
+! LIM2, Leuven Isoprene Mechanism with resolved 1-OH and 4-OH chemistry.
+! V3 text at 300 K and 760 Torr. Gamma5 is 0.02% of gamma in I and 2.5% in II.
+! k16_298_s sets the first-generation 1,6-H shift in s^-1 at 298 K.
+! capture_cm3_s is the bimolecular rate for the resulting allyl + O2.
+! alpha + gamma must be one. HPCE and gamma-HPALD compete only within gamma.
+! Leave out gamma to use 1-alpha. See docs/chemistry.md for provenance.
+&mechanism
+ name='LIM2', pathway='resolved', exchange='mcm', hpcarp='novelli', photolysis='novelli'
+/
+&case_i
+ ! OH on C1, CISOPAO2. LIM1 temperature shape anchored to Liu at 298 K.
+ shift='lim1', k16_298_s=0.77, equilibrium='liu'
+ capture_cm3_s=2.4e-11, alpha=0.85, gamma=0.15
+ hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.0002
+ hpald_j_scale=1.0, hpald_oh_scale=1.0, hpce_loss_s=0.0
+/
+&case_ii
+ ! OH on C4, CISOPCO2. RCCSD(T) with tunnelling, LIM2 SI, 280-320 K.
+ shift='rcc', k16_298_s=6.12, equilibrium='rcc'
+ capture_cm3_s=1.3e-11, alpha=0.50, gamma=0.50
+ hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.025
+ hpald_j_scale=1.0, hpald_oh_scale=1.0, hpce_loss_s=0.0
+/

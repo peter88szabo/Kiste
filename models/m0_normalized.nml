@@ -1,0 +1,5 @@
+! Control for the four rounded Table S2 yields. Their ratios are retained.
+&mechanism
+ name='M0 normalized', pathway='m0', exchange='mcm', hpcarp='novelli', photolysis='novelli'
+ normalize_m0=.true.
+/

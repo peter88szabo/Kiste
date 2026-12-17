@@ -1,0 +1,12 @@
+! LIM1, Leuven Isoprene Mechanism as tested by Novelli et al. (2020).
+! Table 2 and Fig. S5. Table S8 exchange and Peeters (2014) Eqs. 3a and 3b.
+! Each case sends 50% to HPALD and 50% to di-HPCARP.
+&mechanism
+ name='LIM1', pathway='branches', exchange='lim1', hpcarp='novelli', photolysis='novelli'
+/
+&case_i
+ shift='lim1', alpha=0.5, gamma=0.5
+/
+&case_ii
+ shift='lim1', alpha=0.5, gamma=0.5
+/

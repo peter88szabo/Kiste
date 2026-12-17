@@ -1,0 +1,32 @@
+# SAPHIR, 20 July 2016, lowest-NO experiment. All times are seconds UTC.
+# A path or glob here is relative to this YAML. --edf may override it.
+edf: "../../Novelli_data/TYRE-HH66_8cff/**/2016-07-20*.edf"
+models: [mcm, novelli_mcm, m0, m1, m2, m3, lim1, caltech, tier2_branching, lim2_shift,
+         lim2_no_hpce, lim2, lim2_ucc, lim2_fig3, m0_normalized]
+species: [C5H8, OH, CISOPAO2, CISOPCO2, C5HPALD1, C5HPALD2, HPCE1, HPCE4]
+start_s: 0
+end_s: 86400
+output_step_s: 300     # Outside the EDF window. All EDF rows are included.
+roof_open_s: 26160
+roof_close_s: 54000
+ozone_start_s: 25800
+ozone_duration_s: 25
+# "koh" infers the dose like Tier-2 at anchor_s and starts at the logged time.
+# "logged" uses amount_ppb directly. "tier2" uses instantaneous anchor pulses.
+doses: koh
+events:
+  - {species: C5H8, start_s: 30720, duration_s: 120, amount_ppb: 4.3, anchor_s: 30930}
+  - {species: C5H8, start_s: 38100, duration_s: 120, amount_ppb: 4.0, anchor_s: 38130}
+  - {species: C5H8, start_s: 45410, duration_s: 120, amount_ppb: 4.0, anchor_s: 45330}
+chamber:
+  background_s: 1.0
+  hono_cm3: 3139441162.330578   # Shared Tier-2 effective HONO, not an EDF measurement
+  hcho_ppb_h: 0.30            # At J(NO2) = 0.005 /s
+  hold_no: true
+  hold_no2: true
+  hold_o3: true
+  hold_hono: true
+  forcing_step_s: 10          # Internal update interval, EDF spacing stays 60 s
+  rtol: 1.0e-5
+  atol: 0.01                  # molecule / cm^3
+  method: 5                   # KPP Rodas4

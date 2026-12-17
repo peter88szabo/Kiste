@@ -1,0 +1,10 @@
+! Earlier Tier-2 branching comparison. York exchange / 5 and Tier-2 298 K anchors.
+&mechanism
+ name='Tier-2 branching', pathway='branches', exchange='mcm_div5', hpcarp='novelli', photolysis='novelli'
+/
+&case_i
+ shift='mcm', k16_298_s=0.5, alpha=0.85, gamma=0.15
+/
+&case_ii
+ shift='mcm', k16_298_s=5.8, alpha=0.5, gamma=0.5
+/

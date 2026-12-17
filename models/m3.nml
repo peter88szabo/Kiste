@@ -1,0 +1,10 @@
+! Novelli Table S5. MCM O2 exchange and Caltech shifts, 75% HPALD.
+&mechanism
+ name='M3', pathway='branches', exchange='mcm', hpcarp='novelli', photolysis='novelli'
+/
+&case_i
+ shift='caltech', alpha=0.75, gamma=0.25
+/
+&case_ii
+ shift='caltech', alpha=0.75, gamma=0.25
+/

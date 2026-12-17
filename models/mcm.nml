@@ -1,0 +1,4 @@
+! Published York MCM v3.3.1 kinetics. Only the common chamber forcing applies.
+&mechanism
+ name='MCM v3.3.1', pathway='mcm', exchange='mcm', hpcarp='mcm', photolysis='mcm'
+/

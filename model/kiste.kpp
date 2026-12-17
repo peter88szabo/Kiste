@@ -1,0 +1,10 @@
+// The build prepares chamber.eqn from the York export and kiste.eqn.
+#INCLUDE chamber.eqn
+#LANGUAGE FORTRAN90
+#UPPERCASEF90 OFF
+#DRIVER none
+#EQNTAGS ON
+#STOICMAT OFF
+#HESSIAN OFF
+#MEX OFF
+#INTEGRATOR rosenbrock

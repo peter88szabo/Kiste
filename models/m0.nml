@@ -1,0 +1,5 @@
+! Novelli et al. (2020), Table S2. Direct peroxy formation, no isomerization.
+! As printed, total OH rate is 1.004 times nominal. See m0_normalized.nml.
+&mechanism
+ name='M0', pathway='m0', exchange='mcm', hpcarp='novelli', photolysis='novelli'
+/

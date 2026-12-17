@@ -1,0 +1,36 @@
+// Extra reactions for the chamber. The Fortran mechanism selector sets
+// inactive channels to zero. The MCM labels 1..1944 are left in order.
+// ZZOH1/4 are post-1,6-H-shift hydroperoxy allyls, not first-generation RO2.
+// Oxygen is implicit, as for reactions 1564-1571 of the York export.
+#DEFVAR
+ZZOH1 = 5C + 9H + 3O ;
+ZZOH4 = 5C + 9H + 3O ;
+HPCE1 = 5C + 8H + 4O ;
+HPCE4 = 5C + 8H + 4O ;
+// Unassigned alpha capture if a user tests a sub-unit HPALD yield.
+// These are accounting tracers. No co-product or follow-up is inferred.
+UNASSIGNED1 = 5C + 9H + 5O ;
+UNASSIGNED4 = 5C + 9H + 5O ;
+RO2POOL = IGNORE ;
+#DEFFIX
+YBG = IGNORE ;
+
+#EQUATIONS
+// Replace 1580/1904 and 1581/1905 when the resolved model is selected.
+<1945> CISOPAO2 = ZZOH1 : 0._dp ;
+<1946> CISOPCO2 = ZZOH4 : 0._dp ;
+<1947> ZZOH1 = C5HPALD1 + HO2 : 0._dp ;
+<1948> ZZOH4 = C5HPALD2 + HO2 : 0._dp ;
+<1949> ZZOH1 = C536O2 : 0._dp ;
+<1950> ZZOH4 = C537O2 : 0._dp ;
+<1951> ZZOH1 = HPCE1 + OH : 0._dp ;
+<1952> ZZOH4 = HPCE4 + OH : 0._dp ;
+// YBG is fixed at unity. Its rate is the imposed background reactivity.
+<1953> OH + YBG = HO2 : 0._dp ;
+// Novelli Table S2 (M0 only).
+<1954> C5H8 + OH = ISOPAO2 : 0._dp ;
+<1955> C5H8 + OH = ISOPBO2 : 0._dp ;
+<1956> C5H8 + OH = ISOPCO2 : 0._dp ;
+<1957> C5H8 + OH = ISOPDO2 : 0._dp ;
+<1958> ZZOH1 = UNASSIGNED1 : 0._dp ;
+<1959> ZZOH4 = UNASSIGNED4 : 0._dp ;

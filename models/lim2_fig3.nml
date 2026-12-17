@@ -1,0 +1,15 @@
+! Sensitivity only. Approximate reading of V3 Fig. 3 for Case I.
+! The recommended lim2.nml uses the manuscript text (0.02% of gamma).
+&mechanism
+ name='LIM2, Fig. 3 estimate', pathway='resolved', exchange='mcm', hpcarp='novelli', photolysis='novelli'
+/
+&case_i
+ shift='lim1', k16_298_s=0.77, equilibrium='liu'
+ capture_cm3_s=2.4e-11, alpha=0.85, gamma=0.15
+ hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.0025
+/
+&case_ii
+ shift='rcc', k16_298_s=6.12, equilibrium='rcc'
+ capture_cm3_s=1.3e-11, alpha=0.50, gamma=0.50
+ hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.025
+/

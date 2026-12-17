@@ -1,0 +1,27 @@
+# Supplementary SAPHIR test, 18 July 2016, intermediate mean NO.
+# Log times in seconds UTC and nominal ppbv. Rectangular 120 s feeds are assumed.
+edf: "../../Novelli_data/F367-JY28_0a41/**/2016-07-18*.edf"
+roof_open_s: 32640        # 09:04
+roof_close_s: 55050       # ROOF_ALL reaches 0.5 at 15:17:30, closure logged at 15:16
+events:
+  - {species: C5H8, start_s: 36000, duration_s: 120, amount_ppb: 5.0}
+  - {species: C5H8, start_s: 43220, duration_s: 120, amount_ppb: 4.0}
+  - {species: C5H8, start_s: 50060, duration_s: 120, amount_ppb: 4.0}
+models: [mcm, novelli_mcm, m2, m3, lim1, lim2]
+species: [C5H8, OH, CISOPAO2, CISOPCO2, C5HPALD1, C5HPALD2, HPCE1, HPCE4]
+start_s: 0
+end_s: 86400
+output_step_s: 300
+doses: logged
+chamber:
+  background_s: 1.0
+  hono_cm3: 3139441162.330578   # Shared effective value from 20 July, no refit
+  hcho_ppb_h: 0.30
+  hold_no: true
+  hold_no2: true
+  hold_o3: true
+  hold_hono: true
+  forcing_step_s: 10
+  rtol: 1.0e-5
+  atol: 0.01
+  method: 5

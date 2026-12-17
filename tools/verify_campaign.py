@@ -1,0 +1,117 @@
+"""Check the numerical consistency of the complete standard SAPHIR campaign."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from kiste import ROOT, saved_inputs
+from kiste_io import COMPARISONS
+from study_report import RUNS
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def check_scores(folder, model, series, obs, scores, split):
+    """Independently recompute pointwise errors on the measurement grid."""
+    window = series[series.observed == 1]
+    np.testing.assert_array_equal(window.time_s, obs.time_s)
+    for metric, source in COMPARISONS.items():
+        valid = np.isfinite(obs[source].values)
+        observed = obs[source].values[valid]
+        simulated = window[metric].values[valid]
+        row = scores.loc[(model, metric)]
+        require(len(observed) == row.n == split.loc[(model, metric)], f"Sample count in {folder} {model} {metric}")
+        np.testing.assert_allclose([row.ratio, row.nmae, row.rmse],
+                                   [simulated.mean()/observed.mean(),
+                                    np.abs(observed-simulated).sum()/np.abs(observed).sum(),
+                                    np.sqrt(np.mean((observed-simulated)**2))], rtol=1.e-10)
+
+
+def check_sensitivities(study):
+    scores = pd.read_csv(study/"sensitivity_scores.csv")
+    require(len(scores) == 73*7, "Missing scores for perturbations")
+    original = pd.read_csv(study/"scores.csv").set_index(["model","metric"])
+    for model, runs, comparisons in (("lim1",31,27), ("lim2",42,38)):
+        folder = study/model
+        tests = pd.read_csv(folder/"sensitivity.csv")
+        traces = pd.read_csv(folder/"sensitivity_timeseries.csv")
+        base = pd.read_csv(folder/"timeseries.csv").query("observed == 1")
+        require(len(tests) == comparisons*93, f"Unexpected response count for {model}")
+        require(len(traces) == runs*len(base), f"Missing trial times for {model}")
+        require(np.isfinite(traces.select_dtypes("number")).all().all(), f"Nonfinite trial trace in {folder}")
+        np.testing.assert_allclose(tests.baseline_mean, tests.metric.map(base.mean()), rtol=1.e-9, atol=1.e-18)
+        center = tests.kind.isin(["rate_1pct", "branch_1pp"])
+        expected = np.where(center, 50., 100.)*(tests.high_mean - tests.low_mean)/tests.baseline_mean.replace(0, np.nan)
+        np.testing.assert_allclose(tests.response_pct, expected, rtol=1.e-8, atol=5.e-9, equal_nan=True)
+        for (kind, param, value, side), trial in traces.groupby(["kind","parameter","trial_input","side"]):
+            np.testing.assert_array_equal(trial.time_s.values, base.time_s.values)
+            tests_for_param = tests[(tests.kind==kind) & (tests.parameter==param)]
+            field = "low" if side=="minus" else "high"
+            matching = tests_for_param[tests_for_param[field+"_input"]==value].set_index("metric")
+            cols = trial.columns[6:]
+            np.testing.assert_allclose(trial[cols].mean(), matching.loc[cols,field+"_mean"], rtol=1.e-9, atol=1.e-18)
+        part = scores[scores.model==model]
+        values = original.loc[model].nmae
+        np.testing.assert_allclose(part.delta_nmae_pp, 100*(part.nmae - part.metric.map(values)), atol=1.e-10)
+    # Independent model-file run must reproduce the corresponding sensitivity contrast.
+    alt = pd.read_csv(study/"lim2_fig3/timeseries.csv").query("observed == 1").mean()
+    estimate = tests.query("kind == 'gamma5_figure_estimate'")
+    np.testing.assert_allclose(estimate.high_mean, estimate.metric.map(alt), rtol=1.e-9, atol=1.e-18)
+
+
+def check(root):
+    models, common, solvers = {}, {}, set()
+    files, trajectories, maximum = 0, 0, 0.
+    for name in RUNS:
+        folder = root/name
+        manifest = json.loads((folder/"manifest.json").read_text())
+        solvers.add(manifest["solver_sha256"])
+        data = saved_inputs(folder)
+        for rel in manifest["files"]:
+            require((folder/rel).is_file() and (folder/rel).stat().st_size>0, f"Missing {folder/rel}")
+            files += 1
+        measured = not data.observations.empty
+        if measured:
+            scores = pd.read_csv(folder/"scores.csv").set_index(["model","metric"])
+            split = pd.read_csv(folder/"injection_scores.csv").groupby(["model","metric"]).n.sum()
+            expected_rows = {"day18":320, "day19":360}.get(name, 385)
+            require(len(data.observations)==expected_rows, f"Observation count in {name}")
+        for model, checksum in manifest["models"].items():
+            trajectories += 1
+            require(digest(folder/model/"model.nml")==checksum==models.setdefault(model,checksum),
+                    f"Inconsistent model in {name}/{model}")
+            path = folder/model/"timeseries.csv"
+            if name in ("study","compare","assumptions","leuven"):
+                require(digest(path)==common.setdefault(model,digest(path)), f"Different common trajectories for {model}")
+            frame = pd.read_csv(path)
+            require(np.isfinite(frame.values).all(), f"Nonfinite output in {path}")
+            require((frame.drop(columns="OH_regeneration") >= -1.e-10).all().all(), f"Invalid sign in {path}")
+            require((frame.filter(regex="^cum_").diff().iloc[1:]>=-1.e-11).all().all(), f"Decreasing integral in {path}")
+            if measured:
+                check_scores(folder, model, frame, data.observations, scores, split)
+            for site, allyl in [("C1","ZZOH1_cm3"),("C4","ZZOH4_cm3")]:
+                formed = frame[[f"cum_F_{k}_{site}_ppb" for k in ("HPALD","DHP","HPCE","unassigned")]].sum(axis=1)
+                error = frame[f"cum_F16_{site}_ppb"] - formed - frame[allyl]*1.e9/frame.air_cm3
+                maximum = max(maximum, abs(error).max())
+                require(abs(error).max() < 1.e-8, f"Product closure in {path} {site}")
+        print(f"{name}   {len(manifest['models'])} trajectories checked")
+    require(len(solvers)==1 and len(models)==18, "Use a consistent standard campaign with all 18 mechanism files")
+    check_sensitivities(root/"study")
+    print(f"Checked {files} run files, {trajectories} baselines and 73 perturbations.")
+    print(f"Maximum absolute shift balance residual {maximum:.3g} ppbv.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=ROOT/"results")
+    check(parser.parse_args().out)

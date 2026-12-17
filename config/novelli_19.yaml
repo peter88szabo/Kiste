@@ -1,0 +1,28 @@
+# Supplementary SAPHIR test, 19 July 2016, high initial NO.
+# NO is constrained to measurements, including the 10:20 addition. Never add it twice.
+# Log times in seconds UTC and nominal ppbv. Rectangular 120 s feeds are assumed.
+edf: "../../Novelli_data/5MZZ-AD77_99f6/**/2016-07-19*.edf"
+roof_open_s: 26280        # 07:18
+roof_close_s: 54300       # 15:05
+events:
+  - {species: C5H8, start_s: 30720, duration_s: 120, amount_ppb: 4.5}
+  - {species: C5H8, start_s: 38580, duration_s: 120, amount_ppb: 4.0}
+  - {species: C5H8, start_s: 48120, duration_s: 120, amount_ppb: 4.0}
+models: [mcm, novelli_mcm, m2, m3, lim1, lim2]
+species: [C5H8, OH, CISOPAO2, CISOPCO2, C5HPALD1, C5HPALD2, HPCE1, HPCE4]
+start_s: 0
+end_s: 86400
+output_step_s: 300
+doses: logged
+chamber:
+  background_s: 1.0
+  hono_cm3: 3139441162.330578   # Shared effective value from 20 July, no refit
+  hcho_ppb_h: 0.30
+  hold_no: true
+  hold_no2: true
+  hold_o3: true
+  hold_hono: true
+  forcing_step_s: 10
+  rtol: 1.0e-5
+  atol: 0.01
+  method: 5

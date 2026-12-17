@@ -1,0 +1,10 @@
+! Novelli Table S3. Use the actual temperature laws, not rounded Table 2 rates.
+&mechanism
+ name='M1 (Caltech)', pathway='branches', exchange='caltech', hpcarp='novelli', photolysis='novelli'
+/
+&case_i
+ shift='caltech', alpha=0.4, gamma=0.6
+/
+&case_ii
+ shift='caltech', alpha=0.4, gamma=0.6
+/

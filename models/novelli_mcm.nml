@@ -1,0 +1,5 @@
+! Novelli et al. (2020), Table 2 and section 2.4.
+! MCM isomerization, chamber HPALD/PACALD light and revised di-HPCARP shift.
+&mechanism
+ name='Novelli MCM', pathway='mcm', exchange='mcm', hpcarp='novelli', photolysis='novelli'
+/

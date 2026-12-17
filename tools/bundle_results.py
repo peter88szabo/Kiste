@@ -1,0 +1,57 @@
+"""Bundle the standard offline reports and the exact files from the recorded runs."""
+import argparse
+import json
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from study_report import ROOT, RUNS
+
+
+def pack(root):
+    root = root.resolve()
+    reports = root/"reports"
+    pages = [reports/name for name in ("chamber.pdf", "sensitivity.pdf", "all_scores.csv")]
+    for name in ("comparisons.pdf", "delivery.pdf", "delivery.png", "python.pdf", "python.png",
+                 "shift_exchange.csv", "shift_exchange.png", "shift_exchange.pdf",
+                 "oh_regeneration.csv", "forcing_sensitivity.csv", "forcing_sensitivity.pdf", "forcing_sensitivity.png",
+                 "lim1_sb4.csv", "bulk_rates.pdf", "bulk_rates.png",
+                 "python_reference.csv", "python_reference.json", "python_comparison.csv"):
+        if (reports/name).is_file():
+            pages.append(reports/name)
+    extra = [root/name for name in ("convergence.csv", "convergence_gamma5.csv", "reference_rates_all.csv", "bulk_rates.csv")
+             if (root/name).is_file()]
+    files = [root/"README.md", *pages, *extra]
+    for run in RUNS:
+        folder = root/run
+        manifest = folder/"manifest.json"
+        if not manifest.is_file():
+            continue
+        files.append(manifest)
+        for rel in json.loads(manifest.read_text())["files"]:
+            path = folder/rel
+            if not path.resolve().is_relative_to(folder.resolve()):
+                raise ValueError(f"Outside the run directory: {path}")
+            files.append(path)
+    for path in files:
+        if not path.is_file() or not path.resolve().is_relative_to(root):
+            raise ValueError(f"Missing or external file {path}. Run make campaign first.")
+    # The compact book archive contains summaries and paired errors. The
+    # full archive additionally contains measurements and derived forcing.
+    small = [p for p in pages if p.suffix != ".png"]
+    small.extend(extra)
+    for name in ("scores.csv", "summary.csv", "formation.csv", "injection_scores.csv",
+                 "sensitivity_scores.csv", "lim1/sensitivity.csv", "lim2/sensitivity.csv"):
+        if (root/"study"/name).is_file():
+            small.append(root/"study"/name)
+    for name, members in [("kiste-reports", small), ("kiste-study", files)]:
+        path = root/(name+".zip")
+        with ZipFile(path, "w", compression=ZIP_DEFLATED) as z:
+            for file in members:
+                z.write(file, Path("results")/file.relative_to(root))
+        print(f"Packaged {len(members)} files in {path}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=ROOT/"results")
+    pack(parser.parse_args().out)

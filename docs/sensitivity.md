@@ -1,0 +1,87 @@
+# Interpreting the sensitivity experiments
+
+[Illustrated report](../results/reports/sensitivity.pdf) · [LIM1 responses](../results/study/lim1/sensitivity.csv) · [LIM2 responses](../results/study/lim2/sensitivity.csv) · [Paired instrument errors](../results/study/sensitivity_scores.csv)
+
+## What is most visible in the low-NO chamber?
+
+In the 20 July experiment, doubling the Case I intrinsic 1,6-H rate in LIM2 raises the mean OH prediction by **13.62%**. The Case II effect is **2.70%**. Doubling Case I improves OH error while increasing the error in the combined product signal. Doubling Case II reduces both errors. The experiment is also sensitive to the assumed Z/β equilibrium. An OH fit alone provides limited separation between shifts and exchange.
+
+![LIM2 doubled shift trials compared to the measured time series](../results/study/plots/lim2_hshift_traces.png)
+
+The complete [study](../results/study/figures.pdf) compares 15 baseline mechanisms. Within the study, LIM1 has 27 perturbation tests from 31 extra solver trajectories. LIM2 has 38 tests from 42 extra trajectories. A centered test takes two runs. Each standard response table includes 93 quantities. The [Fortran routine](../src/sensitivity.f90) starts each trial from the same initial conditions, recomputes all chemical feedbacks and resets the mechanism before the next change.
+
+## Two different comparisons
+
+**Change in the model mean.** `sensitivity.csv` uses the same 385 one-minute analysis rows for each model output. A centered definition follows the earlier Tier-2 calculation. For the intrinsic rate the low and high inputs are 0.99 and 1.01 times the selected value. For α they differ from the selected fraction by ±0.01, with the opposite change in γ. For a baseline mean B, lower mean L and upper mean H, the reported local change in percent is `50 (H − L) / B`. This approximates the response to a +1% rate change or a +1 percentage point change in α.
+
+A one-sided test instead reports `100 (H − B) / B` with L set to B. The columns `reference_input`, `low_input` and `high_input` record the actual values. A factor starts at 1 for the chosen file. A yield is a fraction. The HCHO wall rate is in ppbv h⁻¹. A zero baseline leaves the percent response blank. Inspect the absolute means for new products that start from zero.
+
+**Change in agreement with measurements.** `sensitivity_timeseries.csv` saves the seven comparison signals, two HPALDs and two HPCEs on each analysis row for every trial. Python applies a separate mask for each instrument. If y is the vector of valid measurements and f the predictions at those times, `NMAE = Σ|f − y| / Σ|y|`. In `sensitivity_scores.csv` the column `delta_nmae_pp` gives `100 (NMAE_trial − NMAE_baseline)` in percentage points. A negative value means a smaller error. The 511 rows in the supplied study are 73 trajectories × 7 measured signals. There are no HPCE or isomer-specific HPALD observations here.
+
+| Mechanism and doubled shift | OH mean (%) | OH error (pp) | HO₂* error (pp) | RO₂* error (pp) | kOH error (pp) | Isoprene error (pp) | Product error (pp) | ΔCO error (pp) |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| LIM1, Case I | +14.38 | −4.36 | −3.58 | −1.62 | −0.71 | −10.41 | −13.42 | −8.34 |
+| LIM1, Case II | +1.01 | −0.40 | −0.28 | −0.13 | −0.17 | −0.96 | −1.67 | −0.71 |
+| LIM2, Case I | +13.62 | −3.46 | −4.79 | −1.47 | −0.19 | −8.12 | +3.80 | −7.04 |
+| LIM2, Case II | +2.70 | −0.85 | −0.74 | −0.36 | −0.28 | −2.34 | −4.12 | −1.92 |
+
+There are 314 OH samples but only 12 GC samples for the product signal. The changes above describe the observed times in this experiment. They are one-at-a-time tests with no uncertainty weights, parameter optimization or independent validation.
+
+## First-generation shift versus Z/β exchange
+
+The instantaneous 1,6-H flux is `k₁,₆ [Z]`. Raising the intrinsic rate or increasing the available Z population can therefore produce nearly the same flux. The equilibrium perturbation doubles the prescribed Z/β ratio by halving one reverse rate. The absolute O₂ addition rates and the β redissociation are held fixed. The Z and β populations continue to evolve.
+
+![LIM2 response to changing either the first-generation rate or equilibrium](../results/reports/shift_exchange.png)
+
+For each signal, let a equal the doubled-rate trace minus the baseline and b equal the doubled-equilibrium trace minus the baseline. At the valid sampling times, `100 RMS(a − b) / RMS(a)` measures their mismatch. The [response comparison](../results/reports/shift_exchange.csv) also gives the individual RMS amplitudes and the cosine of the two vectors. For LIM2 the OH mismatch is 1.22% in Case I and 1.33% in Case II. The product mismatches are 0.79% and 0.38%. The close agreement is specific to these finite perturbations and the common forcing. An independent equilibrium constraint or an isomer-specific measurement would help separate the two influences.
+
+## Second generation and γ5
+
+For LIM1, α is the direct HPALD yield. For LIM2 it is the fraction captured at the α site. The three following operations answer different questions.
+
+1. Increase α while reducing γ. For Case I, increasing α from 0.85 to 0.95 reduces Case I HPCE by about two thirds. Mean OH changes by −0.195%.
+2. Keep the site fractions fixed and reduce the conditional HPALD yield from α capture from 1 to 0.9. This changes LIM2 OH by −2.02% for Case I and −1.44% for Case II. The unassigned remainder has no additional radical chemistry.
+3. Redistribute the γ products between di-HPCARP and HPCE + OH. Case I tests use 0, 0.01%, 0.25% and 0.7% of γ around the 0.02% V3 text value. Case II tests use 0, 1% and 6% around 2.5% of γ. The trial with 0.25% increases Case I HPCE by a factor of 12.5 and changes mean OH by −0.0022%. Across the single-site γ5 alternatives, the largest absolute OH error change is about 0.013 percentage points.
+
+![Changes in LIM2 products from adjusting capture and selectivity](../results/study/plots/lim2_yields.png)
+
+![Conditional γ5 tests in the two families](../results/study/plots/lim2_gamma5.png)
+
+The [paired convergence check](../results/convergence_gamma5.csv) repeats the Fig. 3 and both-sites-off contrasts against the text baseline. With a 10 s forcing interval the mean OH changes are −0.002208% and −0.033254% respectively. At 2 s and tenfold tighter solver tolerances they are −0.002212% and −0.033261%. These comparisons assess numerical stability of the differences. The γ5 pathway remains indirect and weakly expressed in the measured radical signals. HPCE predictions depend on the assumed loss rate.
+
+## Downstream chemistry and wall sources
+
+The later-chemistry trials double selected reaction groups separately. They include HPALD photolysis and OH loss by isomer, di-HPCARP decomposition, MVK/MACR and related C₄ compounds, ISOPOOH, IEPOX, subsequent carbonyl photolysis and OH reactions, and HCHO + OH. See `build/gen/rate_groups.csv` for detailed membership after building. Doubling combined HPALD photolysis raises mean LIM2 OH by 8.58%. Doubling later carbonyl OH loss lowers it by 9.44%. The HCHO wall-source scan uses 0, 0.30, 0.60, 1.20 and 1.80 ppbv h⁻¹ referenced to J(NO₂) = 0.005 s⁻¹. The 0.30 case is the common baseline.
+
+![LIM2 product response matrix](../results/study/plots/lim2_product_sensitivity.png)
+
+The [constant-rate and equilibrium controls](../results/assumptions/figures.pdf) examine extrapolation to this warm experiment. The [low-NO analysis](low_no.md) also compares dose choices, instrument scores, temperature dependence and bulk-rate definitions. The missing chamber-specific HONO and HCHO source fits limit the interpretation of absolute agreement.
+
+## How sensitive is the comparison to chamber inputs?
+
+The [additional forcing trials](../results/reports/forcing_sensitivity.csv) keep the inferred isoprene amounts and logged starts fixed. Both mechanisms use each common HONO concentration or each common duration. The 120 s feed with the effective HONO from Tier-2 is the shared reference. `make forcing` generates the seven alternate runs, and `make reports` compiles the comparison with the main `study`.
+
+![Effect of varying effective HONO or duration on LIM1 and LIM2 errors](../results/reports/forcing_sensitivity.png)
+
+For LIM2, changing the rectangular feed from instantaneous to 300 s at the logged times changes the mean OH ratio from 0.785 to 0.784. The isoprene ratio changes from 1.206 to 1.248. In contrast, the effective HONO multipliers 0, 0.5, 1, 1.5 and 2 give OH ratios of 0.589, 0.687, 0.784, 0.881 and 0.977. At twice the effective HONO, OH NMAE still amounts to 28.9%. The mean ratio alone hides timing and amplitude errors. The experiment has no independent HONO observation, so these scenarios cannot establish a preferred value. [OH regeneration](low_no.md#oh-regeneration-and-the-common-primary-source) depends on the same source.
+
+## Repeat or adapt the analysis
+
+```sh
+make study OUT=results/sensitivity_repeat JOBS=3
+make reports OUT=results/sensitivity_repeat
+python3 kiste.py --models lim1 lim2 --study lim2 --doses logged \
+  --out results/sensitivity_logged --jobs 2
+```
+
+Read one set of trial results with pandas.
+
+```python
+import pandas as pd
+
+s = pd.read_csv("results/study/sensitivity_scores.csv")
+keep = (s.model == "lim2") & (s.kind == "factor") & s.parameter.isin(["k16_C1", "k16_C4"])
+print(s.loc[keep].pivot(index="parameter", columns="metric", values="delta_nmae_pp"))
+```
+
+Use a distinct [model file](../models/README.md) to test arbitrary absolute values. Run `--study` on that file to center a new set of comparisons on it. Centered α tests are skipped when the interval would extend outside 0–1. A γ5 trial that would exceed the available γ budget is skipped as well.

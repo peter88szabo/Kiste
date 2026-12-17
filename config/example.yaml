@@ -1,0 +1,29 @@
+# Standalone experiment in illuminated air. Times are elapsed seconds.
+# NO and NO2 evolve freely here. Quote the species name "NO" in YAML.
+models: [mcm, m2, lim1, lim2]
+species: [C5H8, "NO", NO2, OH, HO2, MVK, MACR, C5HPALD1, C5HPALD2, HPCE1, HPCE4]
+start_s: 0
+end_s: 3600
+output_step_s: 30
+constant:
+  T: 300.0
+  P: 1013.25
+  H2O: 1.8
+  SZA: 35.0
+  DILUTION: 1.0e-5
+  M_NO: 0.1
+  M_NO2: 0.5
+  M_O3: 40
+  JNO2: 0.005
+events:
+  - {species: C5H8, start_s: 60, duration_s: 120, amount_ppb: 4.0}
+  - {species: C5H8, start_s: 1200, duration_s: 180, amount_ppb: 3.0}
+  - {species: "NO", start_s: 1245, duration_s: 0, amount_ppb: 0.5}
+chamber:
+  hold_no: false
+  hold_no2: false
+  hold_o3: false
+  hold_hono: false
+  hono_cm3: 0
+  background_s: 0
+  hcho_ppb_h: 0

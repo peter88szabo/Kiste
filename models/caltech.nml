@@ -1,0 +1,11 @@
+! Tier-2 CALTECH using the rounded 298 K entries of Novelli Table 2.
+! Use m1.nml for the original Table S3 rate expressions without rescaling.
+&mechanism
+ name='Caltech (Tier-2 anchors)', pathway='branches', exchange='caltech', hpcarp='novelli', photolysis='novelli'
+/
+&case_i
+ shift='caltech', k16_298_s=0.4, alpha=0.4, gamma=0.6
+/
+&case_ii
+ shift='caltech', k16_298_s=3.6, alpha=0.4, gamma=0.6
+/

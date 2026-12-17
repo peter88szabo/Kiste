@@ -1,0 +1,130 @@
+# Kiste. KPP-generated files live under build/gen. Never clean input data.
+FC = gfortran
+PYTHON ?= $(if $(wildcard $(HOME)/.venvs/science/bin/python),$(HOME)/.venvs/science/bin/python,python3)
+KPP_HOME ?= $(if $(shell command -v kpp),$(abspath $(dir $(shell command -v kpp))/..),$(HOME)/Programs/KPP)
+export KPP_HOME
+BUILD = build
+GEN = $(BUILD)/gen
+FFLAGS = -O1 -frecursive
+COMPILE = $(FC) $(FFLAGS) -cpp -DKISTE -J$(BUILD) -I$(BUILD) -ffree-line-length-none
+KERNEL = mcm_Precision mcm_Parameters mcm_Global mcm_Monitor mcm_Util mcm_Function \
+         mcm_JacobianSP mcm_Jacobian mcm_LinearAlgebra constants_mcm mcm_Rates mechanism_indices
+BOX = chemistry peroxy_balance chamber_physics mcm_Integrator experiment diagnostics simulation sensitivity
+OBJ = $(addprefix $(BUILD)/,$(addsuffix .o,$(KERNEL) $(BOX)))
+MODEL ?= lim2
+# Default to both Leuven mechanisms for a study. Explicit MODEL also
+# accepts a space-separated list of namelist files or preset names.
+STUDIES = $(if $(filter file,$(origin MODEL)),lim1 lim2,$(MODEL))
+CONFIG ?= config/novelli.yaml
+OUT ?= results
+JOBS ?= 2
+.PHONY: all run compare leuven study controls rates list species check test debug clean demo plots bundle
+.PHONY: campaign reports convergence pack-results forcing verify-campaign bulk-check
+all: $(BUILD)/kiste
+
+$(GEN)/.ready: model/mcm_latest_export.eqn model/kiste.eqn model/kiste.kpp tools/prepare_mechanism.py tools/generate.py
+	$(PYTHON) tools/generate.py $(GEN)
+	touch $@
+
+$(BUILD)/%.o: src/%.f90 $(GEN)/.ready
+	$(COMPILE) -c $< -o $@
+
+# Generated kernels use the extended mechanism. Only the integrator in src/
+# has the optional two chamber callbacks.
+$(addprefix $(BUILD)/,$(addsuffix .o,$(filter-out constants_mcm,$(KERNEL)))): $(BUILD)/%.o: $(GEN)/.ready
+	$(COMPILE) -c $(GEN)/$*.f90 -o $@
+
+B = $(BUILD)
+$(B)/mcm_Parameters.o: $(B)/mcm_Precision.o
+$(B)/mcm_Global.o $(B)/mcm_Function.o $(B)/mechanism_indices.o: $(B)/mcm_Parameters.o
+$(B)/constants_mcm.o: $(B)/mcm_Global.o
+$(B)/mcm_Rates.o: $(B)/constants_mcm.o
+$(B)/mcm_Util.o: $(B)/mcm_Global.o $(B)/mcm_Monitor.o
+$(B)/mcm_Jacobian.o $(B)/mcm_LinearAlgebra.o: $(B)/mcm_Parameters.o $(B)/mcm_JacobianSP.o
+$(B)/chemistry.o: $(B)/mcm_Rates.o $(B)/mechanism_indices.o
+$(B)/chamber_physics.o: $(B)/mcm_Function.o $(B)/mcm_Jacobian.o $(B)/mechanism_indices.o
+$(B)/mcm_Integrator.o: $(B)/chamber_physics.o $(B)/mcm_Rates.o $(B)/mcm_LinearAlgebra.o $(B)/mcm_Util.o
+$(B)/experiment.o: $(B)/chemistry.o $(B)/mcm_Monitor.o $(B)/chamber_physics.o
+$(B)/peroxy_balance.o: $(B)/chemistry.o
+$(B)/diagnostics.o: $(B)/experiment.o $(B)/chamber_physics.o $(B)/peroxy_balance.o
+$(B)/simulation.o: $(B)/diagnostics.o $(B)/mcm_Integrator.o
+$(B)/sensitivity.o: $(B)/simulation.o
+$(B)/main.o: $(B)/sensitivity.o
+$(B)/kiste: $(OBJ) $(B)/main.o
+	$(FC) $(FFLAGS) $^ -o $@
+$(B)/bulk_scan: src/bulk_scan.f90 $(OBJ)
+	$(COMPILE) $^ -o $@
+
+run: all
+	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/run" --models $(MODEL) --jobs $(JOBS)
+compare: all
+	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/compare" --jobs $(JOBS)
+leuven: all
+	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/leuven" --jobs $(JOBS) --models m2 m3 lim1 lim2
+study: all
+	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/study" --study $(STUDIES) --jobs $(JOBS)
+controls: all
+	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/assumptions" --jobs $(JOBS) --models lim2 constant_c1 constant_c4 native_ratio
+rates: all
+	@$(BUILD)/kiste "$(or $(wildcard $(MODEL)),$(wildcard models/$(MODEL)),models/$(MODEL).nml)"
+list:
+	@$(PYTHON) kiste.py --list-models
+species: all
+	@$(BUILD)/kiste --list-species | sort
+plots:
+	$(PYTHON) kiste.py --replot "$(OUT)/study"
+reports:
+	$(PYTHON) study_report.py --out "$(OUT)" $(if $(TIER2),--tier2 "$(TIER2)")
+convergence: all
+	$(PYTHON) -m tools.convergence --exe $(BUILD)/kiste --out "$(OUT)"
+bulk-check: $(B)/bulk_scan
+	mkdir -p "$(OUT)"
+	$(B)/bulk_scan $(addprefix models/,mcm.nml novelli_mcm.nml m1.nml m2.nml m3.nml lim1.nml lim2.nml) > "$(OUT)/bulk_rates.csv"
+forcing: all
+	$(PYTHON) -m tools.forcing_trials --exe $(BUILD)/kiste --out "$(OUT)" --jobs $(JOBS)
+pack-results:
+	$(PYTHON) -m tools.bundle_results --out "$(OUT)"
+verify-campaign:
+	$(PYTHON) -m tools.verify_campaign --out "$(OUT)"
+# Fixed study design for the two cross-run reports. Individual targets
+# above and the Python CLI accept changes to mechanisms and forcing.
+CHAMBER = $(PYTHON) kiste.py --exe $(BUILD)/kiste --jobs $(JOBS)
+campaign: all
+	$(CHAMBER) --out "$(OUT)/study" --study lim1 lim2
+	$(CHAMBER) --out "$(OUT)/leuven" --models m2 m3 lim1 lim2
+	$(CHAMBER) --out "$(OUT)/assumptions" --models lim2 constant_c1 constant_c4 native_ratio
+	$(CHAMBER) --out "$(OUT)/logged" --models mcm novelli_mcm m0 m1 m2 m3 lim1 lim2 lim2_ucc --doses logged
+	$(CHAMBER) --out "$(OUT)/tier2" --models mcm lim1 tier2_branching caltech m3 lim2 --doses tier2
+	$(CHAMBER) --out "$(OUT)/day18" --config config/novelli_18.yaml
+	$(CHAMBER) --out "$(OUT)/day19" --config config/novelli_19.yaml
+	$(CHAMBER) --out "$(OUT)/compare"
+	$(CHAMBER) --out "$(OUT)/example/run" --config config/example.yaml
+	$(MAKE) forcing
+	$(MAKE) convergence
+	$(MAKE) bulk-check
+	$(MAKE) reports
+	$(MAKE) verify-campaign
+bundle: all
+	$(PYTHON) tools/bundle.py $(BUILD) "$(OUT)"
+$(B)/test_chemistry: tests/test_chemistry.f90 $(OBJ)
+	$(COMPILE) $^ -o $@
+# Compare the extended 'mcm' selection with the separately compiled,
+# original KPP source, including every individual reaction flux.
+OLD = $(addprefix src/,mcm_Precision.f90 mcm_Parameters.f90 mcm_Global.f90 mcm_Monitor.f90 constants_mcm.f90 mcm_Function.f90 mcm_Rates.f90)
+$(B)/reference: $(OLD) tests/reference.f90
+	mkdir -p $(B)/original
+	cd $(B)/original && $(FC) -O0 -frecursive -ffree-line-length-none -cpp $(abspath $^) -o $(abspath $@)
+$(B)/current: tests/reference.f90 $(OBJ)
+	$(COMPILE) $^ -o $@
+check test: $(B)/kiste $(B)/test_chemistry $(B)/reference $(B)/current $(B)/bulk_scan
+	$(B)/test_chemistry
+	KISTE_EXE=$(B)/kiste $(PYTHON) -m unittest discover -s tests -v
+debug:
+	$(MAKE) BUILD=build-debug FFLAGS="-O0 -g -frecursive -fcheck=all -ffpe-trap=invalid,zero,overflow -fbacktrace" check
+demo:
+	mkdir -p build/demo
+	cp src/mcm_*.f90 src/constants_mcm.f90 model/Makefile_mcm build/demo
+	$(MAKE) -C build/demo -f Makefile_mcm
+	cd build/demo && ./mcm.exe
+clean:
+	rm -rf build build-debug
