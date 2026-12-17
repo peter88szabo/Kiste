@@ -194,6 +194,19 @@ def effect_assets(root, figures, add):
             wins = (grid.xs(target,level="model")[cols] < grid.xs(m,level="model")[cols]).sum()
             count.append(row(target[-3:].upper(),NAMES[m],*wins))
     add("Grid", count)
+    # Keep the condensed closing tables tied to the same unrounded results.
+    source = both.loc[ucc, "lim1"].err_OH
+    add("SummaryChanges", (row(label, signed(source[key], 3 if key == "epoxide" else 2))
+                           for key, label in [
+                               ("shift", "New 1,6-H shift rates"),
+                               ("equilibrium", "New equilibrium constants"),
+                               ("exchange", r"Remaining \oxy\ exchange kinetics"),
+                               ("partition", r"New $\alpha/\gamma$ branching"),
+                               ("epoxide", "Epoxide chemistry"),
+                               ("total", r"\textbf{Total change from LIM1 to LIM2-UCC}")]))
+    oh = grid.err_OH.unstack("model")
+    add("SummaryGrid", [row("Lower OH error", *(
+        f"{(oh[ucc] < oh[m]).sum()}/{len(oh)}" for m in ["m1","caltech","lim1","m2","m3"]))])
     precision = []
     for dose, label in [("koh","Inferred"), ("logged","Nominal")]:
         for target in TARGETS:
@@ -313,6 +326,9 @@ def assets(root=RESULTS, figures=None):
         grow.append(row(case, f"{flux:.4f}", f"{products[0]:.4f}", f"{products[1]:.4f}",
                         f"{products[2]*1000:.4f}", f"{100*products[2]/flux:.3f}"))
     add("Gross", grow)
+    epox_i, epox_ii = 1000*gross[["F_HPCE_C1_ppb","F_HPCE_C4_ppb"]]
+    add("SummaryEpoxide", [row(f"{epox_i:.3f} pptv", f"{epox_ii:.2f} pptv",
+                               f"{100*epox_ii/(epox_i+epox_ii):.2f}" + r"\%")])
     add("Product", (row(NAMES[m], f"{x.mean_HPALD1_ppb:.4f}", f"{x.mean_HPALD4_ppb:.4f}",
                         f"{x.mean_HPCE1_ppt:.4f}", f"{x.mean_HPCE4_ppt:.3f}") for m, x in
                     summary.loc[["lim1", "lim2_shift", "lim2_no_hpce", "lim2", "lim2_rcc", "lim2_fig3"]].iterrows()))
@@ -374,6 +390,14 @@ def assets(root=RESULTS, figures=None):
                                     factor.loc[name, "PRODUCT_ppb"], *delta.loc[name, ["OH_cm3", "ISOP_ppb", "PRODUCT_ppb"]]])))
             if run != "study":
                 continue
+            if model == "lim2":
+                add("SummaryShift", (row(label, *(
+                    signed(factor.loc["k16_"+site, key], places)
+                    for site, key in zip(("C1","C4"), fields)))
+                    for label, places, fields in [
+                        ("Mean OH", 2, ["OH_cm3","OH_cm3"]),
+                        ("Mean $Z$-peroxy concentration", 1, ["Z1_cm3","Z4_cm3"]),
+                        ("Mean 1,6-H reaction flux", 1, ["F16_C1","F16_C4"])]))
             centered = s.query('kind in ("rate_1pct","branch_1pp") and metric=="OH_cm3"').set_index("parameter")
             for site, roman in (("C1", "I"), ("C4", "II")):
                 k = "k16_" + site

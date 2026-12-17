@@ -1,6 +1,6 @@
 # Kiste plot gallery
 
-**[Scientific report · 60 pages](../report/kiste.pdf)** · [Offline comparison](../report/lim2-explorer.html) · [Editable LaTeX ZIP](../report/kiste-latex.zip) · [Page guide](../report/README.md)
+**[Scientific report · 62 pages](../report/kiste.pdf)** · [Six main findings](../report/kiste.pdf#page=61) · [Offline comparison](../report/lim2-explorer.html) · [Editable LaTeX ZIP](../report/kiste-latex.zip) · [Page guide](../report/README.md)
 
 [Chamber comparison · 15 pages](../results/reports/chamber.pdf) · [Sensitivity analysis · 21 pages](../results/reports/sensitivity.pdf) · [All 46 low-NO figures](../results/study/figures.pdf)
 

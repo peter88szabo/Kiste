@@ -8,7 +8,7 @@ Kiste simulates gas-phase isoprene oxidation in a well-mixed chamber. A Fortran 
 
 ## Results from the completed runs
 
-**[Read the scientific report](report/kiste.pdf)** · [Editable LaTeX package](report/kiste-latex.zip) · [Main TeX file](report/kiste.tex) · [Page and build guide](report/README.md)
+**[Read the scientific report](report/kiste.pdf)** · [Six main findings, pp. 61–62](report/kiste.pdf#page=61) · [Editable LaTeX package](report/kiste-latex.zip) · [Main TeX file](report/kiste.tex) · [Page and build guide](report/README.md)
 
 The report compares the mechanisms, follows each isomer through both generations and tests how the interpretation changes with the dose. It includes the [changes by reaction group](report/figures/contributions.pdf), [OH and carbonyl budgets](report/figures/channel_budget.pdf), [chamber uncertainty tests](report/figures/chamber_grid.pdf), the [primary peroxy loss budget](report/figures/overview.pdf) and [paired sensitivity tests with inferred and nominal amounts](report/figures/tradeoffs.pdf).
 

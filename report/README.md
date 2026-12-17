@@ -24,6 +24,7 @@ This is the reference analysis of the July 2016 SAPHIR experiments in [Novelli e
 | [52–54](kiste.pdf#page=52) | Dose and HONO tests, late OH and numerical checks of the epoxide effect |
 | [55](kiste.pdf#page=55) | Conclusions and measurements to prioritize |
 | [56–60](kiste.pdf#page=56) | Reproduction steps, supplementary scores, solver checks, data and references |
+| **[61–62](kiste.pdf#page=61)** | Six main findings, four condensed tables, the scientific conclusion and three research priorities |
 
 [![OH agreement and fractions of primary peroxy loss](figures/overview.png)](figures/overview.pdf)
 

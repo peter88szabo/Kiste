@@ -47,7 +47,8 @@
   \normalfont\sffamily\small\color{slate}18--20 July 2016}
 \fancyhead[R]{\sffamily\small\color{slate}\running}
 \fancyfoot[L]{\sffamily\footnotesize\color{slate}\hyperref[sec:guide]{Contents}\qquad
-  \hyperref[sec:conclude]{Conclusions}\qquad\hyperref[sec:replay]{Reproduce the study}}
+  \hyperref[sec:conclude]{Conclusions}\qquad\hyperref[sec:replay]{Reproduce the study}\qquad
+  \hyperref[sec:summary]{Six main findings}}
 \fancyfoot[R]{\sffamily\small\bfseries\color{navy}\thepage\quad{\color{linegray}/}\quad\pageref*{endpage}}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{linegray}\leaders\hrule height .55pt\hfill}}
 \titleformat{\section}{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy}}
@@ -139,8 +140,9 @@ OH source and isomer measurements would sharpen those constraints.}
 
 % The guide links to the chapter starts even when the pagination changes.
 \clearpage
-\section*{Contents and scope}\label{sec:guide}
+\phantomsection\label{sec:guide}
 \pdfbookmark[1]{Contents and scope}{contents}
+\section*{Contents and scope}
 \newcommand{\entry}[3]{\noindent\hyperref[#1]{%
   \begin{minipage}{.93\linewidth}\sffamily\color{navy}\textbf{#2}\\[-1pt]%
   {\small\color{slate}#3}\end{minipage}}\hfill
@@ -154,6 +156,7 @@ OH source and isomer measurements would sharpen those constraints.}
 \entry{sec:conclude}{7\quad Conclusions and measurements to prioritize}{Which conclusions survive changes in the chamber assumptions}
 \entry{sec:replay}{A\quad Reproducing the calculations}{Files, run commands, diagnostic checks and supplementary model scores}
 \entry{sec:refs}{References and data}{Published sources, chamber datasets and working kinetic inputs}
+\entry{sec:summary}{Six main findings and research priorities}{A two-page summary of the kinetics, product chemistry and chamber agreement}
 
 \topic{The comparison in context}
 OH starts much of the daytime oxidation of isoprene. When NO is scarce, fewer
@@ -2438,6 +2441,128 @@ and its Rosenbrock integrators. See also A.~Sandu and R.~Sander (2006),
 \emph{Atmos. Chem. Phys.} \textbf{6}, 187--195.
 \doi{10.5194/acp-6-187-2006}.
 \end{thebibliography}
+\endgroup
+% Standalone reading summary. Keep it after the references.
+\clearpage
+\renewcommand{\running}{Summary of the main findings}
+\phantomsection\label{sec:summary}
+\pdfbookmark[1]{Six main findings and research priorities}{summary}
+\section*{Six main findings}
+\begingroup
+\setlength{\parskip}{4pt}
+\newenvironment{summarytable}[1]{%
+  \par\addvspace{5pt}\noindent\begin{minipage}{\linewidth}\sffamily\small
+  \renewcommand{\arraystretch}{1.14}\setlength{\tabcolsep}{4pt}%
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule
+}{\bottomrule\end{tabular*}\end{minipage}\par\addvspace{4pt}}
+
+Beyond the M3 comparison with the UCC Case~II pair, six findings stand
+out. The first five use LIM2-UCC with the inferred isoprene additions
+on 20~July. Case~I starts with OH addition at C1 and Case~II at C4.
+Error means normalized mean absolute error at the instrument sample
+times. The asterisk in \ho\ denotes the simulated instrument response.
+
+\topic{1\quad Case I controls the OH sensitivity much more strongly than Case II}
+This is particularly interesting given the high Case~II rate of
+9.37~\persec\ at 298~K. We doubled the intrinsic 1,6-H shift rate in
+each case separately, retaining its temperature dependence.
+
+\begin{summarytable}{lrr}
+Change in the model mean (\%) & Case I doubled & Case II doubled\\\midrule
+\SummaryShiftRows
+\end{summarytable}
+
+Case~II is already strongly limited by the supply of $Z$-peroxy radicals.
+Increasing its intrinsic rate further depletes that population.
+\textbf{This makes the Case~I rate calculation a particularly important
+research priority.}
+
+\topic{2\quad The equilibrium constants are as important as the H-shift rates}
+We calculated the separate contributions to the OH error when moving
+from LIM1 to LIM2-UCC, averaging over all orders of the chemical changes
+(Figure~\ref{fig:contributions}).
+
+\begin{summarytable}{lr}
+Chemical modification & Change in OH error (percentage points)\\\midrule
+\SummaryChangesRows
+\end{summarytable}
+
+Negative values indicate improvement. The new equilibrium constants
+almost exactly cancel the improvement from the faster intrinsic H shifts.
+Faster \oxy\ exchange explains much of the remaining improvement.
+
+\topic{3\quad Chamber measurements cannot easily distinguish \kshift\ from $K_{\rm eq}$}
+Doubling the intrinsic H-shift rate and doubling the $Z/\beta$ equilibrium
+ratio produce remarkably similar OH time series. The relative mismatch
+between the two responses is only \textbf{1.22\% in Case~I} and
+\textbf{1.28\% in Case~II} (Eq.~\ref{eq:similar}).
+
+The reaction flux helps explain this result. When exchange maintains
+the $Z$ population close to equilibrium,
+\[
+ F_{1,6}=k_{1,6}[Z]\ \approx\ k_{1,6}\,K_{\rm eq}[\beta].
+\]
+Consequently, an excellent OH fit alone cannot independently validate
+the calculated rate and equilibrium constant.
+
+\clearpage
+\phantomsection\label{sec:summaryproducts}
+\pdfbookmark[2]{Products, chamber agreement and priorities}{summaryproducts}
+\section*{Product chemistry and chamber agreement}
+
+\topic{4\quad The new HPALD branching strongly influences \ho\ and CO}
+Changing from the LIM1 product split to the new branching fractions
+reduces \ho\ error by \textbf{2.64 percentage points}, increases
+\dco\ error by \textbf{2.78 percentage points} and changes OH error
+very little. These contributions use the same order average as finding~2.
+
+The competing HPALD and di-HPCARP pathways redistribute radical and CO
+production differently. Doubling HPALD photolysis increases mean OH by
+\textbf{8.74\%}. Downstream HPALD chemistry deserves considerable attention.
+
+\topic{5\quad The \gfive\ epoxide channel is overwhelmingly Case II}
+\begin{summarytable}{lrr}
+Case I epoxide & Case II epoxide & Case II share of total HPCE\\\midrule
+\SummaryEpoxideRows
+\end{summarytable}
+
+These are predicted cumulative amounts formed over the three additions.
+Enabling both epoxide branches changes OH error by only about
+\textbf{0.01 percentage points}. The new epoxide chemistry makes a
+distinctive product prediction, although the available Novelli
+measurements provide little direct constraint on its yield.
+
+\topic{6\quad The improvement over LIM1 is robust for OH}
+We tested 25 combinations of isoprene injection amounts and effective
+HONO concentrations. The table counts the settings where LIM2-UCC has
+a lower OH error than each reference.
+
+\begin{summarytable}{lrrrrr}
+Reference & M1 & Caltech & LIM1 & M2 & M3\\\midrule
+\SummaryGridRows
+\end{summarytable}
+
+LIM2-UCC improves on LIM1 in \textbf{24 of 25} settings, but on M3 in
+only four. The product ranking depends strongly on the injected amounts.
+
+\topic{Scientific conclusion}
+\keypoint{The strongest result is that the dynamic competition between
+reversible \oxy\ addition, $Z$-peroxy populations and unimolecular H
+shifts determines the performance of LIM2.}
+
+\topic{Three research priorities}
+\begin{enumerate}[label=\textcolor{sea}{\textbf{\arabic*.}},leftmargin=1.6em,itemsep=3pt]
+\item \textbf{Case~I temperature-dependent 1,6-H rates.} We currently
+use the 0.77~\persec\ anchor at 298~K with an assumed LIM1 temperature
+dependence.
+\item \textbf{Consistency of the new equilibrium constants} with the
+individual forward and reverse \oxy\ reaction rates.
+\item \textbf{Isomer-specific HPALD formation} and subsequent photochemistry.
+\end{enumerate}
+
+Discrepancies remain in OH regeneration and the phenomenological bulk
+rates reported by Novelli et al.~\cite{novelli}. These limit a definitive
+mechanistic conclusion.
 \endgroup
 \label{endpage}
 \end{document}
