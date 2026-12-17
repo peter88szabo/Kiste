@@ -40,9 +40,9 @@ def check_scores(folder, model, series, obs, scores, split):
 def check_sensitivities(study):
     scores = pd.read_csv(study/"sensitivity_scores.csv")
     obs = pd.read_csv(study/"observations.csv")
-    require(len(scores) == 73*7, "Missing scores for perturbations")
+    require(len(scores) == 115*7, "Missing scores for perturbations")
     original = pd.read_csv(study/"scores.csv").set_index(["model","metric"])
-    for model, runs, comparisons in (("lim1",31,27), ("lim2",42,38)):
+    for model, runs, comparisons in (("lim1",31,27), ("lim2_rcc",42,38), ("lim2",42,38)):
         folder = study/model
         tests = pd.read_csv(folder/"sensitivity.csv")
         traces = pd.read_csv(folder/"sensitivity_timeseries.csv")
@@ -120,9 +120,11 @@ def check(root, paper=False):
     require(len(solvers)==1 and len(models)==18, "Use a consistent standard campaign with all 18 mechanism files")
     check_sensitivities(root/"study")
     if paper:
+        from tools.reaction_budget import verify as check_budgets
+        check_budgets(root)
         nominal = root / "nominal_sensitivity"
         check_sensitivities(nominal)
-        for model in ("lim1", "lim2"):
+        for model in ("lim1", "lim2", "lim2_rcc"):
             reference = root / "logged" / model / "timeseries.csv"
             require(digest(nominal/model/"timeseries.csv") == digest(reference),
                     f"Nominal baseline differs from the logged-dose run for {model}")
@@ -130,10 +132,29 @@ def check(root, paper=False):
                 digest(root/"logged"/"lim2"/"timeseries.csv"),
                 "Controls use a different nominal LIM2 baseline")
         fates = pd.read_csv(root/"reports"/"peroxy_fates.csv")
-        require(len(fates) == 18 and (fates.groupby("model").species.sum() == 13).all(),
-                "Expected both loss definitions for nine mechanisms")
+        require(len(fates) == 22 and (fates.groupby("model").species.sum() == 13).all(),
+                "Expected both loss definitions for eleven mechanisms")
         require(fates.H16_quadrature_error_pct.abs().max() < 0.1, "Sampled 1,6-H flux differs from solver integral")
-    print(f"Checked {files} run files, {trajectories} baselines and {146 if paper else 73} perturbations.")
+        exposure = pd.read_csv(root/"reports/isomer_exposure.csv")
+        require(len(exposure) == 20 and not exposure.duplicated(["model", "case"]).any(),
+                "Expected two isomer exposures for each reversible model")
+        np.testing.assert_allclose(exposure.beta_ppb_s*exposure.K_beta_weighted*exposure.Z_over_Zeq*
+                                   exposure.k16_Z_weighted_s, exposure.F16_grid_ppb, rtol=1.e-10)
+        reference = fates[(fates.species==7) & (fates.model!="m0")].set_index("model").sort_index()
+        observed = exposure.groupby("model").F16_grid_ppb.sum()
+        np.testing.assert_array_equal(observed.index, reference.index)
+        np.testing.assert_allclose(observed, reference.H16_ppb, rtol=1.e-10)
+        channels = pd.read_csv(root/"reports/channel_budget.csv").set_index(["run", "model"])
+        main = pd.read_csv(root/"reports/all_scores.csv")
+        product = main[(main.metric=="PRODUCT_ppb") & main.run.isin(["study","logged","day18","day19"])]
+        product = product.set_index(["run","model"])
+        np.testing.assert_array_equal(channels.sort_index().index, product.sort_index().index)
+        np.testing.assert_allclose(channels.GC_PRODUCT_ppb, product.loc[channels.index,"model_mean"])
+        for field in ("F16", "F_HPCE"):
+            totals = [channels[[f"{name}_{field}_C1", f"{name}_{field}_C4"]].sum(axis=1)
+                      for name in ("grid","solver")]
+            np.testing.assert_allclose(*totals, rtol=.001, atol=1.e-10)
+    print(f"Checked {files} run files, {trajectories} baselines and {230 if paper else 115} perturbations.")
     print(f"Maximum absolute shift balance residual {maximum:.3g} ppbv.")
 
 

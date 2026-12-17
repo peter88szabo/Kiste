@@ -7,5 +7,5 @@
  shift='lim1', k16_298_s=0.77, equilibrium='liu', alpha=0.5
 /
 &case_ii
- shift='rcc', k16_298_s=6.12, equilibrium='rcc', alpha=0.5
+ shift='ucc', k16_298_s=9.37, equilibrium='ucc', alpha=0.5
 /

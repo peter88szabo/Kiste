@@ -1,12 +1,30 @@
 # Kiste plot gallery
 
-**[Scientific report · 35 pages](../report/kiste.pdf)** · [Editable LaTeX ZIP](../report/kiste-latex.zip) · [Page guide](../report/README.md)
+**[Scientific report · 60 pages](../report/kiste.pdf)** · [Offline comparison](../report/lim2-explorer.html) · [Editable LaTeX ZIP](../report/kiste-latex.zip) · [Page guide](../report/README.md)
 
-[Chamber comparison · 14 pages](../results/reports/chamber.pdf) · [Sensitivity analysis · 16 pages](../results/reports/sensitivity.pdf) · [All 35 low-NO figures](../results/study/figures.pdf)
+[Chamber comparison · 15 pages](../results/reports/chamber.pdf) · [Sensitivity analysis · 21 pages](../results/reports/sensitivity.pdf) · [All 46 low-NO figures](../results/study/figures.pdf)
 
 The main comparison uses the 20 July 2016 SAPHIR experiment in [Novelli et al. (2020)](https://acp.copernicus.org/articles/20/3333/2020/). The points show measurements. Vertical lines mark injection starts. Open a PNG for a quick view or a PDF for the vector figure.
 
-## New figures in the scientific report
+## Why the variants differ
+
+[Read the comparison](lim2_effects.md) · [Kinetic inputs](chemistry.md) · [Response tables](../results/effects/effects.csv)
+
+[![NMAE differences for LIM2-UCC and LIM2-RCC against ten references](../report/figures/model_differences.png)](../report/figures/model_differences.pdf)
+
+| Question | Vector PDF | PNG |
+|:--|:--|:--|
+| How do both LIM2 variants track M3, LIM1 and the instruments? | [Trajectories](../results/study/plots/lim2_comparison.pdf) | [Preview](../results/study/plots/lim2_comparison.png) |
+| What does the Case II shift alone do on five reference mechanisms? | [Rate-only changes](../report/figures/case2_shift.pdf) | [Preview](../report/figures/case2_shift.png) |
+| What if M3 keeps its own products and uses the UCC Case II pair? | [UCC on M3](../results/reports/m3_case2_ucc.pdf) | [Preview](../results/reports/m3_case2_ucc.png) |
+| What if M3 uses the RCC pair? | [RCC on M3](../results/reports/m3_case2_rcc.pdf) | [Preview](../results/reports/m3_case2_rcc.png) |
+| Which errors are smaller under the inferred low-NO feeds? | [Paired differences](../report/figures/model_differences.pdf) | [Preview](../report/figures/model_differences.png) |
+| What supplies the first-generation reactive Z isomer? | [Isomer populations and fluxes](../report/figures/isomer_supply.pdf) | [Preview](../report/figures/isomer_supply.png) |
+| How do rates, equilibrium, other exchange and α/γ partition change the fit? | [Chemical contributions](../report/figures/contributions.pdf) | [Preview](../report/figures/contributions.png) |
+| Where does OH come from and which compounds change the GC signal? | [Reaction budgets](../report/figures/channel_budget.pdf) | [Preview](../report/figures/channel_budget.png) |
+| How does the ranking change with the doses and effective HONO? | [Chamber input grid](../report/figures/chamber_grid.pdf) | [Preview](../report/figures/chamber_grid.png) |
+
+## Additional figures in the scientific report
 
 | Figure | Vector PDF | PNG |
 |:--|:--|:--|
@@ -27,7 +45,7 @@ The main comparison uses the 20 July 2016 SAPHIR experiment in [Novelli et al. (
 | 19 July · nominal doses | [Open figures](../results/day19/figures.pdf) |
 | 20 July · nominal doses | [Open figures](../results/logged/figures.pdf) |
 | 20 July · inferred doses, low NO | [Open figures](../results/study/figures.pdf) |
-| M2, M3, LIM1 and LIM2 | [Open figures](../results/leuven/figures.pdf) |
+| M2, M3, LIM1, LIM2-UCC and LIM2-RCC | [Open figures](../results/leuven/figures.pdf) |
 | Instantaneous Tier-2 pulses | [Open figures](../results/tier2/figures.pdf) |
 | Constant shift rates and native exchange | [Open figures](../results/assumptions/figures.pdf) |
 | Standalone injection example | [Open figures](../results/example/run/figures.pdf) |
@@ -38,18 +56,18 @@ The two 1,6-H trials double one intrinsic rate at a time. Case I starts with OH 
 
 [![LIM2 changes after doubling the 1,6-H rate separately for Case I and Case II](../results/study/plots/lim2_hshift_traces.png)](../results/study/plots/lim2_hshift_traces.pdf)
 
-| Test | LIM1 | LIM2 |
-|:--|:--|:--|
-| Time evolution after doubling the shift rate | [PNG](../results/study/plots/lim1_hshift_traces.png) · [PDF](../results/study/plots/lim1_hshift_traces.pdf) | [PNG](../results/study/plots/lim2_hshift_traces.png) · [PDF](../results/study/plots/lim2_hshift_traces.pdf) |
-| Local 1,6-H response | [PNG](../results/study/plots/lim1_hshift.png) · [PDF](../results/study/plots/lim1_hshift.pdf) | [PNG](../results/study/plots/lim2_hshift.png) · [PDF](../results/study/plots/lim2_hshift.pdf) |
-| Local α response | [PNG](../results/study/plots/lim1_branching.png) · [PDF](../results/study/plots/lim1_branching.pdf) | [PNG](../results/study/plots/lim2_branching.png) · [PDF](../results/study/plots/lim2_branching.pdf) |
-| Centered perturbations | [PNG](../results/study/plots/lim1_local.png) · [PDF](../results/study/plots/lim1_local.pdf) | [PNG](../results/study/plots/lim2_local.png) · [PDF](../results/study/plots/lim2_local.pdf) |
-| Doubled reaction rates | [PNG](../results/study/plots/lim1_doubling.png) · [PDF](../results/study/plots/lim1_doubling.pdf) | [PNG](../results/study/plots/lim2_doubling.png) · [PDF](../results/study/plots/lim2_doubling.pdf) |
-| Branching and HPALD selectivity | [PNG](../results/study/plots/lim1_yields.png) · [PDF](../results/study/plots/lim1_yields.pdf) | [PNG](../results/study/plots/lim2_yields.png) · [PDF](../results/study/plots/lim2_yields.pdf) |
-| γ5 yield within γ | No γ5 channel | [PNG](../results/study/plots/lim2_gamma5.png) · [PDF](../results/study/plots/lim2_gamma5.pdf) |
-| Later oxidation products | [PNG](../results/study/plots/lim1_product_sensitivity.png) · [PDF](../results/study/plots/lim1_product_sensitivity.pdf) | [PNG](../results/study/plots/lim2_product_sensitivity.png) · [PDF](../results/study/plots/lim2_product_sensitivity.pdf) |
-| Formaldehyde wall source | [PNG](../results/study/plots/lim1_wall.png) · [PDF](../results/study/plots/lim1_wall.pdf) | [PNG](../results/study/plots/lim2_wall.png) · [PDF](../results/study/plots/lim2_wall.pdf) |
-| Change in measured error | [PNG](../results/study/plots/lim1_fit.png) · [PDF](../results/study/plots/lim1_fit.pdf) | [PNG](../results/study/plots/lim2_fit.png) · [PDF](../results/study/plots/lim2_fit.pdf) |
+| Test | LIM1 | LIM2-UCC | LIM2-RCC |
+|:--|:--|:--|:--|
+| Time evolution after doubling the shift rate | [PNG](../results/study/plots/lim1_hshift_traces.png) · [PDF](../results/study/plots/lim1_hshift_traces.pdf) | [PNG](../results/study/plots/lim2_hshift_traces.png) · [PDF](../results/study/plots/lim2_hshift_traces.pdf) | [PNG](../results/study/plots/lim2_rcc_hshift_traces.png) · [PDF](../results/study/plots/lim2_rcc_hshift_traces.pdf) |
+| Local 1,6-H response | [PNG](../results/study/plots/lim1_hshift.png) · [PDF](../results/study/plots/lim1_hshift.pdf) | [PNG](../results/study/plots/lim2_hshift.png) · [PDF](../results/study/plots/lim2_hshift.pdf) | [PNG](../results/study/plots/lim2_rcc_hshift.png) · [PDF](../results/study/plots/lim2_rcc_hshift.pdf) |
+| Local α response | [PNG](../results/study/plots/lim1_branching.png) · [PDF](../results/study/plots/lim1_branching.pdf) | [PNG](../results/study/plots/lim2_branching.png) · [PDF](../results/study/plots/lim2_branching.pdf) | [PNG](../results/study/plots/lim2_rcc_branching.png) · [PDF](../results/study/plots/lim2_rcc_branching.pdf) |
+| Centered perturbations | [PNG](../results/study/plots/lim1_local.png) · [PDF](../results/study/plots/lim1_local.pdf) | [PNG](../results/study/plots/lim2_local.png) · [PDF](../results/study/plots/lim2_local.pdf) | [PNG](../results/study/plots/lim2_rcc_local.png) · [PDF](../results/study/plots/lim2_rcc_local.pdf) |
+| Doubled reaction rates | [PNG](../results/study/plots/lim1_doubling.png) · [PDF](../results/study/plots/lim1_doubling.pdf) | [PNG](../results/study/plots/lim2_doubling.png) · [PDF](../results/study/plots/lim2_doubling.pdf) | [PNG](../results/study/plots/lim2_rcc_doubling.png) · [PDF](../results/study/plots/lim2_rcc_doubling.pdf) |
+| Branching and HPALD selectivity | [PNG](../results/study/plots/lim1_yields.png) · [PDF](../results/study/plots/lim1_yields.pdf) | [PNG](../results/study/plots/lim2_yields.png) · [PDF](../results/study/plots/lim2_yields.pdf) | [PNG](../results/study/plots/lim2_rcc_yields.png) · [PDF](../results/study/plots/lim2_rcc_yields.pdf) |
+| γ5 yield within γ | No γ5 channel | [PNG](../results/study/plots/lim2_gamma5.png) · [PDF](../results/study/plots/lim2_gamma5.pdf) | [PNG](../results/study/plots/lim2_rcc_gamma5.png) · [PDF](../results/study/plots/lim2_rcc_gamma5.pdf) |
+| Later oxidation products | [PNG](../results/study/plots/lim1_product_sensitivity.png) · [PDF](../results/study/plots/lim1_product_sensitivity.pdf) | [PNG](../results/study/plots/lim2_product_sensitivity.png) · [PDF](../results/study/plots/lim2_product_sensitivity.pdf) | [PNG](../results/study/plots/lim2_rcc_product_sensitivity.png) · [PDF](../results/study/plots/lim2_rcc_product_sensitivity.pdf) |
+| Formaldehyde wall source | [PNG](../results/study/plots/lim1_wall.png) · [PDF](../results/study/plots/lim1_wall.pdf) | [PNG](../results/study/plots/lim2_wall.png) · [PDF](../results/study/plots/lim2_wall.pdf) | [PNG](../results/study/plots/lim2_rcc_wall.png) · [PDF](../results/study/plots/lim2_rcc_wall.pdf) |
+| Change in measured error | [PNG](../results/study/plots/lim1_fit.png) · [PDF](../results/study/plots/lim1_fit.pdf) | [PNG](../results/study/plots/lim2_fit.png) · [PDF](../results/study/plots/lim2_fit.pdf) | [PNG](../results/study/plots/lim2_rcc_fit.png) · [PDF](../results/study/plots/lim2_rcc_fit.pdf) |
 
 ## Other low-NO figures
 
@@ -84,4 +102,4 @@ The two 1,6-H trials double one intrinsic rate at a time. Case I starts with OH 
 
 [All instrument scores](../results/reports/all_scores.csv) · [Injection intervals](../results/study/injection_scores.csv) · [Sensitivity scores](../results/study/sensitivity_scores.csv) · [How to reproduce these runs](../readm.md)
 
-To keep this reference set intact, run `make campaign OUT=results/repeat`. Open `results/repeat/README.md` for the new run index and offline HTML reports.
+To keep this reference set intact, run `make campaign OUT=results/repeat`. For the complete calculations, follow with `make paper-runs OUT=results/repeat` and `make effects OUT=results/repeat`. Open `results/repeat/README.md` for the new run index and offline HTML reports.

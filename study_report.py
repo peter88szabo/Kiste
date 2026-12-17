@@ -21,8 +21,8 @@ from plotting.shift_exchange import shift_exchange
 from tools.forcing_trials import TRIALS
 
 HEADERS = ["Model", *SIGNALS.values()]
-STANDARD = ["mcm", "novelli_mcm", "m0", "m1", "m2", "m3", "lim1", "lim2", "lim2_ucc"]
-RUNS = {"study": "Low NO and both sensitivity analyses", "leuven": "M2, M3, LIM1 and LIM2",
+STANDARD = ["mcm", "novelli_mcm", "m0", "m1", "m2", "m3", "lim1", "lim2", "lim2_rcc"]
+RUNS = {"study": "Low NO and three sensitivity analyses", "leuven": "M2, M3, LIM1 and both LIM2 variants",
         "logged": "20 July with nominal doses", "tier2": "20 July with instantaneous doses",
         "assumptions": "Temperature and equilibrium controls", "day18": "18 July with intermediate mean NO",
         "day19": "19 July with high initial NO", "compare": "Low NO, mechanisms only",
@@ -124,7 +124,7 @@ def chamber_report(root, scores, reference, recycling):
     with Book(out/"chamber.pdf", "Leuven Isoprene Mechanism    /    Chamber comparison") as book:
         book.start("01    /    Main result","Isoprene oxidation at low NO",
                    f"Leuven Isoprene Mechanism (LIM) versions 1 and 2 were run against the same SAPHIR observations "
-                   f"on {setup.day}. LIM2 reduces normalized mean absolute error for {int((diff<0).sum())} of "
+                   f"on {setup.day}. LIM2-UCC reduces normalized mean absolute error for {int((diff<0).sum())} of "
                    f"{len(diff)} measured signals relative to LIM1.")
         book.heading("Mean prediction divided by mean observation")
         book.table(HEADERS,table_rows(ratios,models),height=17)
@@ -149,6 +149,15 @@ def chamber_report(root, scores, reference, recycling):
                    f"The LIM2 time series correlate with OH, HO₂* and RO₂* at r = "
                    f"{focus.at['OH_cm3','correlation']:.2f}, {focus.at['HO2star_cm3','correlation']:.2f} and "
                    f"{focus.at['RO2star_cm3','correlation']:.2f}. Correlation can remain high despite a bias in the mean.")
+        if (study/"plots/lim2_comparison.png").exists():
+            book.plate("02    /    Low NO", "The two Case II calculations",
+                       "Both LIM2 models use the same Case I shift, capture and products. UCC pairs a Case II "
+                       "rate of 9.37 s⁻¹ with Z/β = 0.00972 at 298 K. RCC pairs 6.12 s⁻¹ with 0.00985. "
+                       "Both follow the tabulated temperature dependence.",
+                       study/"plots/lim2_comparison.png",
+                       f"OH error is {errors.loc['lim2','OH_cm3']:.2f}% for UCC, "
+                       f"{errors.loc['lim2_rcc','OH_cm3']:.2f}% for RCC and {errors.loc['m3','OH_cm3']:.2f}% for M3. "
+                       "The two changes in Case II are separated in the factorial analysis.")
         book.plate("03    /    Mechanisms","Original and chamber-adjusted MCM",
                    "York MCM retains the native isoprene scheme. Novelli MCM changes HPALD and PACALD photolysis "
                    "and the di-HPCARP shift. M0 removes primary isomerization, M1 uses Caltech exchange and M2 restores York exchange.",
@@ -230,7 +239,9 @@ def chamber_report(root, scores, reference, recycling):
                 setup2 = saved_inputs(root/key)
                 no = setup2.observations.M_NO
                 book.heading(f"{day}    /    Mean NO {no.mean()*1000:.0f} pptv    /    Model-to-measurement ratio")
-                book.table(HEADERS,table_rows(matrix(scores[key]),["mcm","m2","m3","lim1","lim2"]),height=18)
+                selected = [m for m in ["mcm","m1","m2","m3","lim1","lim2_rcc","lim2"]
+                            if m in set(scores[key].model)]
+                book.table(HEADERS, table_rows(matrix(scores[key]), selected), height=15)
             book.heading("Interpretation")
             book.paragraph("Each day has a different NO history, temperature, light and mixture of products. Between-day "
                            "differences therefore cannot be attributed to NO alone. The transfer runs use no additional "
@@ -302,7 +313,7 @@ def chamber_report(root, scores, reference, recycling):
         book.heading("Kinetic assumptions")
         book.paragraph("LIM1 uses the printed Table S8 O₂ exchange, the Peeters temperature laws and a 50% HPALD "
                        "branch in each case. LIM2 uses a Case I anchor at 298 K with an assumed LIM1 temperature shape. "
-                       "Case II uses the RCCSD(T) tables including tunnelling over 280–320 K.")
+                       "Case II uses UCCSD(T) with tunnelling, 9.37 s⁻¹ at 298 K and its paired Z/β over 280–320 K.")
         book.paragraph("LIM2 imposes revised Z/β equilibrium ratios by changing Z redissociation. O₂ capture and "
                        "conditional γ5 probabilities stay fixed at their 300 K values. Accuracy outside that reference "
                        "condition requires further kinetic data.")
@@ -332,7 +343,8 @@ def sensitivity_report(root, forcing):
     trials = pd.read_csv(study/"sensitivity_scores.csv")
     trials = trials[trials.side == "trial"]
     models = ("lim1", "lim2")
-    data = {m: pd.read_csv(study/m/"sensitivity.csv") for m in models}
+    variants = [*models, *(["lim2_rcc"] if "lim2_rcc" in set(trials.model) else [])]
+    data = {m: pd.read_csv(study/m/"sensitivity.csv") for m in variants}
     pairs = shift_exchange(root, saved_inputs(study))
 
     def values(model,kind,parameter):
@@ -345,7 +357,7 @@ def sensitivity_report(root, forcing):
         return selected.set_index("metric").delta_nmae_pp
 
     def rows(kind,param):
-        return [[f"{m.upper()}   {case}",*[number(values(m,kind,param+tag)[k],"+.3g") for k in SIGNALS]]
+        return [[f"{display(m)}   {case}",*[number(values(m,kind,param+tag)[k],"+.3g") for k in SIGNALS]]
                 for m in models for case,tag in [("I","_C1"),("II","_C4")]]
 
     with Book(root/"reports/sensitivity.pdf", "Leuven Isoprene Mechanism    /    Sensitivities") as book:
@@ -362,7 +374,7 @@ def sensitivity_report(root, forcing):
                        "LIM2 α is the fraction captured at that site, with an equal decrease in γ.")
         book.heading("Change in NMAE (percentage points) when k₁,₆ doubles")
         book.table(["Model and case",*SIGNALS.values()],
-                   [[f"{m.upper()}   {case}",*[number(change(m,p)[k],"+.2f") for k in SIGNALS]]
+                   [[f"{display(m)}   {case}",*[number(change(m,p)[k],"+.2f") for k in SIGNALS]]
                     for m in models for case,p in [("I","k16_C1"),("II","k16_C4")]])
         book.paragraph("Negative values indicate smaller normalized mean absolute error. These comparisons use each "
                        "instrument’s valid sampling times. They answer a different question from the changes in the means.")
@@ -372,7 +384,22 @@ def sensitivity_report(root, forcing):
                        f"the combined product error by {number(c1.PRODUCT_ppb,'+.2f')} points. The Case II changes "
                        f"are {number(c4.OH_cm3,'+.2f')} and {number(c4.PRODUCT_ppb,'+.2f')} points, respectively. "
                        "These large perturbations test the model. They do not determine an optimal rate.")
-        for model in models:
+        if "lim2_rcc" in variants:
+            book.start("01    /    Low NO", "How the two Case II inputs respond",
+                       "All four conditions use the same measured light, NO and three inferred doses. "
+                       "The two LIM2 settings differ in the Case II rate and its paired equilibrium ratio.")
+            for param, text in [("k16", "the intrinsic 1,6-H rate"), ("Keq", "the Z/β ratio")]:
+                book.heading("Change in error when doubling " + text + " (percentage points)")
+                book.table(["Model and case", *SIGNALS.values()],
+                           [[f"{display(m)}   {case}", *[number(change(m,param+site)[k],"+.2f") for k in SIGNALS]]
+                            for m in variants for case,site in [("I","_C1"),("II","_C4")]])
+            book.heading("Interpreting the sign")
+            book.paragraph("A negative number means closer agreement with that instrument. Each change is "
+                           "relative to its own model. Double the shift at fixed exchange to test consumption "
+                           "of the Z isomer. Double Z/β at fixed shift to test availability through redissociation.")
+            book.paragraph("UCC and RCC describe full temperature profiles. The separate comparison against "
+                           "M1 to M3 and LIM1 replaces profiles without doubling them.")
+        for model in variants:
             def plot(key):
                 return dest / f"{model}_{key}.png"
             label = display(model)
@@ -444,7 +471,7 @@ def sensitivity_report(root, forcing):
         gap = pairs.pivot(index=["model","site"],columns="metric",values="mismatch_pct")
         book.heading("Response mismatch (%)")
         book.table(["Model and case",*SIGNALS.values()],
-                   [[f"{m.upper()}   {case}",*[number(gap.at[(m,key),metric],".2f") for metric in SIGNALS]]
+                   [[f"{display(m)}   {case}",*[number(gap.at[(m,key),metric],".2f") for metric in SIGNALS]]
                     for m in models for case,key in [("I","C1"),("II","C4")]])
         book.paragraph("The baseline is subtracted from each trial before comparing the two vectors. A close match "
                        "for this pair of finite changes does not prove that the parameters are interchangeable "
@@ -543,7 +570,8 @@ def reports(root, folder=None):
             lines.append(f"| {title} | [HTML]({name}/report.html) | [Markdown]({name}/report.md) | [PDF]({name}/figures.pdf) |")
     lines += ["","## Numerical results","", "* [Scores for all measured runs](reports/all_scores.csv)",
               "* [Gross product formation](study/formation.csv)", "* [Injection windows](study/injection_scores.csv)",
-              "* [LIM1 sensitivity](study/lim1/sensitivity.csv)", "* [LIM2 sensitivity](study/lim2/sensitivity.csv)",
+              "* [LIM1 sensitivity](study/lim1/sensitivity.csv)", "* [LIM2-UCC sensitivity](study/lim2/sensitivity.csv)",
+              "* [LIM2-RCC sensitivity](study/lim2_rcc/sensitivity.csv)",
               "* [Sensitivity errors against measurements](study/sensitivity_scores.csv)",
               "* [OH regeneration diagnostic](reports/oh_regeneration.csv)",
               "* [Shift and equilibrium response traces](reports/shift_exchange.pdf) and [paired differences](reports/shift_exchange.csv)"]

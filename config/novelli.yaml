@@ -2,7 +2,7 @@
 # A path or glob here is relative to this YAML. --edf may override it.
 edf: "../../Novelli_data/TYRE-HH66_8cff/**/2016-07-20*.edf"
 models: [mcm, novelli_mcm, m0, m1, m2, m3, lim1, caltech, tier2_branching, lim2_shift,
-         lim2_no_hpce, lim2, lim2_ucc, lim2_fig3, m0_normalized]
+         lim2_no_hpce, lim2, lim2_rcc, lim2_fig3, m0_normalized]
 species: [C5H8, OH, CISOPAO2, CISOPCO2, C5HPALD1, C5HPALD2, HPCE1, HPCE4]
 start_s: 0
 end_s: 86400

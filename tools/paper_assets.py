@@ -1,4 +1,4 @@
-"""Generate the LaTeX table rows and four compact plots from public summaries.
+"""Generate the LaTeX table rows and the comparison plots from public summaries.
 
 The prose interprets the archived experiment. The checks below deliberately
 fail for a changed study design, so a new paper cannot silently reuse it.
@@ -15,8 +15,8 @@ PAPER = ROOT / "report"
 RESULTS = ROOT / "results"
 METRICS = ["OH_cm3", "HO2star_cm3", "RO2star_cm3", "kOH_s", "ISOP_ppb", "PRODUCT_ppb", "CO_delta_ppb"]
 LABELS = [r"OH", r"\ho", r"\ro", r"\koh", "Isoprene", "Product sum", r"\dco"]
-MODELS = ["mcm", "novelli_mcm", "m0", "m1", "m2", "m3", "lim1", "lim2", "lim2_ucc"]
-NAMES = dict(zip(MODELS, ["York MCM", "Novelli MCM", "M0", "M1", "M2", "M3", "LIM1", "LIM2", "LIM2 UCC"]))
+MODELS = ["mcm", "novelli_mcm", "m0", "m1", "m2", "m3", "lim1", "lim2", "lim2_rcc"]
+NAMES = dict(zip(MODELS, ["York MCM", "Novelli MCM", "M0", "M1", "M2", "M3", "LIM1", "LIM2-UCC", "LIM2-RCC"]))
 NAMES.update(caltech="Tier-2 Caltech", tier2_branching="Tier-2 split", lim2_shift="LIM2 shifts",
              lim2_no_hpce="LIM2 without HPCE", lim2_fig3="LIM2 Fig.~3", m0_normalized="M0 normalized",
              reduced_python="Reduced Python", constant_c1="Fixed I", constant_c4="Fixed II",
@@ -49,6 +49,190 @@ def metric_matrix(frame, key, index="model"):
     return frame.pivot(index=index, columns="metric", values=key)[METRICS]
 
 
+def m3_tables(root, base, lookup, add):
+    """Direct M3 controls and the matched, resolved intermediates on 20 July."""
+    from tools.m3_diagnostic import ERRORS, PAIRED
+    inputs = root/"effects"
+    direct = pd.read_csv(inputs/"m3_direct.csv").set_index(["run","model"]).sort_index()
+    intervals = pd.read_csv(inputs/"m3_windows.csv").set_index(
+        ["run","model","metric","injection"]).sort_index()
+    def hybrid(*flags):
+        return base.loc[lookup["lim2-ucc","m3",frozenset(flags)]]
+
+    stages = [
+        ("M3", base.loc["m3"]),
+        (r"II $\kshift$ only", hybrid("shift_II")),
+        ("II pair (UCC)", direct.loc["study","m3_case2_ucc"]),
+        (r"Add I $\kshift$", hybrid("shift","equilibrium_II")),
+        ("Add I $K$", hybrid("shift","equilibrium")),
+        (r"Add $\alpha/\gamma$", hybrid("shift","equilibrium","partition")),
+        (r"Add \gfive", base.loc["lim2-ucc"])]
+    add("MthreeStages", (numbers(label, vals[ERRORS], ".2f") for label,vals in stages))
+    labels = [("day18","18 log"),("day19","19 log"),("logged","20 log"),("study","20 inferred")]
+    add("MthreeTransfer", (changes(name+" "+model[-3:].upper(),
+                                   direct.loc[run,model][ERRORS] - direct.loc[run,"m3"][ERRORS])
+                           for run,name in labels for model in PAIRED))
+    order = [("m3","M3"),("m3_case2_rcc","M3 + RCC II"),("m3_case2_ucc","M3 + UCC II"),
+             ("lim2-rcc","LIM2-RCC"),("lim2-ucc","LIM2-UCC")]
+    add("MthreeWindows", (numbers(label, [100*intervals.loc["study",model,key,i].nmae
+                                         for key in ("OH_cm3","PRODUCT_ppb") for i in [1,2,3]],".2f")
+                          for model,label in order))
+    add("MthreeFlux", (numbers(label, [direct.at[("study",model),"mean_OH"]/1.e6,
+                                      *direct.loc["study",model][["F16_I","F16_II","F_HPALD","F_DHP"]]])
+                       for model,label in order))
+
+
+def effect_assets(root, figures, add):
+    """Match the factor design to the mechanisms in the standard study."""
+    from tools.effect_analysis import MODELS as selectors, OUTPUTS, load
+    from tools.effect_design import REFERENCES, TARGETS, design, groups
+
+    runs = load(root)
+    files, lookup = design()
+    ucc, rcc = TARGETS
+    f = root/"effects"
+    base = runs.loc[10, "koh"]
+    nominal = runs.loc[10, "logged"]
+    e = pd.read_csv(f/"effects.csv")
+    avg = e.query("dose=='koh' and order in ['average','initial','complete']")
+    both = avg.query("case=='both'").set_index(["target","reference","component"]).sort_index()
+    split = avg.query("case!='both'").set_index(["target","reference","component","case"]).sort_index()
+    controls = pd.read_csv(f/"controls.csv").query("dose=='koh'").set_index(["target","reference","test"]).sort_index()
+    interactions = pd.read_csv(f/"interactions.csv").query("dose=='koh'").set_index(["target","reference","setting"]).sort_index()
+    exposure = pd.read_csv(root/"reports/isomer_exposure.csv").set_index(["model","case"]).sort_index()
+    ch = pd.read_csv(root/"reports/channel_budget.csv").query("run=='study'").set_index("model")
+    scores = pd.read_csv(root/"study/scores.csv").set_index(["model","metric"])
+    obs = scores.loc["lim2", "PRODUCT_ppb"].obs_mean
+    grid = pd.read_csv(f/"chamber_grid.csv").set_index(["inferred_fraction","hono_scale","model"]).sort_index()
+    if len(files) != 1127 or len(runs) != 2310 or len(grid) != 300:
+        raise ValueError("Check the matched design before regenerating this edition")
+    m3_tables(root, base, lookup, add)
+    for m in [*REFERENCES, *TARGETS]:
+        np.testing.assert_allclose(base.loc[m,"err_OH"],100*scores.loc[selectors.get(m,m),"OH_cm3"].nmae)
+    for target in TARGETS:
+        for ref in REFERENCES:
+            data = both.loc[target,ref][OUTPUTS]
+            np.testing.assert_allclose(data.drop("total").sum(), data.loc["total"], atol=1.e-7, rtol=2.e-8)
+            np.testing.assert_allclose(data.loc["total","err_OH"], base.loc[target,"err_OH"]-base.loc[ref,"err_OH"])
+    order = ["mcm", "novelli_mcm", "m1", "caltech", "m2", "m3", "lim1", "tier2_branching"]
+    core = ["m1", "m2", "m3", "lim1", "lim2_rcc", "lim2"]
+    physics = []
+    for m in core:
+        for site in ("I","II"):
+            z = exposure.loc[m,site]
+            physics.append(row(NAMES[m] if site=="I" else "", site, f"{z.beta_ppb_s:.2f}",
+                               f"{z.K_beta_weighted*1.e3:.2f}", f"{z.Z_over_Zeq*100:.1f}",
+                               f"{z.Z_ppb_s:.3f}", f"{z.k16_Z_weighted_s:.3f}", f"{z.F16_grid_ppb:.3f}"))
+    add("Exposure", physics)
+    for target, label in [(ucc, "Ucc"), (rcc, "Rcc")]:
+        values = both.loc[target]
+        parts = ["shift","equilibrium","exchange","partition","epoxide","background","total"]
+        for key, name in (("err_OH","Oh"), ("err_products","Gc")):
+            matrix = values[key].unstack()
+            add(label+name, (row(NAMES[m], *(signed(matrix.loc[m,g], 3 if g=="epoxide" else 2)
+                                             if pd.notna(matrix.loc[m,g]) else "---" for g in parts))
+                               for m in order))
+    case_rows = []
+    for ref in ["lim1","m1","m2","m3"]:
+        for target in TARGETS:
+            vals = split.loc[target,ref].err_OH
+            case_rows.append(row(NAMES[ref], target[-3:].upper(),
+                                 *(signed(vals[g,c], 3) for g in ["shift","equilibrium","partition"] for c in ["I","II"])))
+    add("ByCase", case_rows)
+    add("FluxChange", (row(NAMES[ref] if g=="shift" else "", title,
+                           *(signed(both.loc[ucc,ref,g][k], 3) for k in
+                             ["F16_I","F16_II","F_HPALD","F_DHP","err_HO2","err_CO"]))
+                       for ref in ["lim1","m3"] for g, title in
+                       [("shift",r"\kshift"), ("equilibrium","$K$"), ("exchange","Other exchange"),
+                        ("partition",r"$\alpha/\gamma$"), ("epoxide",r"\gfive"), ("total","Total")]
+                       if (ucc,ref,g) in both.index))
+    pairs = [(rcc, "RCC", "RCC"), (controls.loc[rcc, "control", "other_shift"].model, "UCC", "RCC"),
+             (controls.loc[rcc, "control", "other_K"].model, "RCC", "UCC"), (ucc,"UCC","UCC")]
+    add("Pair", (row(k, K, f"{base.loc[m,'mean_OH']/1.e6:.4f}",
+                     *(f"{base.loc[m,key]:.3f}" for key in ["F16_II","err_OH","err_HO2","err_products","err_CO"]))
+                 for m,k,K in pairs))
+    changeset = ["err_OH", "err_HO2", "err_products", "err_CO"]
+    diag = []
+    for target in TARGETS:
+        for test, title in zip(["off_I","off_II","off","slow"],["No I","No II","No I or II",r"Exchange $\div 5$"]):
+            trial = controls.loc[target,"control",test]
+            diag.append(row(target[-3:].upper(),title,*(signed(trial[k]) for k in ["F16_I","F16_II",*changeset])))
+    add("Switch", diag)
+    cross = []
+    for m, label in [("m1", "M1"), ("m3","M2/M3"), ("lim1", "LIM1")]:
+        for tag, name in [("err_OH","OH"), ("err_products","Products")]:
+            x = interactions.loc[ucc,m][tag]
+            cross.append(row(label, name, *(f"{x[k]:.2f}" for k in
+                                            ["old_k_old_K","new_k_old_K","old_k_new_K","new_k_new_K"]),
+                             signed(x["interaction"])))
+    add("Cross", cross)
+    panel = []
+    for m, name in [("lim1","LIM1"),("m1","M1/M2"),("m3","M3")]:
+        for j, site in enumerate(["I","II"]):
+            trial = controls.loc[ucc,m,"old_hpald_"+site]
+            panel.append(row(name, site, f"{REFERENCES[m].hpald[j]:.2f}", signed(trial.F_HPALD,3),
+                             *(signed(trial[k],3) for k in changeset)))
+    add("NetHpald", panel)
+    add("Selectivity", (row(title, site, *(signed(controls.loc[ucc,"control",key+"_"+site][k],3)
+                                           for k in ["F_HPALD","F_DHP",*changeset]))
+                       for key, title in [("alpha90",r"$h_\alpha=0.90$"),("gamma10",r"$h_\gamma=0.10$")]
+                       for site in ["I","II"]))
+    add("Sources", (numbers(NAMES[m],ch.loc[m,["OH_photo","OH_DHP","OH_HPCE","OH_selected","OH_HO2_NO",
+                                              "CO_selected"]]) for m in [*order,"lim2_rcc","lim2"]))
+    add("Carbon", (numbers(NAMES[m],ch.loc[m,["GC_MVK_ppb","GC_MACR_ppb","GC_ISOPOOH_ppb","GC_PRODUCT_ppb"]],".4f")
+                   for m in core))
+    add("Nominal", (numbers(NAMES[selectors.get(m,m)], nominal.loc[m,["err_"+s for s in
+                               ["OH","HO2","RO2","kOH","isoprene","products","CO"]]], ".2f")
+                     for m in ["m0",*order,rcc,ucc]))
+    add("LaterOh", (numbers(NAMES[selectors.get(m,m)],[data.loc[m,key] for data in [base,nominal]
+                                                      for key in ["err_OH","err_OH_late"]], ".2f")
+                    for m in ["m1","caltech","m2","m3","lim1",rcc,ucc]))
+    cols = ["err_OH","err_HO2","err_RO2","err_kOH","err_isoprene","err_products","err_CO"]
+    count = []
+    for target in TARGETS:
+        for m in ["m1","m2","m3","lim1"]:
+            wins = (grid.xs(target,level="model")[cols] < grid.xs(m,level="model")[cols]).sum()
+            count.append(row(target[-3:].upper(),NAMES[m],*wins))
+    add("Grid", count)
+    precision = []
+    for dose, label in [("koh","Inferred"), ("logged","Nominal")]:
+        for target in TARGETS:
+            all_on = frozenset(groups("m3"))
+            for key, title in [("epoxide_I","II"), ("epoxide_II","I"), (None,"Both")]:
+                active = (all_on-{"epoxide"}) | ({key} if key else set())
+                control = lookup[target, "m3", active]
+                precision.append(row(label, target[-3:].upper(), title, *(
+                    signed(runs.loc[(step,dose,target),field] - runs.loc[(step,dose,control),field],5)
+                    for field in ("err_OH","err_CO") for step in (10,2))))
+    add("Small", precision)
+    from tools.reaction_budget import verify as verify_budget
+    rx, changes_oh = verify_budget(root)
+    rx, changes_oh = rx.loc["study"], changes_oh.loc["study","lim2"]
+    add("OhBalance", (numbers(NAMES[m],rx.loc[m,["P","P_NO_HO2","P_HPALD","P_DHP","k_isoprene_s",
+                                                    "k_loss_s","mean_OH"]]) for m in core))
+    balance = []
+    for m in ["m0","mcm","novelli_mcm","m1","caltech","m2","m3","lim1","tier2_branching","lim2_rcc"]:
+        v = changes_oh.loc[m]
+        direct = v.P_HPALD+v.P_DHP+v.P_HPCE
+        rest = v.P_other+v.P_beta+v.P_water+v.P_HONO+v.derivative
+        vals = [v.P_NO_HO2,direct,rest,v.loss_isoprene,v.loss_ISOPOOH+v.loss_other,v.total]
+        np.testing.assert_allclose(sum(vals[:-1]),v.total,atol=2.e-10)
+        balance.append(row(NAMES[m],*(signed(value,3) for value in vals)))
+    add("OhComponents", balance)
+    add("Macr", (numbers(NAMES[m],rx.loc[m,["MACR_initial","MACR_alkoxy","MACR_beta","MACR_other",
+                                            "MACR_loss","MACR_dilution","MACR_GC"]]) for m in core))
+    add("Alkoxy", (numbers(NAMES[m],rx.loc[m,["alkoxy_I_NO","MVK_alkoxy","MVK_beta","alkoxy_II_NO",
+                                              "MACR_alkoxy","MACR_beta"]]) for m in core))
+    if figures is not None:
+        from tools import effect_figures as fig
+        fig.ranking(figures,base)
+        fig.first_shift(figures,e)
+        fig.contributions(figures,both)
+        fig.supply(figures,exposure)
+        fig.budget(figures,ch,obs)
+        fig.stress(figures,grid)
+
+
 def assets(root=RESULTS, figures=None):
     """Read only summary files that accompany the reference edition."""
     study, reports = root / "study", root / "reports"
@@ -74,7 +258,7 @@ def assets(root=RESULTS, figures=None):
     kinetic = []
     for temp in sorted(r.index.unique("T_K")):
         values = [rates.loc[model, temp, site] for model, site in
-                  (("lim2", "C1"), ("lim2", "C4"), ("lim2_ucc", "C4"))]
+                  (("lim2", "C1"), ("lim2_rcc", "C4"), ("lim2", "C4"))]
         kinetic.append(row(temp, *(item for x in values for item in (f"{x.k16_s:.3f}", f"{x.Keq_Z_beta:.5f}"))))
     add("Kinetic", kinetic)
     add("Ratio", (numbers(NAMES[m], ratios.loc[m]) for m in MODELS))
@@ -131,7 +315,7 @@ def assets(root=RESULTS, figures=None):
     add("Gross", grow)
     add("Product", (row(NAMES[m], f"{x.mean_HPALD1_ppb:.4f}", f"{x.mean_HPALD4_ppb:.4f}",
                         f"{x.mean_HPCE1_ppt:.4f}", f"{x.mean_HPCE4_ppt:.3f}") for m, x in
-                    summary.loc[["lim1", "lim2_shift", "lim2_no_hpce", "lim2", "lim2_ucc", "lim2_fig3"]].iterrows()))
+                    summary.loc[["lim1", "lim2_shift", "lim2_no_hpce", "lim2", "lim2_rcc", "lim2_fig3"]].iterrows()))
     bulk = []
     for m, paper in zip(["novelli_mcm", "m1", "m2", "m3", "lim1", "lim2"], ["0.002","0.002","0.006","0.006","0.008","---"]):
         x = summary.loc[m]
@@ -174,9 +358,9 @@ def assets(root=RESULTS, figures=None):
     local, effect, fits = [], [], []
     for folder, run, title in [(study, "study", "Inferred"), (root / "nominal_sensitivity", "logged", "Nominal")]:
         trials = pd.read_csv(folder / "sensitivity_scores.csv")
-        if len(trials) != 73 * 7:
+        if len(trials) != 115 * 7:
             raise ValueError(f"{folder} has an incomplete sensitivity analysis")
-        for model in ["lim1", "lim2"]:
+        for model in ["lim1", "lim2", "lim2_rcc"]:
             sl = trials.query("model == @model")
             np.testing.assert_allclose(sl.base_nmae, sl.metric.map(run_errors.loc[run, model]) / 100)
             np.testing.assert_allclose(sl.delta_nmae_pp, 100*(sl.nmae-sl.base_nmae), atol=1.e-10)
@@ -198,6 +382,8 @@ def assets(root=RESULTS, figures=None):
                                  signed(centered.loc["alpha_"+site].response_pct, 4),
                                  *(signed(factor.loc[base+site,"OH_cm3"]) for base in ["k16_", "Keq_", "JHPALD_", "HPALD_OH_"])))
                 fits.append(changes(label, delta.loc[k]))
+            if model == "lim2_rcc":
+                continue
             for key, label in [("JHPALD","HPALD photolysis"), ("diHPCARP_shift", "di-HPCARP shift"),
                                ("MVK_MACR_HC4_OH", r"MVK, MACR, C$_4$ + OH"), ("ISOPOOH_OH","ISOPOOH + OH"),
                                ("IEPOX_OH","IEPOX + OH"), ("later_carbonyl_OH","Later carbonyls + OH"),
@@ -219,6 +405,7 @@ def assets(root=RESULTS, figures=None):
         paper_figures.tradeoffs(figures, shifts)
         paper_figures.transfer(figures, run_ratios)
         paper_figures.products(figures, formed)
+    effect_assets(root, figures, add)
     return "\n".join(data)
 
 
@@ -234,4 +421,4 @@ if __name__ == "__main__":
         print("All LaTeX table rows match the reference summaries.")
     else:
         path.write_text(contents)
-        print("Wrote", path, "and four figures.")
+        print("Wrote", path, "and the comparison figures.")

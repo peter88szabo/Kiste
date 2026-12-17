@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>LIM2 • SAPHIR comparison | Kiste</title>
+<style>
+:root {--ink:#112f40;--muted:#476674;--paper:#f6f7f4;--teal:#08675f;--rust:#a94120;--line:#d3dfe1;--a:#c4e6df;--b:#f6d8c6;--tint:#e7f2ef}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer {max-width:1184px;margin:auto;padding:0 28px}
+header {color:white;background:#103344;padding:28px 0 25px;border-bottom:5px solid #65b5a8}
+header p {color:#cee1e5;max-width:66ch;margin:5px 0 0}
+h1,h2,h3,p {margin:0}
+h1,h2 {font:normal clamp(1.95rem,3.8vw,3rem)/1.17 Georgia,serif;letter-spacing:-.02em}
+h2 {font-size:clamp(1.5rem,2.4vw,2rem);margin-bottom:6px}
+h3 {font-size:1.04rem;line-height:1.25}
+.eyebrow {color:var(--teal);font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:bold;margin:0 0 6px}
+header .eyebrow {color:#8cd6c8}
+header>div {display:flex;justify-content:space-between;align-items:center;gap:14px}
+mark {background:#214858;color:#d9f3ee;padding:7px 12px;font-size:.81rem;border-radius:4px;white-space:nowrap}
+.picker {display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}
+label {font-weight:600;display:block;font-size:.88rem}
+select,button,a.button {cursor:pointer;font:inherit;font-weight:500;line-height:1.3;border-radius:5px;background:white;color:var(--ink);border:1px solid #96aeb7;padding:9px 10px}
+select {width:100%;margin-top:5px}
+button,a.button {display:inline-block;font-size:.88rem}
+button:hover,select:hover {border-color:var(--teal);background:#f4f9fa}
+a.button {background:var(--teal);border-color:var(--teal);color:white;text-decoration:none}
+a.button:hover {background:#10483f}
+:focus-visible {outline:3px solid #e19147;outline-offset:3px}
+section {padding:24px 26px;background:white;border:1px solid var(--line);border-radius:8px;margin-bottom:20px}
+.flex {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:17px 0}
+.cards div {padding:12px 16px;background:#edf3f4;border-left:3px solid #99b4bf;border-radius:3px}
+.cards div:last-child {background:#f5f4ed;border-color:#b6ac8b}
+.cards span {color:var(--muted);font-size:.87rem;font-weight:600}
+.cards strong {display:block;font-size:clamp(1.25rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.25}
+.note,footer {color:var(--muted);font-size:.9rem;max-width:92ch}
+.summary {padding:14px 0 0}
+#direction {font-weight:600;color:var(--teal);font-size:.9rem}
+.good {color:var(--teal)}
+.bad {color:var(--rust)}
+.wrap {overflow-x:auto;margin:12px 0}
+table {border-collapse:collapse;width:100%;font-size:.92rem;line-height:1.4;white-space:nowrap}
+th,td {padding:8px 11px;text-align:right;border-bottom:1px solid #e6eced}
+th:first-child,td:first-child {text-align:left;padding-left:4px}
+thead th {font-size:.8rem;color:var(--muted);background:#f2f6f7}
+tbody th {font-weight:600}
+tfoot {font-weight:700}
+.plots {position:relative;min-width:170px;width:33%;background:linear-gradient(to right,transparent 49.8%,#adbec7 49.8% 50.2%,transparent 50.2%)}
+.bar {position:absolute;top:24%;height:52%;border-radius:2px;background:#436d88}
+.bar.good {background:#178479}
+.bar.bad {background:#c95f36}
+.bar.left {right:50%}
+.bar.right {left:50%}
+dl {display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;margin:12px 0 0}
+dt {font-weight:600}
+dd {margin:0;color:var(--muted);font-size:.9rem}
+details {margin-top:12px}
+summary {cursor:pointer;color:var(--teal);font-weight:600}
+fieldset {margin:12px 0;border:none;padding:0}
+.switches {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.switches label {padding:11px 13px;background:#eff4f5;border-radius:6px}
+.actions {display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.trial {border-top:1px solid var(--line);margin:18px 0 0;padding-top:16px}
+.trial label {min-width: min(100%,340px)}
+#filename {font:normal .85rem monospace;color:var(--muted)}
+pre {font:normal .85rem/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f6;padding:14px}
+#trial-label {font-size:1.15rem;margin:20px 0 4px;max-width:60ch}
+tr.focus {background:var(--tint)}
+#matrix {border-collapse:separate;border-spacing:3px;max-width:810px;margin:auto}
+#matrix th {background:none}
+#matrix td {border:none;border-radius:3px;color:#18323f;font-weight:600}
+#matrix td,#matrix th {text-align:center}
+#matrix td.chosen {outline:2px solid var(--ink);outline-offset:-2px}
+#gridtext {margin-top:8px}
+[hidden] {display:none!important}
+footer {max-width:1184px;margin:0 auto 30px}
+footer p {margin-top:8px}
+@media (max-width:800px) {
+ main,header>div,footer {padding:0 16px}
+ section {padding:18px}
+ .picker,.switches {grid-template-columns:1fr 1fr}
+ .cards {gap:7px}
+ .cards div {padding:10px 8px}
+ mark {display:none}
+}
+@media (max-width:580px) {
+ .picker {gap:10px}
+ .switches,dl {grid-template-columns:1fr}
+ .cards {grid-template-columns:1fr}
+ .cards div {display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+ .plots {min-width:96px}
+ td,th {padding:7px 6px}
+ .note {font-size:.87rem}
+}
+@media print {body {background:white;font-size:11pt} section {break-inside:avoid} .actions,a.button {display:none} .wrap {overflow:visible} * {print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div>
+ <div><p class="eyebrow">Kiste &nbsp; / &nbsp; SAPHIR &nbsp; / &nbsp; 20 July 2016</p>
+ <h1>What changes with LIM2?</h1>
+ <p>Trace a chamber prediction back to the kinetics in each isomer family.</p></div>
+ <mark>Low NO &nbsp; · &nbsp; 126 pptv mean</mark>
+</div></header>
+<main>
+<noscript>Enable JavaScript to compare the archived runs. The PDF report contains the results as tables.</noscript>
+<div class="picker">
+ <label>Reference<select id="reference"></select></label>
+ <label>Leuven mechanism<select id="target"><option value="lim2-ucc">LIM2-UCC · 9.37 s⁻¹</option><option value="lim2-rcc">LIM2-RCC · 6.12 s⁻¹</option></select></label>
+ <label>Isoprene feeds<select id="dose"><option value="koh">Inferred · 15.55 ppbv</option><option value="logged">Nominal · 12.30 ppbv</option></select></label>
+ <label>Response<select id="metric"></select></label>
+</div>
+<section aria-labelledby="results-title">
+ <p class="eyebrow">01 &nbsp; Full mechanisms</p>
+ <div class="flex"><h2 id="results-title"></h2><span id="direction"></span></div>
+ <div class="cards" id="cards" aria-live="polite"></div>
+ <p class="note" id="context"></p>
+ <div class="wrap"><table id="bars" aria-label="Contribution by reaction group"></table></div>
+ <p class="note">Each bar is a change averaged over every order of replacing reaction groups. The two cases add to their group. The capture step always comes first, with the old net yields. Totals use unrounded values.</p>
+ <details><summary>Compare switching first or last</summary>
+  <div class="wrap"><table id="orders" aria-label="Effects by replacement order"></table></div>
+  <p class="note">First replaces this group on the reference with explicit capture. Last changes it with all other groups already at LIM2. For one case, the other case is at the reference value when first and at LIM2 when last. Only the averaged allocation is additive.</p>
+ </details>
+ <details><summary>What changes in each group?</summary>
+  <dl>
+   <div><dt>1,6-H shift</dt><dd>Replace the intrinsic Z-δ peroxy rate as a function of temperature. Model labels give the Case II value at 298 K.</dd></div>
+   <div><dt>Z/β equilibrium</dt><dd>Change K(T) by adjusting the Z redissociation rate. The actual Z population also responds to chemical losses.</dd></div>
+   <div><dt>Other O₂ exchange</dt><dd>Replace the remaining addition and dissociation rates while preserving the chosen K(T).</dd></div>
+   <div><dt>α/γ capture</dt><dd>Set the α fraction to 85% for Case I or 50% for Case II. Net HPALD equals α in the main design.</dd></div>
+   <div><dt>γ5 epoxide</dt><dd>Direct 0.02% of the γ branch in I and 2.5% in II to HPCE. The balance of γ forms di-HPCARP.</dd></div>
+   <div><dt>Background</dt><dd>Move from York to Novelli photolysis and di-HPCARP chemistry. Already identical groups are omitted.</dd></div>
+  </dl>
+ </details>
+</section>
+<section aria-labelledby="switch-title">
+ <p class="eyebrow">02 &nbsp; Controlled comparisons</p>
+ <h2 id="switch-title">Try a reaction change</h2>
+ <p class="note">Select the LIM2 inputs to introduce into the reference with explicit capture. Case I starts with OH on C1, Case II with OH on C4. The design resolves one group by case at a time.</p>
+ <div class="actions"><button id="empty">Reference with capture</button><button id="shift4">Case II shift only</button><button id="pair4" hidden>M3 with Case II shift and K</button><button id="full">All LIM2 inputs</button></div>
+ <fieldset id="switches" class="switches" aria-label="Switches"></fieldset>
+ <div class="flex trial">
+  <label>Additional test<select id="control"></select></label>
+  <div><a class="button" id="save" download>Save model</a> <span id="filename"></span></div>
+ </div>
+ <h3 id="trial-label" aria-live="polite"></h3>
+ <p class="note" id="trialnote"></p>
+ <div class="wrap"><table id="trial" aria-label="Results for the selected model"></table></div>
+ <p class="note" id="trialunits"></p>
+ <details><summary>View the namelist and repeat this run</summary>
+  <pre id="body"></pre><p class="note">Save the file in the Kiste project folder. Use a fresh output directory for each run. The dose is selected separately in the command.</p>
+  <pre id="command"></pre>
+ </details>
+</section>
+<section id="grid" aria-labelledby="gridtitle">
+ <p class="eyebrow">03 &nbsp; Chamber assumptions</p>
+ <h2 id="gridtitle">Does the ranking change?</h2>
+ <p id="gridtext"></p>
+ <div class="wrap"><table id="matrix" aria-label="LIM2 minus reference NMAE in percentage points"></table></div>
+ <p class="note">Rows scale effective HONO. Columns move each feed from its nominal to its inferred amount. The outline marks the selected schedule. Teal cells have lower LIM2 error and orange cells have higher error. The 25 model comparisons receive no probability weights.</p>
+</section>
+</main>
+<footer>
+ <strong>Kiste &nbsp;·&nbsp; Leuven Isoprene Mechanism</strong>
+ <p>Offline results from the 10 s forcing calculations. The full model comparisons and the chamber grid stay fixed while you test a hybrid. All numbers are computed from archived integrations. No solver or network is required to view them.</p>
+ <p>HO₂* and RO₂* include the instrument responses. The GC sum contains MVK, MACR and ISOPOOH at 12 samples. HPALD and HPCE are model predictions. The Case I shift uses the LIM1 temperature shape at a revised 298 K anchor. The chamber calculation holds the capture fractions and conditional yields fixed.</p>
+</footer>
+<script id="data" type="application/json">@@KISTE_DATA@@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const db = JSON.parse($("data").textContent);
+const labels = {
+  lim1:"LIM1", m1:"M1", m2:"M2", m3:"M3", caltech:"Caltech · Tier-2", novelli_mcm:"Novelli MCM",
+  mcm:"York MCM", tier2_branching:"Tier-2 split", "lim2-ucc":"LIM2-UCC", "lim2-rcc":"LIM2-RCC"
+};
+const groups = {
+  capture:"Explicit capture", shift:"1,6-H shift", equilibrium:"Z/β equilibrium", exchange:"Other O₂ exchange",
+  partition:"α/γ capture", epoxide:"γ5 epoxide", background:"Background"
+};
+const paired = ["shift","equilibrium","partition","epoxide"];
+const tests = {
+  hybrid:"Use the switches above", original:"Original reference", target:"Selected LIM2",
+  m3pair:"M3 with Case II shift and K",
+  other_shift:"Swap the Case II shift curve", other_K:"Swap the Case II equilibrium curve",
+  off_I:"Turn off Case I shift", off_II:"Turn off Case II shift", off:"Turn off both shifts",
+  slow:"Divide exchange rates by five",
+  old_hpald_I:"Restore reference HPALD yield · I", old_hpald_II:"Restore reference HPALD yield · II",
+  alpha90_I:"90% of α forms HPALD · I", alpha90_II:"90% of α forms HPALD · II",
+  gamma10_I:"10% of γ forms HPALD · I", gamma10_II:"10% of γ forms HPALD · II"
+};
+const signals = Object.values(db.signals);
+const addOption = (select,id,label) => select.add(new Option(label,id));
+Object.keys(db.groups).forEach(id => addOption($("reference"),id,labels[id]));
+signals.forEach(([label,unit],i) => addOption($("metric"),i,label+(unit==="%"?" error":"")));
+Object.entries(tests).forEach(([id,label]) => addOption($("control"),id,label));
+
+function fmt(x, signed=false, digits=3) {
+  if (x===0) return (0).toFixed(digits);
+  const a = Math.abs(x), sign = x<0 ? "−" : signed ? "+" : "";
+  return sign + (a>=0.5*10**(-digits) ? a.toFixed(digits) : a<.00001 ? a.toExponential(1) : a.toPrecision(2));
+}
+const color = (x,err) => !err || x===0 ? "" : x<0 ? "good" : "bad";
+function value(x,err) {
+  return '<td class="'+color(x,err)+'">'+fmt(x,true)+'</td>';
+}
+function tableHeader(names) {
+  return "<thead><tr>"+names.map(n=>'<th scope="col">'+n+"</th>").join("")+"</tr></thead>";
+}
+function state() {
+  const ref = $("reference").value, target = $("target").value, dose = $("dose").value;
+  const metric = Number($("metric").value), [signal,unit] = signals[metric];
+  const err = unit==="%", by = target+"/"+ref;
+  return {ref,target,dose,metric,signal,unit,err,delta:err?"pp":unit,idx:db.index[by],
+          effects:db.effects[dose+"/"+by],runs:db.runs[dose],fields:db.groups[ref]};
+}
+function summary(s) {
+  const {ref,target,metric,signal,unit,err,delta,runs,effects} = s;
+  const a = runs[ref][metric], b = runs[target][metric], diff = b-a;
+  $("results-title").textContent = signal+(err?" error":"");
+  $("direction").textContent = err ? "Lower error is better" : "Cumulative formation";
+  const card = (name,num,style="") => '<div><span>'+name+'</span><strong class="'+style+'">'+num+'</strong></div>';
+  $("cards").innerHTML = card(labels[ref],fmt(a)+" "+unit)+card(labels[target],fmt(b)+" "+unit)+
+    card(labels[target]+" − "+labels[ref],fmt(diff,true)+" "+delta,color(diff,err));
+  $("context").textContent = err ?
+    "Normalized mean absolute error at paired instrument times. Changes are in percentage points (pp). A negative value means better agreement." :
+    "Gross formation from the first feed at 08:32 to 14:59:30 UTC. Losses and dilution affect the concentrations in the chamber.";
+  const changes = Object.entries(effects).map(([k,row]) => [k,row,(row.both_average||row.both_initial)[metric]]);
+  const max = Math.max(...changes.map(x=>Math.abs(x[2])),1e-16);
+  let rows="", details="";
+  for (const [k,row,x] of changes) {
+    const bar = '<span class="bar '+color(x,err)+(x<0?" left":" right")+'" style="width:'+(49*Math.abs(x)/max)+'%"></span>';
+    rows += '<tr><th scope="row">'+groups[k]+'</th><td class="plots">'+bar+"</td>"+value(x,err);
+    for (const family of ["both","I","II"]) {
+      const vals = row[family+"_average"];
+      if (family!=="both") rows += vals ? value(vals[metric],err) : "<td>—</td>";
+      if (vals) {
+        details += '<tr><th scope="row">'+groups[k]+(family==="both"?"":" · "+family)+"</th>"+
+          ["first","average","last"].map(place=>value(row[family+"_"+place][metric],err)).join("")+"</tr>";
+      }
+    }
+    rows += "</tr>";
+  }
+  $("bars").innerHTML = tableHeader(["Group","Change ("+delta+")","Total","Case I","Case II"])+
+    "<tbody>"+rows+"</tbody><tfoot><tr><th>Full change</th><td></td>"+value(diff,err)+"<td></td><td></td></tr></tfoot>";
+  $("orders").innerHTML = tableHeader(["Change ("+delta+")","First","Average","Last"])+"<tbody>"+details+"</tbody>";
+}
+function drawGrid(s) {
+  const {ref,target,dose,metric,err,signal} = s;
+  $("grid").hidden = !err;
+  if (!err) return;
+  const f = [0,.25,.5,.75,1], scales = [1.5,1.25,1,.75,.5];
+  const cells = scales.map(h=>f.map(t=>{
+    const row = db.grid[h+"/"+t];
+    return row[target][metric]-row[ref][metric];
+  }));
+  const max = Math.max(...cells.flat().map(Math.abs),1e-16);
+  const count = cells.flat().filter(x=>x<0).length;
+  $("gridtext").textContent = labels[target]+" has a lower "+signal+" error than "+labels[ref]+" at "+count+
+    " of 25 settings. Each cell gives the difference in percentage points.";
+  let html = tableHeader(["HONO ×","Nominal","25%","50%","75%","Inferred"])+"<tbody>";
+  cells.forEach((row,i)=>{
+    html += '<tr><th scope="row">'+scales[i].toFixed(2)+"</th>";
+    row.forEach((x,j)=>{
+      const chosen = scales[i]===1 && f[j]===(dose==="koh"?1:0);
+      const bg = x<0?"22,154,139":"237,124,71";
+      const alpha = x===0 ? 0 : .065+.40*Math.abs(x)/max;
+      html += '<td class="'+(chosen?"chosen":"")+'" style="background:rgba('+bg+','+alpha+')">'+fmt(x,true,2)+'</td>';
+    });
+    html += "</tr>";
+  });
+  $("matrix").innerHTML = html+"</tbody>";
+}
+function switches(s) {
+  $("pair4").hidden = s.ref!=="m3";
+  $("control").querySelector('option[value="m3pair"]').hidden = s.ref!=="m3";
+  $("control").querySelector('option[value="m3pair"]').disabled = s.ref!=="m3";
+  $("switches").replaceChildren();
+  for (const k of s.fields) {
+    const label = document.createElement("label"), choice = document.createElement("select");
+    label.textContent = groups[k];
+    choice.id = "choose-"+k;
+    addOption(choice,"","Reference");
+    if (paired.includes(k)) {
+      addOption(choice,k+"_I","LIM2 · Case I");
+      addOption(choice,k+"_II","LIM2 · Case II");
+    }
+    addOption(choice,k,paired.includes(k)?"LIM2 · both":"LIM2");
+    choice.addEventListener("change",()=>trial(state()));
+    label.appendChild(choice);
+    $("switches").appendChild(label);
+  }
+  $("control").value = "hybrid";
+}
+function selected(s) {
+  const test = $("control").value;
+  $("switches").disabled = test!=="hybrid";
+  if (test==="original") return [s.ref,"Original reference mechanism."];
+  if (test==="m3pair" && s.ref==="m3") {
+    return ["m3_case2_"+s.target.slice(-3),"Direct M3 products, 75% HPALD and unchanged Case I. Only the Case II rate and equilibrium come from "+labels[s.target]+"."];
+  }
+  if (test==="target") return [s.target,"Full LIM2 mechanism with the paired Case II curves."];
+  if (test.startsWith("old_hpald")) return [s.idx[test],"Restores the reference HPALD fraction on LIM2 at fixed net HPCE. Di-HPCARP balances the probability."];
+  if (test!=="hybrid") {
+    const note = test.startsWith("alpha90") ? "The missing 10% of α is unassigned." :
+      test.startsWith("gamma10") ? "The extra HPALD comes from the di-HPCARP branch." :
+      test==="slow" ? "Both directions change together to keep K fixed." :
+      "All other settings retain their selected LIM2 values.";
+    return [db.index[s.target+"/control"][test],"Control relative to "+labels[s.target]+". "+note];
+  }
+  const active = s.fields.map(k=>$("choose-"+k).value).filter(Boolean).sort();
+  const partial = active.find(k=>k.includes("_"));
+  for (const k of s.fields) {
+    for (const opt of $("choose-"+k).options) {
+      opt.disabled = Boolean(partial && opt.value.includes("_") && !partial.startsWith(k+"_"));
+    }
+  }
+  const key = active.join("+") || "reference_capture";
+  const intro = "Starting from "+labels[s.ref]+" with explicit capture. ";
+  return [s.idx[key],intro+(partial ? "Return the single-case switch to Reference or both to split a different group." :
+    "The direct reference and its capture equivalent may differ slightly.")];
+}
+let downloadURL;
+function trial(s) {
+  const {ref,target,metric,runs,unit,signal} = s;
+  const [name,note] = selected(s), data = runs[name];
+  const test = $("control").value;
+  const capture = runs[s.idx.reference_capture];
+  $("trial-label").textContent = (test==="hybrid"?"Selected model":tests[test])+" · "+signal+
+    (s.err?" error":"")+" "+fmt(data[metric])+" "+unit;
+  $("trialnote").textContent = note;
+  let html = tableHeader(["Response",labels[ref],"Selected",labels[target],"Δ vs capture","Δ vs "+labels[target]])+"<tbody>";
+  signals.forEach(([label,u],i)=>{
+    const err = u==="%";
+    html += '<tr class="'+(metric===i?"focus":"")+'"><th scope="row">'+label+" ("+u+")</th>"+
+      "<td>"+fmt(runs[ref][i])+"</td><td><strong>"+fmt(data[i])+"</strong></td><td>"+fmt(runs[target][i])+"</td>"+
+      value(data[i]-capture[i],err)+value(data[i]-runs[target][i],err)+"</tr>";
+  });
+  $("trial").innerHTML = html+"</tbody>";
+  $("trialunits").textContent = "Δ is selected minus the indicated model. Δ vs capture uses the reference with explicit capture. Error changes are in percentage points. Gross formation changes retain the displayed mixing-ratio unit.";
+  const filename = name+".nml";
+  $("body").textContent = db.models[name];
+  $("filename").textContent = filename;
+  $("save").download = filename;
+  if (downloadURL) URL.revokeObjectURL(downloadURL);
+  downloadURL = URL.createObjectURL(new Blob([db.models[name]],{type:"text/plain;charset=utf-8"}));
+  $("save").href = downloadURL;
+  $("command").textContent = "python3 kiste.py --models "+filename+" --doses "+s.dose+" --out results/work/"+name+"_"+s.dose;
+}
+function render(reset=false) {
+  const s = state();
+  if (reset) switches(s);
+  summary(s);
+  trial(s);
+  drawGrid(s);
+}
+for (const id of ["reference","target","dose","metric"]) {
+  $(id).addEventListener("change",()=>render(id==="reference"));
+}
+$("control").addEventListener("change",()=>trial(state()));
+$("pair4").addEventListener("click",()=>{
+  $("control").value = "m3pair";
+  trial(state());
+});
+for (const id of ["empty","shift4","full"]) {
+  $(id).addEventListener("click",()=>{
+    $("control").value = "hybrid";
+    const s = state();
+    for (const k of s.fields) $("choose-"+k).value = id==="full" ? k :
+      id==="shift4" && k==="shift" ? "shift_II" : "";
+    trial(s);
+  });
+}
+render(true);
+</script>
+</body>
+</html>

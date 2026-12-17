@@ -1,0 +1,12 @@
+! Diagnostic control for Novelli M3. Retain Case I and direct 75% HPALD.
+! Replace only the Case II k16(T) and Z/beta ratio with their RCC pair.
+! The full LIM2 chemistry has separate product and Case I updates.
+&mechanism
+ name='M3 + RCC Case II pair', pathway='branches', exchange='mcm', hpcarp='novelli', photolysis='novelli'
+/
+&case_i
+ shift='caltech', alpha=0.75, gamma=0.25
+/
+&case_ii
+ shift='rcc', k16_298_s=6.12, equilibrium='rcc', alpha=0.75, gamma=0.25
+/

@@ -26,14 +26,19 @@ PALETTE = {
     "m1": ("M1 · Caltech", "#ba8521", "-."),
     "m2": ("M2", "#008679", "-"),
     "m3": ("M3", "#7d43a1", "-"),
+    "m3_case2_ucc": ("M3 + Case II UCC", "#007569", "--"),
+    "m3_case2_rcc": ("M3 + Case II RCC", "#2565a2", "-."),
     "lim1": ("LIM1", "#3365aa", "--"),
     "tier2_branching": ("Tier-2 branching", "#a67009", "--"),
     "caltech": ("Tier-2 Caltech", "#c78224", "-."),
     "lim2_shift": ("LIM2 · first generation", "#396486", "-."),
     "lim2_no_hpce": ("LIM2 · no HPCE", "#308077", "--"),
     "lim2_fig3": ("Fig. 3 estimate", "#889228", ":"),
-    "lim2": ("LIM2", WARM, "-"),
-    "lim2_ucc": ("LIM2 · UCC", "#267986", "--"),
+    "lim2": ("LIM2-UCC", WARM, "-"),
+    "lim2-ucc": ("LIM2-UCC", WARM, "-"),
+    "lim2-rcc": ("LIM2-RCC", "#267986", "--"),
+    "lim2_rcc": ("LIM2-RCC", "#267986", "--"),
+    "lim2_ucc": ("LIM2-UCC", "#267986", "--"),
     "constant_c1": ("Constant k₁,₆ I", "#52548d", "--"),
     "constant_c4": ("Constant k₁,₆ II", "#268379", "-."),
     "native_ratio": ("York Z/β", "#a46d05", "-"),
@@ -184,7 +189,8 @@ def time_panels(path, title, caption, keys, models, setup, series, *, book, full
             _, color, ls = style(name, i)
             fixed_no = key == "NO_ppb" and setup.settings["hold_no"]
             ax.plot(t[active], y, color=INK if fixed_no else color, linestyle="-" if fixed_no else ls,
-                    lw=1.8 if name == "lim2" else 1.22, zorder=4 if name == "lim2" else 2, alpha=.94)
+                    lw=1.8 if name in ("lim2", "lim2-ucc") else 1.22,
+                    zorder=4 if name in ("lim2", "lim2-ucc") else 2, alpha=.94)
             if fixed_no:
                 ax.text(.98, .04, "Constrained input", transform=ax.transAxes, ha="right", fontsize=8, color=MUTED)
                 break
@@ -420,11 +426,14 @@ def plot_run(folder, setup, series, scores, studies, study_source=None):
         if set(leuven) <= set(series) and set(primary) != set(leuven):
             panels(dest/"leuven", "Leuven Isoprene Mechanism and Novelli models",
                    caption, SIGNALS, leuven, setup, series)
+        if {"m3", "lim1", "lim2_rcc", "lim2"} <= set(series):
+            panels(dest/"lim2_comparison", "Case II kinetics in the two Leuven models",
+                   caption, SIGNALS, ["m3", "lim1", "lim2_rcc", "lim2"], setup, series)
         other = [n for n in series if n not in primary + updated]
         for i in range(0, len(other), 5):
             models = other[i:i+5] + (["lim2"] if "lim2" in primary+updated else [])
             panels(dest/f"controls_{i//5+1}", "Additional mechanisms", caption, SIGNALS, models, setup, series)
-        details = [n for n in ["lim1", "lim2_shift", "lim2_no_hpce", "lim2_fig3", "lim2_ucc", "lim2"] if n in series]
+        details = [n for n in ["lim1", "lim2_shift", "lim2_no_hpce", "lim2_fig3", "lim2_rcc", "lim2_ucc", "lim2"] if n in series]
         if not details or len(series) <= 6:
             details = primary
         all_models("products", "Case I (1-OH) and Case II (4-OH)",

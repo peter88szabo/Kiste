@@ -4,22 +4,30 @@ Kiste simulates gas-phase isoprene oxidation in a well-mixed chamber. A Fortran 
 
 **LIM means Leuven Isoprene Mechanism.** One executable reads a separate model file for each scenario. Switch files or edit either isomer's parameters without recompiling. [The step-by-step guide](readm.md) shows how to make a run, change the kinetics, design an experiment and read the results.
 
+**LIM2 now defaults to [LIM2-UCC](models/lim2-ucc.nml)**, with the Case II 1,6-H shift at 9.37 s⁻¹ and Z/β = 0.00972 at 298 K. [LIM2-RCC](models/lim2-rcc.nml) retains 6.12 s⁻¹ and 0.00985. Both use full temperature profiles. Use `make lim2-compare OUT=results/work JOBS=3` for the two files alongside M2, M3 and LIM1.
+
 ## Results from the completed runs
 
-**[Read the 35-page scientific report](report/kiste.pdf)** · [Editable LaTeX package](report/kiste-latex.zip) · [Main TeX file](report/kiste.tex) · [Page and build guide](report/README.md)
+**[Read the scientific report](report/kiste.pdf)** · [Editable LaTeX package](report/kiste-latex.zip) · [Main TeX file](report/kiste.tex) · [Page and build guide](report/README.md)
 
-The report compares the mechanisms, follows each isomer through both generations and tests how the interpretation changes with the dose. It includes a new [primary peroxy loss budget](report/figures/overview.pdf) and [paired sensitivity tests with inferred and nominal amounts](report/figures/tradeoffs.pdf).
+The report compares the mechanisms, follows each isomer through both generations and tests how the interpretation changes with the dose. It includes the [changes by reaction group](report/figures/contributions.pdf), [OH and carbonyl budgets](report/figures/channel_budget.pdf), [chamber uncertainty tests](report/figures/chamber_grid.pdf), the [primary peroxy loss budget](report/figures/overview.pdf) and [paired sensitivity tests with inferred and nominal amounts](report/figures/tradeoffs.pdf).
 
 | Open | Contents |
 |:--|:--|
+| [Download the interactive comparison](report/lim2-explorer.html) | Open locally in a browser to change individual reaction groups, inspect the errors and save a complete Fortran model input |
+| **[Why the mechanisms differ](docs/lim2_effects.md)** · [Reaction contributions](results/effects/effects.csv) | Both LIM2 versions compared with LIM1, M1, M2, M3, Caltech, Tier-2 and both MCM references under two injection schedules |
 | [Chamber report · PDF](results/reports/chamber.pdf) | Agreement with SAPHIR for 18–20 July 2016, the three injections, comparison to the reduced Python model, product formation and limitations |
 | [Sensitivity report · PDF](results/reports/sensitivity.pdf) | LIM1 and LIM2, both cases, product responses, time traces and changes in measured errors |
-| **[Plot gallery](docs/plots.md)** · [All 35 low-NO plots · PDF](results/study/figures.pdf) | Individual PNG and vector PDF figures, by experiment, mechanism and sensitivity test |
+| **[Plot gallery](docs/plots.md)** · [All low-NO plots · PDF](results/study/figures.pdf) | Individual PNG and vector PDF figures, by experiment, mechanism and sensitivity test |
 | [Chamber analysis](docs/low_no.md) · [Sensitivity analysis](docs/sensitivity.md) | Findings, assumptions, calculations and links to the underlying output |
 
-In the main 20 July experiment, the ratio of predicted to measured mean OH was 0.597 for York MCM, 0.745 for LIM1 and 0.784 for LIM2. LIM2 reduced normalized mean absolute error relative to LIM1 for all seven signals, yet the radical means remained low. The inference depends on the injected amounts, the approximate wall sources and the assumed temperature dependence of the Case I shift. The data contain no direct HPCE measurement. The reconstructed bulk rates differ from Novelli's Table 2.
+With the 20 July additions inferred from OH reactivity, **LIM2-UCC reduces all seven errors relative to LIM1**. OH error falls from 35.45% to 33.05% and product error from 19.04% to 8.15%. Mean OH is still 20.1% low. M3 gives smaller errors for six signals. UCC fits CO buildup more closely.
 
-[![SAPHIR chamber observations and M2, M3, LIM1 and LIM2 time series](results/study/plots/leuven.png)](results/study/plots/leuven.pdf)
+The causes differ among references. Compared with M1, the revised Case I Z/β ratio supplies substantially more reactive peroxy radicals. Compared with LIM1, faster shifts and faster O₂ exchange outweigh the effect of smaller Z/β ratios. Compared with M3, those two first-generation effects largely cancel. The strongest product result changes with delivery. With nominal doses, LIM1 has a smaller error for the product sum than either LIM2 variant. The inference depends on the injected amounts, the approximate wall sources and the assumed temperature dependence of the Case I shift. The data contain no direct HPCE measurement. The reconstructed bulk rates differ from Novelli's Table 2.
+
+[![SAPHIR measurements and M3, LIM1, LIM2-RCC and LIM2-UCC predictions](results/study/plots/lim2_comparison.png)](results/study/plots/lim2_comparison.pdf)
+
+**Changing only the Case II rate and equilibrium on M3** improves OH, HO₂* and ΔCO on all three nominal days with either pair. On 20 July with inferred amounts the UCC pair lowers OH error from 32.52% to 31.57%. Adding the remaining Case I and yield changes brings it to 33.05%. [See the steps](docs/lim2_effects.md#why-adding-the-case-ii-pair-to-m3-helps-more-than-the-full-update) and [the control plots](results/reports/m3_diagnostics.pdf). Use `make m3-compare OUT=results/work JOBS=2` to repeat these controls.
 
 The [plot gallery](docs/plots.md) shows the archived runs. To generate your own figures and offline reports, run `make campaign OUT=results/repeat` and open `results/repeat/README.md`. The measured EDF files, full trajectories and run archives stay local.
 
@@ -30,15 +38,18 @@ The [plot gallery](docs/plots.md) shows the archived runs. To generate your own 
 | [mcm](models/mcm.nml) | Original York chemistry under the common chamber forcing |
 | [novelli_mcm](models/novelli_mcm.nml) | MCM with the Novelli photolysis and di-HPCARP changes |
 | [m0](models/m0.nml), [m1](models/m1.nml), [m2](models/m2.nml), [m3](models/m3.nml) | [Novelli et al. (2020)](https://acp.copernicus.org/articles/20/3333/2020/) variants from Tables S2–S5 |
+| [m3_case2_ucc](models/m3_case2_ucc.nml) · [m3_case2_rcc](models/m3_case2_rcc.nml) | Diagnostic inputs that change only the Case II shift and equilibrium on M3. They keep its direct products and 75% HPALD in both families |
 | **[lim1](models/lim1.nml)** | Leuven Isoprene Mechanism 1 on MCM as tested in Fig. S5. Uses Table S8 exchange and Peeters et al. (2014) H shifts |
-| **[lim2](models/lim2.nml)** | Leuven Isoprene Mechanism 2, the default. Revised first-generation Z-δ peroxy shifts and equilibria, explicit allyl + O₂ capture, α/γ fractions, HPALD, di-HPCARP and γ5 epoxide chemistry |
+| **[lim2-ucc](models/lim2-ucc.nml)** · `lim2` | Leuven Isoprene Mechanism 2, the default. Revised first-generation Z-δ peroxy shifts and equilibria, explicit allyl + O₂ capture, α/γ fractions, HPALD, di-HPCARP and γ5 epoxide chemistry |
+| **[lim2-rcc](models/lim2-rcc.nml)** | Alternative Case II rate and equilibrium. Use this file to repeat the former `lim2` calculation from commit `009c04c` |
 | [tier2_branching](models/tier2_branching.nml) | The earlier reduced Python study's rounded anchors and branching applied to the detailed network |
 
-The [full catalogue of 18 files](models/README.md) includes controls for exchange, temperature, capture, γ5 and the Case II RCCSD(T) and UCCSD(T) calculations. The [chemical sources and equations](docs/chemistry.md) identify the original SI tables and manuscript version.
+The [full catalogue of 20 mechanisms](models/README.md) includes controls for exchange, temperature, capture, γ5 and the Case II RCCSD(T) and UCCSD(T) calculations. The [chemical sources and equations](docs/chemistry.md) identify the original SI tables and manuscript version.
 
 | LIM2 input or output | Case I · 1-OH, C1 | Case II · 4-OH, C4 |
 |:--|--:|--:|
-| First-generation Z-δ peroxy 1,6-H at 298 K, s⁻¹ | 0.77 | 6.12 |
+| First-generation Z-δ peroxy 1,6-H at 298 K, s⁻¹ | 0.77 | 9.37 |
+| Z/β equilibrium at 298 K | 0.00834 | 0.00972 |
 | Post-shift allyl + O₂ at 300 K, cm³ molecule⁻¹ s⁻¹ | 2.4 × 10⁻¹¹ | 1.3 × 10⁻¹¹ |
 | α / γ capture | 85% / 15% | 50% / 50% |
 | γ5 fraction **within γ** at 300 K, 760 Torr | 0.02% | 2.5% |
@@ -53,7 +64,8 @@ The workstation Makefile selects `~/.venvs/science/bin/python` when available. R
 ```sh
 make -j4
 make list
-make rates MODEL=lim2
+make rates MODEL=lim2-ucc
+make rates MODEL=lim2-rcc
 make species
 make run MODEL=lim2 CONFIG=config/example.yaml OUT=results/sandbox
 make leuven OUT=results/repeat JOBS=3
@@ -66,13 +78,18 @@ The example has two isoprene feeds and an NO pulse. It works without chamber fil
 | Command | Action and output location |
 |:--|:--|
 | `make paper` | Build the reference PDF and portable LaTeX ZIP under `report/` from checked-in sources and figures. No EDF files or chemical solver needed |
-| `make check-paper` / `make paper-assets` | Check the numeric table rows or regenerate the rows and four compact plots from the reference summaries |
+| `make check-paper` / `make paper-assets` | Check the tables and offline page or regenerate them and the comparison plots from the reference summaries |
+| `make explorer` | Build [the offline comparison](report/lim2-explorer.html) from saved results |
+| `make m3-compare` | Compare the two Case II pairs on M3 on all three July days. The two main plots are in `reports/m3_diagnostics.pdf` |
 | `make paper-runs JOBS=3` | After `make campaign`, add the loss calculation and nominal-dose sensitivity and control runs, then verify both campaigns |
+| `make effects JOBS=4` | After the campaign, run the matched chemical substitutions for both LIM2 inputs and both dose conventions. Resumes from validated inputs in `build/effects/` |
+| `make check-effects` | Recalculate the effect tables from the checked-in responses and verify the paired scores, endpoints and sums |
+| `make lim2-compare` | Run the two named LIM2 files and M2, M3 and LIM1 in `lim2_compare/` |
 | `make run MODEL=mcm` | Run one model in `run/`. Also accepts `MODEL="lim1 lim2"` |
-| `make leuven` | Compare M2, M3, LIM1 and LIM2 in `leuven/` |
+| `make leuven` | Compare M2, M3, LIM1 and both LIM2 variants in `leuven/` |
 | `make compare` | Run the 15 presets listed in [the main configuration](config/novelli.yaml) in `compare/` |
-| `make study` | Same comparison plus both Leuven sensitivity studies in `study/`. Select one with `MODEL=lim2` |
-| `make forcing` | Run both Leuven mechanisms across four alternate HONO levels and three alternate feed durations under `forcing/` |
+| `make study` | Same comparison plus sensitivity studies of LIM1, LIM2-UCC and LIM2-RCC in `study/`. Select one with `MODEL=lim2` |
+| `make forcing` | Run LIM1 and LIM2-UCC across four alternate HONO levels and three alternate feed durations under `forcing/` |
 | `make controls` | Compare LIM2 to constant shift and native equilibrium controls in `assumptions/` |
 | `make plots` | Recompute scores and plots from archived `study/` inputs and trajectories |
 | `make campaign JOBS=3` | Reproduce the nine main runs, seven additional chamber input comparisons, convergence checks and both cross-run reports. Requires all three EDF files. The earlier Python comparison uses its saved CSVs if available |
@@ -86,8 +103,8 @@ The example has two isoprene feeds and an NO pulse. It works without chamber fil
 For arbitrary model lists, species and sensitivity selections, use the Python command in an environment with [these dependencies](requirements.txt). On this workstation first run `source ~/.venvs/science/bin/activate`. The system Python lacks pandas.
 
 ```sh
-python3 kiste.py --models mcm novelli_mcm m0 m1 m2 m3 lim1 lim2 \
-  --study lim1 lim2 --species OH HO2 C5H8 CISOPAO2 CISOPCO2 C5HPALD1 C5HPALD2 HPCE1 HPCE4 \
+python3 kiste.py --models mcm novelli_mcm m0 m1 m2 m3 lim1 lim2-ucc lim2-rcc \
+  --study lim1 lim2-ucc lim2-rcc --species OH HO2 C5H8 CISOPAO2 CISOPCO2 C5HPALD1 C5HPALD2 HPCE1 HPCE4 \
   --out results/my_comparison --jobs 3
 python3 kiste.py --replot results/my_comparison
 ```

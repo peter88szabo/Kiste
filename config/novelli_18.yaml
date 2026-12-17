@@ -7,7 +7,7 @@ events:
   - {species: C5H8, start_s: 36000, duration_s: 120, amount_ppb: 5.0}
   - {species: C5H8, start_s: 43220, duration_s: 120, amount_ppb: 4.0}
   - {species: C5H8, start_s: 50060, duration_s: 120, amount_ppb: 4.0}
-models: [mcm, novelli_mcm, m2, m3, lim1, lim2]
+models: [mcm, novelli_mcm, m0, m1, m2, m3, lim1, caltech, tier2_branching, lim2, lim2_rcc]
 species: [C5H8, OH, CISOPAO2, CISOPCO2, C5HPALD1, C5HPALD2, HPCE1, HPCE4]
 start_s: 0
 end_s: 86400

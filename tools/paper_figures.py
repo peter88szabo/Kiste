@@ -35,19 +35,19 @@ def key(fig, labels, colors, shapes, top):
 
 @plt.rc_context(STYLE)
 def overview(folder, fates, primary):
-    names = ["M0", "York MCM", "Novelli MCM", "M1", "M2", "M3", "LIM1", "LIM2"]
-    models = ["m0", "mcm", "novelli_mcm", "m1", "m2", "m3", "lim1", "lim2"]
+    names = ["M0", "York MCM", "Novelli MCM", "M1", "M2", "M3", "LIM1", "LIM2-RCC", "LIM2-UCC"]
+    models = ["m0", "mcm", "novelli_mcm", "m1", "m2", "m3", "lim1", "lim2_rcc", "lim2"]
     fig, axes = plt.subplots(1, 2, figsize=(6.55, 2.55))
     fig.subplots_adjust(left=.18, right=.985, bottom=.13, top=.86, wspace=.135)
     values = (100 * fates.loc[models, "shift_fraction"], primary.loc[models, "OH_cm3"])
     titles = (r"Primary RO$_2$ loss via H shifts (%)", "Mean OH / measured mean")
     for j, ax in enumerate(axes):
-        panel(ax, names, titles[j], (-1, 66) if j == 0 else (0., 1.04),
+        panel(ax, names, titles[j], (-1, 66) if j == 0 else (0., 1.09),
               [0, 20, 40, 60] if j == 0 else [0, .25, .5, .75, 1], j == 0)
-        ax.axhspan(6.52, 7.48, color=LIGHT, zorder=-1)
+        ax.axhspan(6.52, 8.48, color=LIGHT, zorder=-1)
         ax.axvline(50 if j == 0 else 1, ls=(0, (3, 2)), color=TEAL, lw=1.0)
         for i, val in enumerate(values[j]):
-            color = ORANGE if i == 7 else INK if i == 6 else BLUE
+            color = {8: ORANGE, 7: TEAL, 6: INK}.get(i, BLUE)
             ax.plot([0, val], [i, i], color=color, alpha=.72, lw=1.45)
             ax.plot(val, i, "o", ms=5, mfc=color, mec="white", mew=.5, clip_on=False)
             ax.annotate(f"{val:.1f}" if j == 0 else f"{val:.3f}", (val, i), xytext=(5, 0),
@@ -84,7 +84,7 @@ def transfer(folder, ratios):
     runs = ["day18", "day19", "logged"]
     fig, axes = plt.subplots(1, 3, figsize=(6.55, 2.45))
     fig.subplots_adjust(left=.13, right=.99, bottom=.22, top=.735, wspace=.15)
-    key(fig, ["M2", "M3", "LIM1", "LIM2"], [TEAL, "#815399", BLUE, ORANGE], ["^", "s", "o", "D"], .995)
+    key(fig, ["M2", "M3", "LIM1", "LIM2-UCC"], [TEAL, "#815399", BLUE, ORANGE], ["^", "s", "o", "D"], .995)
     for j, (ax, metric, title) in enumerate(zip(axes, ["OH_cm3", "RO2star_cm3", "PRODUCT_ppb"],
                                                ["OH", r"RO$_2^*$", "Product sum"])):
         panel(ax, ["18 July", "19 July", "20 July"], title, (.47, 1.36), [.5, .75, 1, 1.25], j == 0)
@@ -102,7 +102,7 @@ def products(folder, formed):
     fig, (a, b) = plt.subplots(1, 2, figsize=(6.55, 2.72))
     fig.subplots_adjust(left=.165, right=.945, bottom=.155, top=.795, wspace=.245)
     names = ["1   ·   I", "1   ·   II", "2   ·   I", "2   ·   II", "3   ·   I", "3   ·   II"]
-    panel(a, names, "Gross products (ppbv)", (0, 1.30), [0, .3, .6, .9, 1.2], True)
+    panel(a, names, "Gross products (ppbv)", (0, 1.5), [0, .3, .6, .9, 1.2, 1.5], True)
     panel(b, names, "Gross HPCE (pptv)", (-2, 2.2), [-2, -1, 0, 1, 2], False)
     b.set_xticklabels(["0.01", "0.1", "1", "10", "100"])
     b.set_xlabel("Logarithmic scale", fontsize=8.1, labelpad=3.0)

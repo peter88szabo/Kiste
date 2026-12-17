@@ -12,6 +12,10 @@
 !/results/reports/python_comparison.csv
 !/results/reports/shift_exchange.csv
 !/results/reports/peroxy_fates.csv
+!/results/reports/channel_budget.csv
+!/results/reports/isomer_exposure.csv
+!/results/reports/oh_difference.csv
+!/results/reports/reaction_budget.csv
 !/results/nominal_sensitivity/sensitivity_scores.csv
 !/results/nominal_sensitivity/lim1/sensitivity.csv
 !/results/nominal_sensitivity/lim2/sensitivity.csv
@@ -28,6 +32,10 @@
 !/results/study/summary.csv
 !/results/study/lim1/sensitivity.csv
 !/results/study/lim2/sensitivity.csv
+!/results/study/lim2_rcc/sensitivity.csv
+!/results/nominal_sensitivity/lim2_rcc/sensitivity.csv
+!/results/effects/*.csv
+!/results/effects/models.zip
 !/results/assumptions/figures.pdf
 !/results/day18/figures.pdf
 !/results/day19/figures.pdf

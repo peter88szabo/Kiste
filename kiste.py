@@ -30,7 +30,8 @@ def mechanism(value):
         path = ROOT / "models" / filename
     if not path.is_file() or path.suffix != ".nml" or not re.fullmatch(r"[a-zA-Z0-9][\w.-]*", path.stem):
         raise ValueError(f"Unknown model {value!r}. Use --list-models or provide a .nml file.")
-    return path.resolve()
+    # Keep the requested output key even for an alias such as lim2.nml.
+    return path.absolute()
 
 
 def integrate(path, setup, folder, executable, study):

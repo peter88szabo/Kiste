@@ -88,7 +88,7 @@ class Book:
         width = RIGHT-LEFT
         col = width*(1-first)/(len(headers)-1)
         for i, row in enumerate([headers,*rows]):
-            mark = row[0] == "LIM2"
+            mark = row[0] in ("LIM2", "LIM2-UCC")
             fill = INK if i == 0 else "#e2f2ef" if mark else ("#f0f5f6" if i%2 else "#fbfcfc")
             self.fig.add_artist(Rectangle((LEFT/WIDTH,1-(self.y+height)/HEIGHT), width/WIDTH,
                                           height/HEIGHT, transform=self.fig.transFigure,

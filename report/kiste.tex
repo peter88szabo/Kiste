@@ -106,8 +106,8 @@ SAPHIR experiments of Novelli et al.\par}
 \textbf{Which reactions help explain the radical measurements?}
 We used the Kiste box model to simulate three isoprene additions on 20~July
 2016, when NO averaged 126~pptv. We compared the Master Chemical Mechanism
-(MCM), the variants studied by Novelli et al.~\cite{novelli}, and two Leuven
-Isoprene Mechanisms (LIM1 and LIM2). The runs share the same chamber inputs.
+(MCM), the variants studied by Novelli et al.~\cite{novelli}, and the Leuven
+Isoprene Mechanisms (LIM1, LIM2-RCC and LIM2-UCC). The runs share the same chamber inputs.
 The principal comparison infers the amounts added from changes in OH reactivity.
 
 \plot{overview}{On 20~July, mechanisms that route about half of primary peroxy
@@ -115,18 +115,21 @@ chemical loss through H shifts also give higher OH. Dashed lines mark 50\% loss
 and agreement of the OH means. The loss budget includes seven peroxy species.
 OH is paired at 314 measurement times.}
 
-\textbf{LIM2 improves on LIM1 for all seven measured signals in this comparison.}
-Normalized mean absolute error falls from 35.45\% to 33.61\% for OH and
-from 19.04\% to 10.93\% for the summed products. Mean OH remains 21.6\% low.
-M3 gives smaller errors for OH and summed products. The choice of dose matters.
-With the nominal amounts, the product error increases from 10.67\% in LIM1
-to 16.49\% in LIM2.
+\textbf{LIM2-UCC reduces all seven errors relative to LIM1 and M1.}
+From LIM1 to LIM2-UCC, normalized mean absolute error (NMAE) falls from
+35.45\% to 33.05\% for OH and from 19.04\% to 8.15\% for summed products.
+Mean OH remains 20.1\% low. M3 gives smaller errors on six signals.
+With nominal doses the product ranking reverses, with 10.67\% for LIM1,
+19.01\% for LIM2-UCC and 21.05\% for M3.
 
-\textbf{Case I controls more of the OH response.}
-Doubling its 1,6-H shift rate raises mean OH by 13.62\%, compared with 2.70\%
-for Case II. Changing the equilibrium that supplies the reactive isomer produces
-nearly the same response. Case II accounts for 99.82\% of predicted epoxide
-formation. The experiment contains no direct epoxide measurement.
+\textbf{The reason depends on the reference.}
+Relative to LIM1, faster shifts and faster oxygen exchange compensate for
+the lower equilibrium abundance of reactive peroxy isomers. Relative to M1,
+the revised Case~I equilibrium strongly increases that abundance. M3 already
+routes half the primary peroxy losses through H shifts. Adding only the
+UCC Case~II rate and equilibrium to M3 improves all seven signals with
+inferred doses. The revised Case~I equilibrium and product split offset
+much of that advantage in full LIM2-UCC (page~\pageref{sec:mthreesteps}).
 
 \keypoint{\textbf{Main inference.} The chamber supports substantial
 isomerization at low NO. It provides limited evidence for a unique intrinsic
@@ -147,7 +150,8 @@ OH source and isomer measurements would sharpen those constraints.}
 \entry{sec:data}{3\quad Comparison with SAPHIR}{Time series, seven signals, three additions, other days and the earlier Python run}
 \entry{sec:flux}{4\quad What happens to the radicals?}{Loss fractions, products, bulk rates and OH regeneration}
 \entry{sec:sens}{5\quad Sensitivity and interpretation}{Intrinsic rates, exchange, dose dependence, capture, epoxide and later oxidation}
-\entry{sec:conclude}{6\quad Conclusions and measurements to prioritize}{Which conclusions survive changes in the chamber assumptions}
+\entry{sec:why}{6\quad Why the mechanisms differ}{Both LIM2 variants, matched chemical changes, competing pathways and chamber controls}
+\entry{sec:conclude}{7\quad Conclusions and measurements to prioritize}{Which conclusions survive changes in the chamber assumptions}
 \entry{sec:replay}{A\quad Reproducing the calculations}{Files, run commands, diagnostic checks and supplementary model scores}
 \entry{sec:refs}{References and data}{Published sources, chamber datasets and working kinetic inputs}
 
@@ -159,11 +163,9 @@ rate at which the reactive isomer forms, its H-shift rate and the subsequent
 product chemistry can each affect the measured radical abundance
 \cite{lim1,teng,novelli}.
 
-The focus here is the low-NO experiment of 20~July 2016. Two companion days
-test whether the trends persist when the imposed gases and light change.
-Kiste represents a well-mixed chamber. It does not resolve injection jets,
-instrument inlets or spatial mixing, and these calculations make no regional
-or global prediction.
+Two companion days test whether the 20~July trends persist under different
+gases and light. Kiste treats the chamber as well mixed. Spatial mixing,
+injection jets and instrument inlets lie outside this calculation.
 
 \topic{Three quantities with different denominators}
 \begin{description}[style=multiline,leftmargin=36mm,font=\sffamily\bfseries\color{sea},labelsep=6pt]
@@ -175,8 +177,9 @@ form each product? See page~\pageref{sec:gross}.
 the estimated primary production? See page~\pageref{sec:regen}.
 \end{description}
 
-\fine{LIM means Leuven Isoprene Mechanism. LIM2 denotes the version tested
-in this project. The 2020 paper predates the new capture and epoxide inputs.}
+\fine{LIM means Leuven Isoprene Mechanism. Throughout this report LIM2 alone
+denotes LIM2-UCC, the recommended $9.37$~\persec\ Case~II calculation. Both
+LIM2 variants postdate the 2020 study.}
 
 \chapterpage{Mechanisms}{Chemical mechanisms}{sec:model}
 \topic{Two families and two generations}
@@ -264,8 +267,8 @@ M1 & Caltech & 0.3633 & 3.5383 & 0.40 & 0.40\\
 M2 & York & 0.3633 & 3.5383 & 0.40 & 0.40\\
 M3 & York & 0.3633 & 3.5383 & 0.75 & 0.75\\
 LIM1 & Leuven, Table S8 & 0.5208 & 5.7279 & 0.50 & 0.50\\
-\rowcolor{ice}LIM2 & York with revised $K$ & 0.7700 & 6.1200 & 0.85 & 0.50\\
-LIM2 UCC & Alternate Case II $K$ & 0.7700 & 9.3700 & 0.85 & 0.50\\
+LIM2-RCC & York, RCC Case II $K$ & 0.7700 & 6.1200 & 0.85 & 0.50\\
+\rowcolor{ice}LIM2-UCC & York, UCC Case II $K$ & 0.7700 & 9.3700 & 0.85 & 0.50\\
 \end{results}
 
 \topic{The two MCM references}
@@ -327,7 +330,7 @@ new rate is an assumption. Its effect is large in this warm experiment.
 
 \textbf{Case II.} The supporting tabulation \cite{working} supplies a
 rate including tunnelling and its corresponding equilibrium ratio.
-RCCSD(T) is the default, UCCSD(T) a paired alternative. We interpolate
+UCCSD(T) is the best estimate, RCCSD(T) the alternative. We interpolate
 $\ln k$ and $\ln K$ linearly in $1/T$ from 280 to 320~K. The solver
 rejects temperatures outside the tabulated range.
 
@@ -583,11 +586,11 @@ Model & \hept\\\midrule
 \end{results}
 
 \topic{How much does LIM2 improve on LIM1?}
-The OH mean rises by 0.038 of the measured mean and OH NMAE falls by
-1.84 percentage points. The largest error reduction is in the product sum
-(8.11 points), followed by \ho\ (3.94) and isoprene (3.81). The
-improvements in \ro, \koh\ and \dco\ are each below one point.
-Despite these gains, the LIM2 means remain 21.6\%, 20.1\% and 30.6\% low
+The OH mean rises by 0.053 of the measured mean and OH NMAE falls by
+2.41 percentage points. The product error falls by 10.90 points,
+isoprene by 5.37 and \ho\ by 4.43. The reductions are 1.01, 0.78 and
+1.83 points for \ro, \koh\ and \dco.
+The LIM2 means remain 20.1\%, 19.6\% and 30.4\% low
 for OH, \ho\ and \ro, respectively.
 
 \topic{How close is the reconstruction to Novelli's results?}
@@ -613,7 +616,7 @@ in simulated \ro\ persists in all four calculations.}
 
 The \ho\ and \ro\ correlations exceed 0.92 even with large mean deficits.
 Their variation in time is better reproduced than their magnitudes.
-Isoprene shows the converse bias. Its mean is 22.2\% high, consistent
+Isoprene shows the converse bias. Its mean is 20.5\% high, consistent
 with too little OH oxidation, too much initial isoprene, or both. An OH observation has more scatter than a reactivity measurement.
 Matching the shape of the decay in \koh\ therefore does not imply an
 equally good prediction of the instantaneous OH levels.
@@ -633,8 +636,8 @@ define a confidence interval for the differences. They do not account for
 the fitted chamber inputs, model errors, temporal dependence or the common
 response correction applied to the two peroxy channels.
 
-The \koh\ RMSE is 0.435~\persec\ against a mean of 9.31~\persec.
-For the product sum, a difference of just 0.135~ppbv between window-wide
+The \koh\ RMSE is 0.416~\persec\ against a mean of 9.31~\persec.
+For the product sum, a difference of just 0.083~ppbv between window-wide
 means conceals a systematic change over the three additions.
 
 \topic{Do the same residuals recur?}
@@ -646,14 +649,14 @@ Window & \hept\\\midrule
 \end{results}
 
 The OH deficit narrows over time. At the OH sample times, the observed
-mean falls from 6.75 to 4.51 and the model mean from 5.18 to 3.78, in
+mean falls from 6.75 to 4.51 and the model mean from 5.28 to 3.85, in
 $10^6$ molecules \dens. The three windows contain 115, 119 and 80 OH
 samples. A larger ratio in the third window therefore accompanies lower
 absolute OH in both traces.
 
 The product residual changes sign. Mean model minus measurement is
-$-0.024$, $+0.126$ and $+0.303$~ppbv in sequence. The absolute \dco\
-shortfall grows from 0.45 to 4.32~ppbv. These patterns motivate checking
+$-0.048$, $+0.069$ and $+0.229$~ppbv in sequence. The absolute \dco\
+shortfall grows from 0.40 to 4.10~ppbv. These patterns motivate checking
 the carbonyl sinks and background sources as well as the new branches.
 Only four GC samples inform each product mean. Molecules from earlier
 additions remain in the chamber, so each window contains material with a
@@ -662,7 +665,7 @@ range of oxidation ages.
 \topic{After the early OH calibration period}
 The second and third windows start after the 10:30 UTC cutoff used by
 Tier-2 to set effective HONO. Pooling their 199 OH pairs gives NMAE of
-36.05\% for LIM1 and 34.87\% for LIM2, with $R$ of 0.766 and 0.796.
+36.05\% for LIM1 and 34.38\% for LIM2, with $R$ of 0.766 and 0.810.
 The modest improvement persists. This is a within-day check because
 the windows share the same source assumptions and chemical history.
 
@@ -683,8 +686,8 @@ immediate OH sink and the supply of oxidation products. The improved OH
 mean alone would therefore be a poor reason to choose the nominal doses.
 
 At fixed logged starts and inferred amounts, durations of 0, 60, 120
-and 300~s give OH ratios of 0.7837--0.7849. The isoprene ratio changes
-more, from 1.206 to 1.248. Short transients can matter even when the
+and 300~s give OH ratios of 0.7986--0.7998. The isoprene ratio changes
+more, from 1.189 to 1.231. Short transients can matter even when the
 window-mean radical response is small.
 
 \subpage{Transfer to 18 and 19 July}{sec:transfer}
@@ -709,11 +712,12 @@ Date & NO & LIM1 & LIM2 & LIM1 & LIM2 & LIM1 & LIM2\\\midrule
 
 \topic{A repeatable radical response and a conditional product result}
 LIM2 reduces OH and \ho\ NMAE relative to LIM1 on every nominal-dose
-day. For OH the reductions range from 0.28 to 2.16 percentage points.
-The product improvement is small on 19~July and reverses on 20~July.
-Mean \ro\ in LIM2 is high by 10.8\% on 18~July and 4.3\% on 19~July,
-but low by 36.8\% on 20~July. A single scale factor applied to every
-\ro\ signal would therefore have difficulty fitting all three days.
+day. OH improves by 1.19 to 3.18 percentage points. Product error
+decreases on 18 and 19~July and increases on 20~July. Mean \ro\ in LIM2
+is high by 11.7\% and 4.6\% on the first two days and low by 36.6\% on
+20~July. Compared with M3, LIM2 has slightly higher OH error (by less
+than 0.08 point), higher \ho\ error and lower product and \dco\ errors
+on all three days with nominal doses.
 
 \topic{Limits of a between-day comparison}
 On 18~July the nominal doses are 5, 4 and 4~ppbv. The model shuts off
@@ -735,14 +739,14 @@ Model & \hept\\\midrule
 \PythonRows
 \end{results}
 
-LIM2 reduces the \ro, \koh, product and \dco\ errors. The reduced model
-gives smaller OH, \ho\ and isoprene errors. The largest gain is in \ro,
-whose NMAE falls from 65.21\% to 30.77\%. Changes in the bath, downstream
+LIM2 reduces the \ro, \koh, isoprene, product and \dco\ errors. The
+reduced model gives smaller OH and \ho\ errors. The largest gain is in \ro,
+whose NMAE falls from 65.21\% to 30.54\%. Changes in the bath, downstream
 chemistry and measurement operators accompany the change of mechanism.
 
 The reduced run samples immediately before a pulse and Kiste immediately
 after it. Excluding all three exact pulse times gives OH NMAEs of
-31.6\%, 36.5\% and 34.2\%, respectively, in table order. This convention
+31.6\%, 36.5\% and 33.6\%, respectively, in table order. This convention
 affects the scores but leaves the ordering of these three OH errors intact.
 
 \chapterpage{Radical budgets}{What happens to the radicals?}{sec:flux}
@@ -778,14 +782,14 @@ Model & 1,6-H & 1,5-H & NO & HO$_2$ & Other & Iso., 7 & Iso., 6\\\midrule
 \end{results}
 
 \topic{Agreement on a fraction does not fix a rate}
-M2, M3 and LIM2 give 51.64\%, 50.96\% and 49.41\% in the seven-species
-budget. M1 gives 33.17\%. M2 and M3 thus recover the approximate regime
-reported by Novelli, while LIM2 is near the same range. Removing the
-minor peroxy species moves LIM2 to 50.59\%. A sharp 50\% threshold would
+M2, M3 and LIM2 give 51.64\%, 50.96\% and 50.84\% in the seven-species
+budget. M1 gives 33.17\%. All three higher fractions are consistent with the half-loss
+regime discussed by Novelli et al.~\cite{novelli}. Removing the
+minor peroxy species moves LIM2 to 52.06\%. A sharp 50\% threshold would
 be sensitive to the denominator.
 
-For LIM2, 45.06 percentage points come from the targeted 1,6-H shift
-and 4.35 from the 1,5-H shift. NO remains a major sink at 35.30\%.
+For LIM2, 46.70 percentage points come from the targeted 1,6-H shift
+and 4.15 from the 1,5-H shift. NO remains a major sink at 34.25\%.
 A peroxy molecule leaving by either shift may generate OH promptly,
 later, or through multiple steps. This loss fraction cannot be interpreted
 as the fraction of OH regenerated.
@@ -806,7 +810,7 @@ Model & OH & \ho & Products & \dco\\\midrule
 \end{results}
 
 Large changes in OH and products occur in the first step. OH moves from
-0.575 to 0.787 and products from 1.605 to 1.086. The second step raises
+0.575 to 0.803 and products from 1.605 to 1.052. The second step raises
 \ho\ and lowers \dco\ while leaving mean OH nearly unchanged. The last
 step changes $R_{\rm OH}$ by about 0.0002. Thus the main improvement over
 Novelli MCM is already present before introducing the epoxide. This
@@ -824,15 +828,15 @@ Model & I & II & I & II\\\midrule
 \end{results}
 
 Changing the Case~I HPALD fraction from 0.50 to 0.85 raises its mean
-from 0.1090 to 0.1841~ppbv. Case~II remains close to 0.141~ppbv.
+from 0.1082 to 0.1828~ppbv. Case~II remains close to 0.150~ppbv.
 The new Case~I branch can therefore be important for product speciation
 even when the summed radical response is modest. Both HPALD photolysis
 and the competing di-HPCARP route ultimately supply OH.
 
-The UCCSD(T) input raises Case~II HPALD to 0.1496~ppbv and HPCE to
+Going from LIM2-RCC to LIM2-UCC raises Case~II HPALD to 0.1496~ppbv and HPCE to
 23.17~pptv. OH NMAE falls from 33.61\% to 33.05\% and product NMAE from
-10.93\% to 8.15\%. The UCC run changes both the rate and $K$.
-It cannot isolate the effect of the tunnelling-corrected shift alone.
+10.93\% to 8.15\%. These runs change both the rate and $K$. The crossed
+calculation on page~\pageref{sec:pair} separates their effects.
 
 \subpage{Gross product formation by case}{sec:gross}
 The solver integrates the number of reactions occurring in each channel.
@@ -855,22 +859,22 @@ Case & 1,6-H (ppbv) & HPALD (ppbv) & di-HPCARP (ppbv) & HPCE (pptv) & \%\\\midru
 \end{results}
 
 \topic{Why the Case II epoxide dominates}
-The two cases contribute 43.47\% and 56.53\% of 5.962~ppbv of shifts.
+The two cases contribute 41.86\% and 58.14\% of 6.191~ppbv of shifts.
 Weighting the yields by the actual capture integrals $C_i$ gives
 \begin{equation}
  \overline{Y}_{\rm HPCE}=
  \frac{0.00003\,C_{\rm I}+0.01250\,C_{\rm II}}{C_{\rm I}+C_{\rm II}}
- = 0.007079 .
+ = 0.007280 .
 \end{equation}
-The post-shift products therefore comprise approximately 65.21\% HPALD,
-34.08\% di-HPCARP and 0.71\% HPCE. This 0.71\% is conditional on
+The post-shift products therefore comprise approximately 64.65\% HPALD,
+34.62\% di-HPCARP and 0.73\% HPCE. This 0.73\% is conditional on
 post-shift capture. It should not be reported as a yield per injected
 isoprene molecule or compared directly to a conditional \gfive\ input.
 
-Case~II accounts for 99.82\% of the gross HPCE. Its larger share of
+Case~II accounts for 99.83\% of the gross HPCE. Its larger share of
 shifts contributes, but the main reason is the roughly 417-fold difference
 in net yield per capture. The predicted peaks are 0.069~pptv for
-Case~I and 37.29~pptv for Case~II. Both depend on the assumed absence of
+Case~I and 39.82~pptv for Case~II. Both depend on the assumed absence of
 chemical or wall loss of HPCE.
 
 \subpage{Why the bulk rates still differ from the paper}{sec:bulk}
@@ -969,8 +973,8 @@ HONO factor & OH $R$ & NMAE & $P$ & $L_{\rm LIM2}$ & Proxy RE & LIM2 RE\\\midrul
 
 \topic{Why similar estimates can both be too high}
 At the reference source, the proxy median is 0.867 (interquartile range
-0.816--0.901) and the LIM2 median is 0.845 (0.822--0.858). Pooling the
-rates as $1-\sum P/\sum L$ gives 0.871 and 0.844. The difference between
+0.816--0.901) and the LIM2 median is 0.846 (0.825--0.860). Pooling the
+rates as $1-\sum P/\sum L$ gives 0.871 and 0.846. The difference between
 these two aggregation methods is small here. Both exceed the roughly
 0.5 discussed for low NO in the paper. Neither the sample selection nor
 the estimated source matches the original analysis exactly.
@@ -983,8 +987,8 @@ This arithmetic quantifies the gap. It does not estimate a missing HONO
 concentration or account for the response of the chemistry to a new source.
 
 \topic{A good OH mean can mask a poor time series}
-Twice the effective HONO raises $R_{\rm OH}$ to 0.977 while OH NMAE
-remains 28.92\%. The proxy RE is still 0.800. Agreement between two RE
+Twice the effective HONO raises $R_{\rm OH}$ to 0.993 while OH NMAE
+remains 28.86\%. The proxy RE is still 0.800. Agreement between two RE
 estimates sharing a numerator provides little independent evidence for
 that numerator. Recovering the original primary-production history would
 therefore be especially useful before fitting any rates to OH.
@@ -996,8 +1000,8 @@ for each perturbation. How much does the simulated signal change? Does
 the change bring the predictions closer to the observations?
 
 \topic{A controlled change to one input}
-For each dose convention we run 27 contrasts for LIM1 and 38 for LIM2,
-with 31 and 42 additional integrations. Centered contrasts require two
+For each dose convention we run 27 contrasts for LIM1 and 38 for each LIM2 variant,
+requiring 31, 42 and 42 integrations. Centered contrasts use two
 trajectories. Each run restarts from the same initial conditions and
 recalculates the full coupled chemistry. The tables store 93 quantities
 per contrast. The design covers both isomer families, downstream reaction
@@ -1032,11 +1036,10 @@ Family & \hept\\\midrule
 \FitRows
 \end{results}
 
-Both models respond more strongly to Case~I. In LIM2, doubling the Case~I
-rate reduces six errors but increases the product error. Doubling Case~II
-reduces all seven errors for these doses. LIM1 begins with a larger product
-excess, so the stronger Case~I perturbation can reduce that error in LIM1
-even when it increases the same error in LIM2.
+All three respond more strongly to Case~I. Doubling that rate in LIM2-UCC
+reduces five errors and increases the \koh\ and product errors. Doubling
+Case~II reduces all seven errors at these doses. The same Case~I change
+helps the LIM1 product comparison because its initial excess is larger.
 
 \subpage{Why the slower Case I shift matters more to OH}{sec:shift}
 \plot[.97]{lim2_hshift_traces}{Each trial doubles one intrinsic rate at
@@ -1047,7 +1050,7 @@ product measurement appears separately in panel f.}
 \topic{The reactive population falls as the rate increases}
 Over all 385 analysis times, doubling Case~I \kshift\ lowers its mean
 $[Z]$ by 24.7\% and raises its mean 1,6-H flux by 49.9\%. Doubling Case~II
-lowers its mean $[Z]$ by 44.8\%, leaving a flux increase of only 10.2\%.
+lowers its mean $[Z]$ by 46.5\%, leaving a flux increase of only 7.0\%.
 Rapid removal partly offsets the increased intrinsic rate, especially in
 Case~II. The flux mean uses the instantaneous products in Eq.~\eqref{eq:k}.
 
@@ -1070,8 +1073,8 @@ we measure the mismatch as
  D=100\,\frac{\operatorname{RMS}(u-v)}{\operatorname{RMS}(u)} .
  \label{eq:similar}
 \end{equation}
-For LIM2, $D$ is 1.22\% in Case~I and 1.33\% in Case~II for OH.
-For the product sum it is 0.79\% and 0.38\%. Both OH response vectors
+For LIM2, $D$ is 1.22\% in Case~I and 1.28\% in Case~II for OH.
+For the product sum it is 0.81\% and 0.39\%. Both OH response vectors
 have a cosine similarity above 0.99999. The small mismatches are relative
 to the perturbation itself.
 
@@ -1086,14 +1089,14 @@ and peroxy lifetimes would help distinguish them.
 \subpage{Temperature extrapolation and exchange assumptions}{sec:temp}
 The mean temperature is nearly 15~K above the Case~I anchor. The
 principal LIM2 run has time-mean intrinsic rates of 1.816 and
-14.444~\persec\ for Cases~I and II. The corresponding 298~K inputs are
-0.77 and 6.12~\persec. The following three controls use both dose
+22.327~\persec\ for Cases~I and II. The corresponding 298~K inputs are
+0.77 and 9.37~\persec. The following three controls use both dose
 conventions without adjusting any source terms.
 
 \begin{description}[style=multiline,leftmargin=21mm,labelsep=5pt,font=\sffamily\bfseries\color{sea}]
 \item[Fixed I] Hold Case~I at 0.77~\persec, retaining the temperature
 dependence of $K_{\rm I}$ and all Case~II inputs.
-\item[Fixed II] Hold Case~II at 6.12~\persec, retaining the RCCSD(T)
+\item[Fixed II] Hold Case~II at 9.37~\persec, retaining the UCCSD(T)
 equilibrium curve and all Case~I inputs.
 \item[York $K$] Restore the original two York redissociation rates for
 $Z$, keeping the LIM2 shifts, capture rates and product yields.
@@ -1110,17 +1113,17 @@ Control & OH change & OH & Isoprene & Products & OH & Isoprene & Products\\\midr
 
 \topic{A lower product error can accompany a larger OH error}
 With inferred doses, holding Case~I fixed reduces mean Case~I HPALD by
-43.80\%. The resulting lower OH slows isoprene oxidation. Isoprene and
+43.78\%. The resulting lower OH slows isoprene oxidation. Isoprene and
 products already have positive mean biases, and their errors increase.
 With nominal doses the initial product bias is negative. The same fixed
-shift brings the product ratio from 0.835 to 1.008, but the OH error
-rises from 30.45\% to 33.25\%.
+shift brings the product ratio from 0.810 to 0.981, but the OH error
+rises from 30.13\% to 32.68\%.
 
 \topic{A competing explanation for a better OH comparison}
-Restoring York $K$ improves all seven NMAEs for inferred doses.
-It also lowers the OH error under nominal delivery, but then the product
-error is 30.61\% and the isoprene error is 20.88\%. In that control the
-mean OH ratio reaches 0.971 while the product ratio falls to 0.694.
+Restoring York $K$ improves six NMAEs for inferred doses. Product error
+rises by 3.58~pp. Under nominal delivery the OH error also falls, but
+product error reaches 32.33\% and isoprene error 21.60\%. In that control
+the OH ratio reaches 0.982 while the product ratio falls to 0.677.
 Selecting the chemistry solely on mean OH would discard this constraint.
 
 \keypoint{\textbf{Priority for rate calculations.} A temperature series for
@@ -1152,14 +1155,14 @@ Amounts & Case & OH & Products & OH & Isoprene & Products\\\midrule
 \topic{The chemical response survives a change in dose}
 Increasing either shift raises mean OH and lowers mean products for both
 dose conventions. The larger effect of Case~I persists. The reduction in
-products is about 22\% for Case~I and 4.5\% for Case~II in both runs.
+products is about 22\% for Case~I and 3.4\% for Case~II in both runs.
 
 \topic{The interpretation of the fit changes}
 For inferred doses the Case~II change moves a positive product bias
-towards the data and reduces NMAE by 4.12~pp. For nominal doses the
+towards the data and reduces NMAE by 2.64~pp. For nominal doses the
 product signal already starts below the observations. It moves farther
-away and NMAE rises by 3.78~pp. Increasing the Case~I rate raises product
-NMAE by 18.27~pp in the nominal run. Similarly, faster ISOPOOH loss can
+away and NMAE rises by 2.72~pp. Increasing the Case~I rate raises product
+NMAE by 18.03~pp in the nominal run. Similarly, faster ISOPOOH loss can
 improve or degrade the measured product sum depending on the dose.
 These sign changes make an independently measured dose particularly
 valuable for constraining the chemistry.
@@ -1184,20 +1187,20 @@ For the explicit allyl $A_i$, a useful limiting balance is
 \end{equation}
 With almost no competing loss in the model, doubling capture halves the
 affected allyl concentration while the stable product flux remains close
-to $F_{16,i}Y$. Mean OH changes by about $10^{-5}$\% in the calculation.
+to $F_{16,i}Y$. Mean OH changes by less than $10^{-6}$\% in either trial.
 The resulting weak response is a consequence of the assumed network.
 A competing unimolecular allyl loss would change this reasoning.
 
 \topic{Moving capture between sites}
 Raising Case~I $\alpha$ from 0.85 to 0.95 reduces $\gamma$ from 0.15 to
 0.05. Mean HPCE I falls 66.8\% and HPALD I rises 11.6\%. OH falls only
-0.20\%. Raising Case~II $\alpha$ from 0.50 to 0.60 lowers HPCE II by
+0.22\%. Raising Case~II $\alpha$ from 0.50 to 0.60 lowers HPCE II by
 20.1\%, increases HPALD II by 19.6\% and raises OH by 0.55\%.
 The small OH responses coexist with large compositional changes.
 
 \topic{Removing part of the HPALD yield}
-Lowering $h_\alpha$ to 0.90 reduces mean OH by 2.02\% for Case~I and
-1.44\% for Case~II. The missing fraction enters a tracer with no secondary
+Lowering $h_\alpha$ to 0.90 reduces mean OH by 1.98\% for Case~I and
+1.49\% for Case~II. The missing fraction enters a tracer with no secondary
 radical production. Interpretation depends on that fate. Assigning a
 radical-producing channel to the remainder would define a different trial.
 
@@ -1218,24 +1221,24 @@ Case & \% of $\gamma$ & HPCE (pptv) & OH (\%) & Products (\%) & \dco\ (\%)\\\mid
 \end{results}
 
 \topic{A 12.5-fold product change with a small OH signature}
-The figure interpretation raises mean Case~I HPCE from 0.0388 to
-0.4845~pptv, approximately a factor of 12.5. Mean OH changes by
-$-0.00221$\%. In Case~II, increasing the branch from 2.5\% to 6\%
-raises mean HPCE from 21.60 to 51.85~pptv. Even then the mean OH change
-is only $+0.04694$\%. The decrease of 0.73\% in \dco\ is consistent
+The figure interpretation raises mean Case~I HPCE from 0.0389 to
+0.4857~pptv, approximately a factor of 12.5. Mean OH changes by
+$-0.00219$\%. In Case~II, increasing the branch from 2.5\% to 6\%
+raises mean HPCE from 23.17 to 55.62~pptv. Even then the mean OH change
+is only $+0.05235$\%. The decrease of 0.77\% in \dco\ is consistent
 with redirecting some flux away from the fast di-HPCARP source of CO.
 
 Changing \gfive\ alters the timing of OH release and the carbonyl
 products. It diverts only a small fraction of captures, and both
 competing routes can produce OH. Across the single-case alternatives,
-the largest absolute change in OH NMAE is about 0.013~pp. The baseline
-OH NMAE is 33.61\%.
+the largest absolute change in OH NMAE is about 0.015~pp. The baseline
+OH NMAE is 33.05\%.
 
 \topic{Checking whether the small OH differences are numerical}
 We repeated two paired calculations with 2~s forcing updates and tenfold
 tighter solver tolerances. The Fig.~3 versus text difference changes from
-$-0.002208$\% to $-0.002212$\%. Switching off \gfive\ in both cases changes
-mean OH by $-0.033254$\% at 10~s and $-0.033261$\% in the finer run.
+$-0.002188$\% to $-0.002190$\%. Switching off \gfive\ in both cases changes
+mean OH by $-0.037092$\% at 10~s and $-0.037121$\% in the finer run.
 These are stable numerical differences under this check.
 
 \keypoint{\textbf{What the data can tell us.} The seven indirect signals
@@ -1255,17 +1258,17 @@ Reaction group & OH, LIM1 & OH, LIM2 & \dco, LIM2 & OH & Products\\\midrule
 \LaterRows
 \end{results}
 
-Doubling HPALD photolysis increases mean LIM2 OH by 8.58\% and
-\dco\ by 9.42\%, while lowering both HPALD means by about 31\%.
+Doubling HPALD photolysis increases mean LIM2 OH by 8.74\% and
+\dco\ by 9.55\%, while lowering both HPALD means by about 31\%.
 The response exceeds that from doubling the Case~II shift. Conversely,
-accelerating the later carbonyl reactions with OH decreases OH by 9.44\%.
+accelerating the later carbonyl reactions with OH decreases OH by 9.60\%.
 Either change can affect what one would infer about the first generation
 from an OH fit.
 
 The di-HPCARP shift is fast already. Doubling it has little influence on
 the competing fluxes under these conditions. ISOPOOH + OH offers an
-example of measurement dependence. It changes OH by only $-0.46$\% but
-decreases product error by 5.13~pp. ISOPOOH is included directly in
+example of measurement dependence. It changes OH by only $-0.45$\% and
+decreases product error by 2.83~pp. ISOPOOH is included directly in
 the measured product sum.
 
 \plot[.84]{lim2_wall}{LIM2 response to the assumed HCHO wall source.
@@ -1273,9 +1276,821 @@ The rate is specified at $J_{\rm NO_2}=0.005$~\persec\ and scales with
 light. Each trial retains the 20~July inferred doses and effective HONO.}
 
 Increasing the reference wall source from 0.30 to 0.60~ppbv~h$^{-1}$
-raises mean \dco\ by 7.26\% and lowers OH by 0.35\%. The CO signal
+raises mean \dco\ by 7.14\% and lowers OH by 0.38\%. The CO signal
 therefore provides a useful check on downstream chemistry only in
 combination with a chamber source constraint.
+
+\chapterpage{LIM2 comparisons}{Why the mechanisms differ}{sec:why}
+\plot{lim2_comparison}{The same low-NO experiment, with inferred doses. The
+two LIM2 curves differ only in the Case~II intrinsic rate and its paired
+equilibrium. The markers, observation operators and time axes are common.
+The chemistry of M3 and LIM1 differs in several respects at once.}
+
+\topic{A comparison of two types of evidence}
+One way to explain the differences is to exchange one group of reaction
+parameters at a time and rerun the model. This tests what causes the
+predictions to change within Kiste. A second way is to count the reactions
+in the resulting trajectories. That tells us where the extra OH comes
+from and what happens to the measured products. We use both approaches.
+
+\textbf{The recommended variant is LIM2-UCC.} Its selection comes from
+the corrected first-generation kinetic calculation \cite{working}. Its
+advantage over LIM2-RCC in this panel is conditional on the dose and
+common chamber inputs. The absolute OH deficits are larger than the
+differences between these closely spaced predictions.
+
+\subpage{Which comparisons improve?}{sec:map}
+\plot{model_differences}{Each cell is the error of the indicated LIM2
+variant minus that of the reference in the row. All seven columns show
+pointwise NMAE differences in percentage points on 20~July, inferred
+doses. Teal indicates a smaller error. Colour saturates at $\pm10$~pp.
+Numbers use the unrounded scores.}
+
+\topic{Different comparisons answer different questions}
+\textbf{LIM1, M1, Caltech and both MCM references.} Both LIM2 variants
+reduce all seven errors. The reductions are particularly large for
+isoprene and the product sum when the reference is M1 or MCM. These
+models consume too little isoprene and retain too much of the GC products.
+
+\textbf{M2.} UCC reduces \ho\ error by 4.40~pp. The apparent gains of
+0.03 and 0.05~pp in \ro\ and \koh\ are very small. M2 retains an
+advantage of 5.27~pp in \dco. RCC improves only \ho\ relative to M2.
+
+\textbf{M3.} UCC reduces \dco\ error by 1.21~pp, while M3 has smaller
+errors on the other six channels. RCC has slightly higher \dco\ error
+as well. The model ranking therefore depends on the target observable.
+There is no agreed experimental weighting that would turn these seven
+numbers into a unique best mechanism.
+
+\subpage{How much reactive peroxy is available?}{sec:supply}
+\plot{isomer_supply}{The left panel shows the equilibrium ratio weighted
+by the $\beta$ population. The centre panel compares the simulated $Z$
+inventory with that expected from the instantaneous equilibrium and
+simulated $\beta$. The right panel integrates the actual shift flux.
+The input changes move these three quantities in different directions.}
+
+\topic{A population balance that keeps the temperature variation}
+Write $\langle u\rangle$ for the time integral of $u$ on the measured
+minute grid, using trapezoidal weights and mixing ratios for $B$ and $Z$.
+For one family the integrated shift flux can be factored exactly on this
+grid,
+\begin{equation}
+ \langle k Z\rangle =
+ \underbrace{\langle B\rangle}_{\text{exposure}}
+ \underbrace{\frac{\langle K B\rangle}{\langle B\rangle}}_{K_B}
+ \underbrace{\frac{\langle Z\rangle}{\langle K B\rangle}}_{q}
+ \underbrace{\frac{\langle k Z\rangle}{\langle Z\rangle}}_{k_Z}.
+ \label{eq:exposure}
+\end{equation}
+The ratio $q$ describes the extent to which the available $Z$ approaches
+the equilibrium estimate. Formation, interconversion and chemical loss
+all contribute. Direct formation can even give $q>1$. The last factor is
+the intrinsic rate weighted by the reacting isomer. It can differ from
+the arithmetic time average when temperature and $Z$ covary.
+
+\topic{A direct check using M1 and M2}
+Their shift laws and direct yields are identical. Changing from Caltech
+to York exchange raises the Case~I $K_B$ from 0.00228 to 0.01666.
+The Case~I pool then sustains much more $Z$ even though the integrated
+$\beta$ population falls. Case~I shifts rise from 0.626 to 3.078~ppbv,
+while Case~II rises from 2.787 to 3.166~ppbv. This comparison alone
+explains why a change of exchange can have a large effect at fixed
+intrinsic shift kinetics.
+
+\subpage{Why Case II can be fast and supply limited}{sec:exposure}
+\begin{results}{Factors in Eq.~\eqref{eq:exposure} for 08:35:30--14:59:30
+UTC. The $\beta$ and $Z$ columns are integrated mixing ratios (ppbv\,s),
+$k_Z$ is in \persec\ and the last column is in ppbv. $K_B$ is multiplied
+by 1,000. The separate solver totals on page~\pageref{sec:gross}
+include an additional 210~s.}{tab:exposure}{llrrrrrr}
+Model & Case & $\langle B\rangle$ & $10^3 K_B$ & $100q$ & $\langle Z\rangle$ & $k_Z$ & Shifts\\\midrule
+\ExposureRows
+\end{results}
+
+\topic{From LIM1 to LIM2-UCC}
+In Case~I the 48\% increase in $k_Z$ almost compensates for the 35\%
+decrease in $Z$ exposure. The integrated shift decreases slightly, from
+2.671 to 2.571~ppbv. A rate increase alone would have predicted the
+wrong sign. In Case~II the reactive fraction relative to equilibrium
+increases from 24\% to 55\%. The $\beta$ exposure and $K_B$ both fall,
+so the absolute $Z$ exposure still decreases from 0.212 to 0.165~ppbv\,s.
+The increase in $k_Z$ more than compensates. Case~II supplies essentially
+the entire increase in integrated 1,6-H flux relative to LIM1.
+
+\topic{From LIM2-RCC to LIM2-UCC}
+The Case~II rate weighted by $Z$ increases by 54\%. Removal depletes
+the reactant and reduces its exposure by 31\%. The actual increase in
+Case~II shifts is only 6.8\%. This partial compensation also explains
+the weak response to an additional Case~II rate increase in
+Section~\ref{sec:shift}.
+
+\topic{From M3 to LIM2-UCC}
+The two families compensate one another. Relative to M3, UCC loses
+0.453~ppbv of shifts in Case~I and gains 0.429~ppbv in Case~II on this
+grid. Similar combined shift fractions can hide very different radical
+populations, carbonyl products and pathways for returning OH.
+
+\keypoint{A small measured change in OH can accompany substantial changes
+in the separate isomer flows. Measuring a family-specific product or the
+$Z/\beta$ ratio would constrain the mechanism more directly.}
+
+\subpage{How we isolate a chemical change}{sec:allocation}
+\topic{A common starting point for the two generations}
+Each of eight reference mechanisms is compared with both LIM2 variants.
+First we replace the direct split by explicit allyl capture, choosing
+$a$ equal to the old HPALD fraction, $h_\alpha=1$ and
+$h_\gamma=e_\gamma=0$. This preserves the net yields. The old fractions
+serve as a mathematical representation of a direct reaction. They do
+not establish which site previously captured oxygen. The small change
+in prediction on introducing a finite capture time is recorded separately.
+
+\topic{The changes whose order we vary}
+\begin{description}[style=multiline,leftmargin=30mm,labelsep=4pt,font=\sffamily\bfseries\color{sea}]
+\item[Shift] Replace both $k_{1,6}(T)$ curves, leaving exchange fixed.
+\item[Equilibrium] Replace $K(T)$ by changing $k_{-Z}$ in each cis pair.
+\item[Exchange] Replace the remaining addition and dissociation rates
+by York values. Adjust $k_{-Z}$ to preserve the currently selected $K$.
+This includes the E and $\beta$ channels.
+\item[Partition] Set $a$ to 0.85 and 0.50 in the two cases, keeping
+the current conditional yields. $g=1-a$.
+\item[Epoxide] Apply the two V3 conditional \gfive\ probabilities.
+\item[Background] For native York only, switch HPALD and PACALD
+photolysis and the di-HPCARP shift to the Novelli values.
+\end{description}
+
+\topic{Average over the possible orders}
+Let $v(S)$ be a measured-signal error or a model response after changing
+the groups in $S$. For the $n$ active groups $G$ we use the Shapley
+allocation, the exact average increment over all orderings,
+\begin{equation}
+ \phi_g=\sum_{S\subseteq G\setminus\{g\}}
+ \frac{v(S\cup\{g\})-v(S)}{n\,\binom{n-1}{|S|}} .
+ \label{eq:shapley}
+\end{equation}
+For a paired group we also average the two possible case orders within
+each term. Thus I and II sum to the group, and the groups plus the initial
+capture change sum to the full difference. Unchanged groups are omitted.
+We also save the effects of making a change first or last. The allocation
+depends on how the groups and their intermediate mechanisms are defined.
+
+The two schedules give 32 decompositions. Shared combinations require
+1,127 distinct input files per schedule. Additional tests repeat selected
+small contrasts with finer numerical settings. These are deterministic
+comparisons within the model, with the same chamber inputs at each step.
+
+\subpage{Which changes reinforce or cancel each other?}{sec:attribution}
+\plot{contributions}{Contributions from Eq.~\eqref{eq:shapley} to the
+change in NMAE with inferred amounts. Negative and positive increments
+are stacked on opposite sides of zero. The diamond gives the net error
+change including the capture step. Some small channels are too narrow
+to see. Axes differ between OH and products.}
+
+\topic{Reading the result against the starting chemistry}
+Moving from either MCM reference, the intrinsic shift change dominates.
+Moving from M1 or rounded Caltech, the increase in the Case~I equilibrium
+ratio dominates. Moving from LIM1, the equilibrium change opposes the
+intrinsic shifts and the remaining exchange changes. M2 and M3 already
+use the York exchange rates. Their shift and equilibrium effects nearly
+cancel for OH. The same LIM2 inputs therefore have different consequences
+depending on what was in the earlier mechanism.
+
+M0 lacks reversible exchange and suppresses several 1,5-H reactions.
+A factorial replacement of its $K$ would be undefined. Restoring the
+York graph and 1,5-H losses with the two 1,6-H rates still zero lowers
+OH NMAE from 64.88\% to 60.97\%. Enabling the native 1,6-H routes on
+the Novelli background lowers it further to 46.69\%. This is a separate
+path comparison. The normalized M0 gives 64.82\% before restoration.
+
+\subpage{What drives the change in OH error?}{sec:ohparts}
+\begin{results}{LIM2-UCC minus each reference, inferred doses. Entries are
+contributions to OH NMAE in pp. $X$ denotes the remaining reversible exchange
+changes and BG the change of background chemistry. A dash denotes an
+unchanged group. Totals include the initial capture step and use full
+precision.}{tab:ohparts}{lrrrrrrr}
+Reference & \kshift & $K$ & $X$ & $\alpha/\gamma$ & \gfive & BG & Total\\\midrule
+\UccOhRows
+\end{results}
+
+\begin{results}{LIM2-RCC minus each reference. Same order averaging, sample
+mask and units as in Table~\ref{tab:ohparts}.}{tab:ohpartsR}{lrrrrrrr}
+Reference & \kshift & $K$ & $X$ & $\alpha/\gamma$ & \gfive & BG & Total\\\midrule
+\RccOhRows
+\end{results}
+
+\topic{LIM1 and the Tier-2 split}
+For UCC the shift and other exchange terms together reduce the error
+by 5.88~pp relative to LIM1. The revised equilibrium costs 3.36~pp.
+An analysis combining equilibrium and exchange into one change would
+obscure this cancellation. The Tier-2 split already has the LIM2 net
+HPALD fractions, but applies slower exchange. Its similar pattern
+reinforces the importance of distinguishing rate and equilibrium effects.
+
+\topic{Caltech, M2 and M3}
+The rounded Caltech calculation and M1 differ in their 298~K anchors.
+They share a small Case~I $K$. Its replacement accounts for about
+eight points of the UCC advantage in each comparison. In M2 and M3 the
+old $K$ is higher than the new one. The sign of this contribution
+therefore reverses. For M3, the UCC rate and equilibrium changes
+combine to just $+0.13$~pp. The change in product partition then
+contributes $+0.40$~pp. The epoxide contribution is below 0.01~pp.
+
+\subpage{Why product errors can change by tens of points}{sec:gcparts}
+\begin{results}{LIM2-UCC minus reference, contributions to the error of
+MVK + MACR + ISOPOOH in pp, at 12 inferred-dose GC sample times.
+Column meanings follow Table~\ref{tab:ohparts}.}{tab:gcparts}{lrrrrrrr}
+Reference & \kshift & $K$ & $X$ & $\alpha/\gamma$ & \gfive & BG & Total\\\midrule
+\UccGcRows
+\end{results}
+
+\begin{results}{LIM2-RCC minus reference for the same product signal.
+The absolute-value operation in NMAE makes contributions sensitive to
+which side of the measurements the predictions start on.}{tab:gcpartsR}{lrrrrrrr}
+Reference & \kshift & $K$ & $X$ & $\alpha/\gamma$ & \gfive & BG & Total\\\midrule
+\RccGcRows
+\end{results}
+
+\topic{The direction of the starting bias matters}
+The M1 and LIM1 mean ratios are 1.534 and 1.173. Diverting peroxy loss
+towards shifts and increasing oxidation moves the predictions towards the
+data. M3 starts much closer to unity at 1.027. Driving further conversion
+by changing the shifts alone can move the combined product signal
+below the observations. The same change can reduce the chemical amount
+while increasing its absolute error.
+
+\topic{An example of order dependence}
+From M3, introducing the UCC shift curves first raises product error by
+6.91~pp. Introducing them last reduces it by 17.04~pp. The average over
+all orders is $-5.26$~pp. The equilibrium contribution averages
+$+7.55$~pp. These contributions quantify the model contrasts. They cannot
+be used as experimental yield estimates. A direct count of the species and reactions is
+needed to explain the concentration differences (page~\pageref{sec:carbon}).
+
+\subpage{Which family accounts for the change?}{sec:caseparts}
+\begin{results}{The separate Case~I and II contributions to OH NMAE in pp.
+Each pair sums to the corresponding group in Tables~\ref{tab:ohparts}
+and~\ref{tab:ohpartsR} before rounding. The remaining exchange change
+acts on the full reaction set.}{tab:bycase}{llrrrrrr}
+& &\multicolumn{2}{c}{\kshift}&\multicolumn{2}{c}{$K$}&\multicolumn{2}{c}{$\alpha/\gamma$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+From & To & I & II & I & II & I & II\\\midrule
+\ByCaseRows
+\end{results}
+
+\topic{Against LIM1 the rate effect comes mainly from Case I}
+The UCC shift contribution splits into $-2.48$~pp from Case~I and
+$-0.57$~pp from Case~II. The revised equilibria oppose each by $+2.90$
+and $+0.46$~pp. The old and new Case~II net HPALD fractions are both
+0.50, so the partition change is entirely Case~I. The large Case~II
+flux gain in Table~\ref{tab:exposure} arises mainly from the other
+exchange rates. The next table quantifies that pathway.
+
+\topic{Against M1 the equilibrium effect comes from Case I}
+Of the $-8.15$~pp equilibrium effect, $-8.14$~pp comes from Case~I.
+The Case~II equilibrium is already close to the UCC value in this
+temperature range. The Case~II shift curve, however, contributes
+$-3.22$~pp. The identity of the most influential family depends on
+which kinetic input differs from the reference.
+
+\topic{Against M3 the Case II partition matters}
+UCC raises the Case~I HPALD fraction from 0.75 to 0.85 and lowers
+Case~II from 0.75 to 0.50. Case~II carries more shifted radicals and
+has the larger change in yield. It accounts for 0.33 of the 0.40~pp
+OH error increase assigned to partition. The response to a perturbation
+near a chosen baseline (Section~\ref{sec:sens}) addresses a different
+question from the finite change between the two models.
+
+\keypoint{Comparing only the two final LIM2 variants would miss the
+Case~I contributions. Their Case~I inputs are identical by construction.}
+
+\subpage{Where do the shifted radicals go?}{sec:productsources}
+\begin{results}{LIM2-UCC minus the stated reference. The first four
+numeric columns are changes in integrated formation (ppbv, 08:32 through
+14:59:30). The last two are changes in instrument NMAE (pp). DHP denotes
+di-HPCARP. Values are averaged over replacement orders.}{tab:fluxchange}{llrrrrrr}
+From & Change & Shift I & Shift II & HPALD & DHP & \ho & \dco\\\midrule
+\FluxChangeRows
+\end{results}
+
+\topic{The Case II exchange pathway}
+Relative to LIM1, the other exchange coefficients contribute
+$+0.907$~ppbv of the $+0.927$~ppbv increase in Case~II shifts.
+The faster intrinsic shift contributes $+0.217$~ppbv and the equilibrium
+change $-0.183$~ppbv. Faster turnover through the adduct enables the
+system to replace the rapidly consumed Case~II $Z$ isomer. The large
+difference between the equilibrium estimate and the kinetic exposure
+in LIM1 makes that replacement especially important.
+
+\topic{Why the product split separates \texorpdfstring{\ho}{HO2} and CO}
+Producing HPALD also forms HO$_2$. Routing more capture through this
+channel leaves less di-HPCARP to produce prompt CO. From LIM1, changing
+partition lowers \ho\ error by 2.64~pp but raises \dco\ error by
+2.78~pp. From M3 the same final partition raises \ho\ error by 2.39~pp
+and lowers \dco\ error by 1.49~pp. The modelled differences include
+subsequent oxidation and the LIF interference correction.
+
+From M2, the UCC partition change contributes $-4.91$~pp in \ho\ and
+$+4.66$~pp in \dco. This comparison provides a reason to retain both
+M2 and M3 as benchmarks. Their different product assignments bracket
+very different tradeoffs even with identical first-generation constants.
+
+\subpage{Is the UCC gain due to the rate or the equilibrium?}{sec:pair}
+\topic{A crossed calculation within LIM2}
+The two complete files use paired Case~II data from the same calculation.
+As a diagnostic we also exchanged only the rate or only $K$. All four
+calculations retain Case~I, the remaining York exchange, resolved
+capture, the V3 branching and the same inferred feeds.
+
+\begin{results}{Case~II rate and equilibrium combinations. The OH mean
+is in $10^6$ molecules \dens, the integrated Case~II shift in ppbv
+and the four NMAEs in percent. Mixed rows are diagnostic calculations.
+Both profiles vary with chamber temperature.}{tab:pair}{llrrrrrr}
+$k(T)$ & $K(T)$ & Mean OH & Shift II & OH & \ho & Products & \dco\\\midrule
+\PairRows
+\end{results}
+
+Starting at RCC, changing the Case~II shift curve alone lowers OH error
+by 0.584~pp and product error by 2.867~pp. Changing the equilibrium
+alone raises those errors by 0.023 and 0.125~pp. The full UCC change
+lowers them by 0.567 and 2.786~pp. The faster rate therefore explains
+the benefit of UCC over RCC at this forcing. It cannot explain every
+difference between UCC and an earlier mechanism.
+
+\topic{Where 9.37 comes from}
+The corrected supporting workbook \cite{working} sums six retained
+transition-state contributions after removal of duplicates. At 298~K
+the UCCSD(T) sum is 9.373800358~\persec\ and the RCCSD(T) sum
+6.118200204~\persec. The final supporting table rounds these to 9.37 and
+6.12~\persec\ with $K=0.00972$ and 0.00985 respectively. Tunnelling
+is already included. The two rows of data are alternatives for the
+same first-generation \zper\ radical.
+
+At 308.59--318.52~K the UCC rates span 17.24--30.06~\persec, compared
+with 11.18--19.40~\persec\ for RCC. Replacing the complete profile by a
+fixed 9.37~\persec\ across this warm experiment would change the physical
+test substantially (Table~\ref{tab:control}).
+
+\keypoint{The rate and equilibrium differences within the RCC/UCC pair
+are quite unlike those between LIM1 and LIM2. The UCC and RCC equilibrium
+curves lie close together. The old and new Leuven equilibrium curves
+are much farther apart.}
+
+\subpage{What if only the Case II shift is changed?}{sec:onecurve}
+\plot{case2_shift}{NMAE after replacing only the Case~II intrinsic
+1,6-H rate curve, minus the error with the old curve (pp). Both runs
+use explicit capture at the original net yields and identical $K(T)$,
+exchange and Case~I chemistry. The comparison uses the inferred feeds
+on 20~July. Colour saturates at $\pm 4$~pp.}
+
+\topic{The same input has different leverage}
+The UCC curve lowers OH error by 3.87~pp on M1, 3.79~pp on the rounded
+Caltech comparison and 1.48~pp on M2. On M3 it lowers OH error by
+1.33~pp but raises product error by 0.82~pp. Relative to LIM1 the change
+is much smaller, at $-0.34$~pp for OH. These are first substitutions.
+The order averages on page~\pageref{sec:caseparts} also sample faster
+and slower exchange and different product assumptions.
+
+For M1 the Case~II replacement adds 0.886~ppbv of shift flux. For M3 it
+adds 0.627~ppbv and for LIM1 only 0.102~ppbv. LIM1 starts with a faster
+Case~II shift than M1 and M3 and already consumes much of the available
+$Z$ population. This leaves less room to increase its flux by changing
+the intrinsic rate alone.
+
+\begin{results}{Independent controls on M3. The two M3 controls retain
+the direct M3 product channels and replace only the Case~II \kshift\
+and $K$ pair. Mean OH is in $10^6$ molecules \dens. Gross shifts,
+HPALD and di-HPCARP formation are in ppbv from the first feed.}{tab:mthreeflux}{lrrrrr}
+Model & OH & Shifts I & Shifts II & HPALD & di-HPCARP\\\midrule
+\MthreeFluxRows
+\end{results}
+
+Adding the UCC pair to M3 raises its Case~II shift flux by 13.9\%.
+Because both families still yield 75\% HPALD, this control produces
+0.328~ppbv more HPALD than M3. Full UCC produces 0.656~ppbv less.
+
+\subpage{Why the Case II gain on M3 changes sign}{sec:mthreesteps}
+\plot[.79]{m3_case2_ucc}{The dashed curve replaces only the Case~II
+rate and equilibrium in M3. The orange curve includes the remaining
+LIM2 changes. Signals share identical measurement times. The lower
+right panel shows imposed NO.}
+
+\begin{results}{Successive changes from M3 towards LIM2-UCC. The
+entries are absolute NMAEs (\%) with inferred amounts. The Case~II pair
+row uses the original direct products. The rate-only row and the later
+rows use explicit capture.}{tab:mthreestages}{lrrrrrrr}
+Inputs & \hept\\\midrule
+\MthreeStagesRows
+\end{results}
+
+The Case~II pair alone improves all seven signals. Adding Case~I
+\kshift\ reduces OH error further but raises product error. Adding
+Case~I $K$ then reduces the Case~I shift flux from 3.360 to 2.577~ppbv
+and raises OH error by 2.05~pp. Changing the capture split raises
+\ho\ error by a further 2.69~pp and lowers \dco\ error by 1.82~pp.
+The additional changes outweigh the initial OH gain.
+
+\subpage{Does the isolated change transfer?}{sec:mthreetransfer}
+\begin{results}{M3 with only the stated Case~II rate and equilibrium
+pair minus M3, in NMAE percentage points. Negative means closer to the
+measurements. The first three comparisons use nominal 120~s feeds.
+The fourth uses the inferred 20~July amounts.}{tab:mthreetransfer}{lrrrrrrr}
+July and pair & \hept\\\midrule
+\MthreeTransferRows
+\end{results}
+
+\topic{Three consistent responses}
+For both pairs, OH, \ho\ and \dco\ errors fall in all four comparisons.
+On the three nominal days, the UCC pair reduces OH error by 1.59, 1.61
+and 0.34~pp. The direction of the \ro\ response changes between these days and
+20~July. The days differ in NO, temperature, light and co-reactants.
+They cannot isolate the cause of the transfer difference.
+
+\topic{What makes the product result fragile?}
+\begin{results}{NMAE (\%) after the three successive isoprene additions
+on 20~July, inferred amounts. The columns contain 115, 119 and 80 OH
+samples and four GC samples per interval.}{tab:mthreewindows}{lrrrrrr}
+&\multicolumn{3}{c}{OH}&\multicolumn{3}{c}{Product sum}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Model & First & Second & Third & First & Second & Third\\\midrule
+\MthreeWindowsRows
+\end{results}
+
+The UCC pair on M3 lowers OH error in each interval. For the GC sum it
+raises the first two errors and reduces the last one. The final change
+outweighs the earlier penalties in the pooled absolute-error score.
+In the last interval M3 overpredicts the mean GC signal by 0.125~ppbv.
+Adding the UCC pair moves that bias to $-0.012$~ppbv. Full LIM2-UCC
+gives $+0.229$~ppbv.
+
+With nominal amounts M3 already underpredicts the last product mean by
+0.512~ppbv. Adding the UCC pair increases the deficit to 0.607~ppbv.
+The same chemical change therefore worsens product agreement throughout
+the nominal 20~July experiment.
+
+\keypoint{The Case~II-only controls are diagnostics. They preserve M3's
+Case~I chemistry and 75\% HPALD yield. The improvement in the inferred
+experiment alone provides insufficient evidence for retaining those
+assumptions in a revised mechanism.}
+
+\subpage{Removing a pathway and slowing exchange}{sec:off}
+\begin{results}{Diagnostic trial minus its own final LIM2 baseline,
+inferred feeds. Shift columns are changes in integrated flux (ppbv).
+The remaining columns show changes in NMAE (pp). The slow exchange test
+divides all eight forward and eight reverse coefficients by five at
+unchanged $K(T)$.}{tab:switch}{llrrrrrr}
+Base & Trial & Shift I & Shift II & OH & \ho & Products & \dco\\\midrule
+\SwitchRows
+\end{results}
+
+\topic{A small local sensitivity can mask an important pathway}
+Removing the UCC Case~II shift raises OH NMAE by 13.47~pp. Removing
+Case~I raises it by 12.05~pp. Doubling these same rates increases mean
+OH by only 1.93\% for Case~II and by 13.42\% for Case~I. The difference
+is consistent with a fast Case~II reaction that already removes much of
+the accessible $Z$. Its presence matters even when the response to a
+further rate increase is small.
+
+With both shifts disabled the model retains reversible exchange and
+$\beta$ 1,5-H losses. The product error exceeds 100\%. The remaining
+pathways can therefore produce an even larger excess in the GC signal
+than M0 does. Removing a single shift also changes flux in the other
+family because they share OH, HO$_2$ and the organic peroxy pool.
+
+\topic{Exchange speed at fixed equilibrium}
+Slowing all exchange coefficients leaves the thermodynamic ratios
+unchanged. Case~II shift formation falls by 0.921~ppbv in UCC, compared
+with 0.027~ppbv in Case~I. OH error rises by 2.86~pp and product error
+by 12.95~pp. The RCC comparison has the same signs. These tests support
+a kinetic limitation on replenishment of Case~II $Z$.
+
+The slower exchange control preserves all forward and reverse ratios.
+The exchange term relative to LIM1 in Table~\ref{tab:fluxchange} also
+includes differences in the printed individual coefficients. The two
+experiments are closely related but are numerically distinct.
+
+\subpage{When rate and equilibrium change together}{sec:interaction}
+The previous comparison used two similar Case~II equilibrium curves.
+What happens when the full first-generation rate pair and both equilibria
+change over the larger historical range? We repeat the crossed test at
+the final UCC exchange and product settings. Each column selects the
+old (0) or new (1) values for both families as a group. For example,
+$E_{10}$ uses the new shifts with the old equilibrium ratios.
+
+\begin{results}{Crossed shift and equilibrium effects under inferred
+delivery. The four errors are percentages. $I$ is the interaction in
+pp. The first column of errors uses the reference $k$ and $K$ within
+the otherwise final mechanism, so it need not match the error of the
+original model.}{tab:interaction}{llrrrrr}
+Old inputs & Signal & $E_{00}$ & $E_{10}$ & $E_{01}$ & $E_{11}$ & $I$\\\midrule
+\CrossRows
+\end{results}
+
+\begin{equation}
+ I=(E_{11}-E_{01})-(E_{10}-E_{00}).
+\end{equation}
+This measures the difference between the shift effect with new $K$ and
+the shift effect with old $K$. M2 and M3 share their rate and exchange
+inputs, so their crossed results coincide here.
+
+\topic{A large product interaction}
+With M3 kinetics on the UCC product scheme, changing the shifts alone
+raises product error from 6.00\% to 11.73\%. Once $K$ has changed, adding
+the same shifts lowers the error from 25.19\% to 8.15\%. The difference
+of these increments is $-22.78$~pp. The comparable interaction in OH
+error is only $-1.49$~pp.
+
+Part of the product interaction is mathematical. Absolute errors change
+slope as predictions cross the data. A change of sign in the error
+response need not mean that the direction of a chemical flux has
+reversed. The companion flux columns show the interaction in total
+1,6-H formation for this test is $+0.154$~ppbv. These observables have
+different units and cannot be equated.
+
+\keypoint{Single replacements give useful answers for a specified starting
+model. Averaging orders shares the interaction across the contributing
+groups. The crossed runs show why the choice of starting model matters.}
+
+\subpage{Can HPALD and site branching be separated?}{sec:net}
+In the principal calculation $h_\alpha=1$ and $h_\gamma=0$, so
+$Y_{\rm HPALD}=a$. Assigning a second independent contribution to HPALD
+on top of the partition term would count the same change twice. We use
+two additional sets of controlled trials. These results are differences
+from final UCC and are outside the additive decomposition.
+
+\topic{Restore the old net HPALD fraction at fixed net epoxide yield}
+For one family set $a=H_{\rm old}$ and
+$e_\gamma=Y_{\rm HPCE}^{\rm UCC}/(1-H_{\rm old})$. The difference in
+HPALD is balanced by di-HPCARP. Net HPCE probability per capture is
+fixed, while total formation can respond to changes in the radical pool.
+
+\begin{results}{Trial minus UCC under inferred delivery. $H$ is the restored
+net HPALD fraction. $\Delta H$ is the change in gross HPALD formation in
+ppbv, both families together. The final four columns are error changes
+in pp.}{tab:net}{llrrrrrr}
+Source & Case & $H$ & $\Delta H$ & OH & \ho & Products & \dco\\\midrule
+\NetHpaldRows
+\end{results}
+
+Restoring M3's 75\% Case~II HPALD improves \ho\ error by 3.37~pp but
+worsens \dco\ error by 2.65~pp. Restoring LIM1's 50\% Case~I value
+does the reverse. The Case~II LIM1 control is an identity check.
+
+\topic{Change selectivity at fixed capture fractions}
+Here $a$, $g$ and $e_\gamma$ retain their UCC values. A reduction in
+$h_\alpha$ sends the displaced material to the unassigned tracer. An
+increase in $h_\gamma$ displaces di-HPCARP. The different fate of that
+material explains why the OH responses cannot be inferred from the
+HPALD fraction alone.
+
+\begin{results}{Change in gross HPALD and di-HPCARP (ppbv) and instrument
+NMAEs (pp). One conditional yield changes at a time.}{tab:select}{llrrrrrr}
+Trial & Case & HPALD & DHP & OH & \ho & Products & \dco\\\midrule
+\SelectivityRows
+\end{results}
+
+\subpage{Gross radical production in the measured interval}{sec:grossrad}
+\plot{channel_budget}{Left, three selected sources of OH integrated in ppbv
+equivalents from 08:35:30 to 14:59:30. The orange segment is OH released
+with HPCE. Right, the model components of the GC product mean at the
+12 samples. The dashed line marks the measured mean of 1.577~ppbv.
+Numbers label the sum in each bar.}
+
+\begin{results}{Gross production over the measured interval in ppbv.
+Selected OH sums the first three columns. The NO column reports
+HO$_2$ + NO independently. Selected CO includes HPALD photolysis and
+di-HPCARP decomposition. All use the inferred feeds.}{tab:sources}{lrrrrrr}
+Model & HPALD & DHP & HPCE & Selected OH & NO & Selected CO\\\midrule
+\SourcesRows
+\end{results}
+
+For each case we integrate $J_{\rm HPALD}[\mathrm{HPALD}]$ and count
+1.5 OH per photolysis from the two equal channels. The corresponding
+CO yields are 1 and 1.5 in I and II. The di-HPCARP shift forms one OH and
+one CO. Epoxide formation gives one OH. HO$_2$ + NO uses the chemical
+HO$_2$ concentration before instrument correction. Gross OH can be
+counted repeatedly during oxidation and recycling.
+
+M2 gives higher selected OH production than M3, yet its OH mean is lower.
+M3 has more HO$_2$ + NO recycling. A full accounting also needs all other
+OH sources and the competing sinks.
+
+\subpage{Where the difference in mean OH comes from}{sec:ohbalance}
+We replayed all 1,959 reaction rates with the saved forcing at each
+measured minute. For this calculation we take means at the 314 OH samples.
+Let $P$ and $L$ be mean gross chemical production and loss, including
+reactions returning OH on the product side. The chemical derivative
+$D=P-L$ is retained. Denote the mean OH concentration by $C$ and define
+$\lambda=L/C$. This OH-weighted loss frequency includes ISOPOOH and uses
+the OH mask. It differs from the measured reactivity operator.
+
+\begin{results}{Chemical rates in $10^6$ molecules \dens\,\persec,
+loss frequencies in \persec\ and OH in $10^6$ molecules \dens.
+The NO, HPALD and DHP columns are parts of $P$. The isoprene frequency
+is its contribution to $\lambda$.}{tab:ohbalance}{lrrrrrrr}
+Model & $P$ & NO & HPALD & DHP & $\lambda_{\rm iso}$ & $\lambda$ & $C$\\\midrule
+\OhBalanceRows
+\end{results}
+
+For any model pair write $\Delta$ for the difference and a bar for the
+arithmetic midpoint of the two model values. The identity
+$P-D=\lambda C$ gives an exact decomposition at these sample times,
+\begin{equation}
+ \Delta C=\frac{\Delta P-\Delta D-\overline C\,\Delta\lambda}
+                    {\overline\lambda}.
+ \label{eq:ohbalance}
+\end{equation}
+
+\begin{results}{Contributions to UCC minus reference mean OH in $10^6$
+molecules \dens. NO denotes HO$_2$ + NO. Shift products combine OH from
+HPALD, DHP and HPCE. Rest includes other sources and $-\Delta D$.
+Loss columns separate isoprene and the remaining sinks.}{tab:ohcomponents}{lrrrrrr}
+From & NO & Shift products & Rest & Iso. loss & Other loss & Total\\\midrule
+\OhComponentsRows
+\end{results}
+
+Relative to LIM1, more HO$_2$ + NO accounts for $+0.147$ and lower
+isoprene loss frequency for $+0.101$ of the $+0.313$ rise. Relative to
+M3, $\lambda$ hardly changes and the NO term falls by 0.085. The terms
+track coupled responses. They explain a mean concentration difference,
+whereas Table~\ref{tab:ohparts} assigns changes in pointwise error to
+kinetic inputs.
+
+\subpage{Why the GC signal falls against LIM1}{sec:carbon}
+\begin{results}{Mean components of the GC operator in ppbv at the 12
+valid samples. Only the sum is measured. The individual contributions
+are predictions.}{tab:carbon}{lrrrr}
+Model & MVK & MACR & ISOPOOH & Sum\\\midrule
+\CarbonRows
+\end{results}
+
+The UCC prediction is 0.189~ppbv below LIM1. Of this difference,
+0.166~ppbv (88\%) comes from MACR, 0.015 from MVK and 0.007 from
+ISOPOOH. The change is much smaller against M3. UCC has 0.060~ppbv
+less MACR but 0.094~ppbv more MVK and 0.007 more ISOPOOH. The sum
+moves up by 0.041~ppbv. A sum alone cannot verify these isomer pathways.
+
+\topic{Production or removal?}
+At each GC time we integrate production, chemical loss and dilution
+from the first measured minute. We average these running integrals over
+the GC samples. The initial inventory includes material formed before
+08:35:30. This weighting reconstructs a sample mean, unlike an integral
+through the final minute alone.
+
+\begin{results}{Reconstructing MACR at the GC times in ppbv.
+Initial inventory plus three formation columns minus chemical loss and
+dilution gives the predicted mean to within 0.0004~ppbv before rounding.
+The alkoxy and $\beta$ sources are reactions 431 and 1583.}{tab:macr}{lrrrrrrr}
+Model & Initial & Alkoxy & $\beta$ & Other & Loss & Dilution & Mean\\\midrule
+\MacrRows
+\end{results}
+
+UCC reduces gross MACR production by 0.344~ppbv against LIM1.
+The alkoxy route alone falls by 0.284~ppbv. The competing $\beta$
+1,5-H route falls by 0.054~ppbv. Total chemical loss also falls, by
+0.169~ppbv, partly compensating the lower formation. A faster removal
+explanation would give the wrong sign for this integrated loss change.
+
+\keypoint{The principal improvement in the GC signal against LIM1 is
+associated with lower Case~II carbonyl production. Neither HPALD nor
+HPCE is directly included in that detector response.}
+
+\subpage{The competing alkoxy pathways}{sec:alkoxy}
+\topic{Where the Case II radical goes}
+Reaction 429 converts the Case~II $\beta$ peroxy, ISOPDO2, to the
+alkoxy ISOPDO in its NO reaction. Decomposition then gives MACR, HCHO
+and HO$_2$ in reaction 431. Other sources of the alkoxy include reactions
+with NO$_3$ and organic peroxy radicals, and photolysis of reservoir
+species. Reaction 1583 is the separate $\beta$ 1,5-H loss. It forms
+MACR, HCHO and OH directly.
+
+\begin{results}{GC-time averages of cumulative reaction counts, in ppbv,
+using the same weighting as Table~\ref{tab:macr}. NO forms the alkoxy,
+which then forms the carbonyl in the next column. These two sequential
+counts must not be added. The $\beta$ column is direct 1,5-H formation.}
+{tab:alkoxy}{lrrrrrr}
+&\multicolumn{3}{c}{Case I, MVK}&\multicolumn{3}{c}{Case II, MACR}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Model & NO (342) & Alkoxy (344) & $\beta$ (1582) & NO (429) & Alkoxy (431) & $\beta$ (1583)\\\midrule
+\AlkoxyRows
+\end{results}
+
+At the same imposed NO history the UCC $\beta$-peroxy exposure in
+Case~II is much lower than in LIM1 (Table~\ref{tab:exposure}). The
+feed into ISOPDO through NO falls from 0.628 to 0.359~ppbv. This
+0.269~ppbv decrease accounts for about 95\% of the decrease in the
+ISOPDO decomposition pathway. Changes in NO availability between the
+experiments are unnecessary to explain this difference on 20~July.
+
+\topic{Why the comparison to M1 is different}
+The analogous Case~I pathway forms MVK through ISOPBO. From M1 to UCC,
+its alkoxy decomposition contribution falls by 0.463~ppbv and mean
+MVK by 0.485~ppbv. MVK therefore accounts for about 64\% of the total
+0.759~ppbv drop in the product sum. The stronger Case~I shift flux in
+UCC is consistent with the much smaller $\beta$ exposure than in M1.
+
+\topic{Scope of the replay}
+The replay verifies the chemical derivatives for OH, HO$_2$, MACR, MVK,
+CO, isoprene and the sum of five ISOPOOH species against the kinetic
+solver. The sample-grid reconstruction has residuals below 0.0006~ppbv
+for each GC component across 22 trajectories. These checks test the
+reaction accounting. They cannot establish the true instrument response
+to each product.
+
+\subpage{What survives the dose change?}{sec:repeat}
+\begin{results}{NMAE in percent with nominal amounts, 20~July.
+Compare with Tables~\ref{tab:errors} and~\ref{tab:extra}. The input
+changes from 15.55 to 12.30~ppbv while the logged event times, durations
+and all other forcing remain fixed.}{tab:nominal}{lrrrrrrr}
+Model & \hept\\\midrule
+\NominalRows
+\end{results}
+
+The UCC OH error is within 0.08~pp of both M2 and M3 at the nominal
+amounts. Against M3, UCC now has lower errors for \koh, isoprene,
+products and \dco. The predicted product mean is 1.277~ppbv in UCC
+and 1.245~ppbv in M3. Both are below the measured 1.577~ppbv.
+LIM1 retains 1.421~ppbv, which helps it in this comparison.
+
+\topic{Recomputing the contributions at the nominal doses}
+Relative to LIM1 the UCC shift and exchange terms still reduce OH error
+by 1.57 and 1.47~pp, while equilibrium raises it by 1.71~pp. The
+effect on product error reverses. Shifts and exchange now add 9.97 and
+9.05~pp and equilibrium subtracts 10.48~pp. The same chemistry acts on
+a different starting bias. Against M3 the UCC shift and equilibrium
+effects on product error are $+11.90$ and $-13.43$~pp.
+
+\begin{results}{OH NMAE (\%) for all 314 pairs and the 199 pairs in
+the last two windows. Those windows follow the early OH interval used
+in the Tier-2 HONO estimate.}{tab:late}{lrrrr}
+&\multicolumn{2}{c}{Inferred}&\multicolumn{2}{c}{Nominal}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Model & All & Later & All & Later\\\midrule
+\LaterOhRows
+\end{results}
+On these later times UCC still improves on LIM1 and M1, and remains
+slightly above M2 and M3 in OH error. Shared inputs and chemical memory
+limit the independence of this check.
+
+\subpage{Sensitivity of the ranking to chamber inputs}{sec:grid}
+\plot[.91]{chamber_grid}{UCC minus each reference in pp. Teal indicates
+a smaller error and orange a larger one. Values round to 0.1~pp. Colour
+scales span $\pm4$~pp for OH and $\pm12$~pp for products. The central
+row in each panel uses the original effective HONO concentration.}
+
+We interpolated each injection amount between its logged and inferred
+values in 25\% steps. At each of the five resulting schedules we
+multiplied the common effective HONO by 0.50, 0.75, 1, 1.25 or 1.50.
+The 12 mechanisms share the same 25 combinations, without refitting.
+This gives 300 model and forcing combinations including the two
+reference schedules.
+
+\begin{results}{Number of settings out of 25 where the LIM2 variant has a
+strictly lower NMAE than the reference. Counts use unrounded values.
+The grid has no statistical probability weights.}{tab:grid}{llrrrrrrr}
+Variant & Ref. & \hept\\\midrule
+\GridRows
+\end{results}
+
+UCC has lower OH error than M1 and rounded Caltech in all 25 settings,
+LIM1 in 24, and M3 in four. Against M3 the \dco\ advantage and \ho\
+disadvantage persist throughout. Small margins deserve caution.
+
+\subpage{How small is the epoxide signal?}{sec:fine}
+The final epoxide step can be tested without order averaging. Turn on
+\gfive\ for just one case while retaining its usual value in the other,
+or turn it on for both simultaneously. Each comparison uses identical
+input schedules, weights and solver settings within its pair.
+
+\begin{results}{NMAE with \gfive\ enabled minus its value with the
+indicated branch disabled (pp). OH and CO are sampled at the 314 and 385
+paired times, respectively. The 2~s runs also tighten relative and
+absolute tolerances tenfold. The extra digits are for numerical
+comparison only.}{tab:fine}{lllrrrr}
+& & &\multicolumn{2}{c}{OH}&\multicolumn{2}{c}{\dco}\\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Amounts & Variant & Case & 10 s & 2 s & 10 s & 2 s\\\midrule
+\SmallRows
+\end{results}
+
+\topic{Rate information versus observable leverage}
+Although the conditional Case~II probability is 2.5\%, only 1.25\% of
+all captured Case~II allyls take this branch. Those diverted molecules
+would otherwise pass predominantly through a channel that also returns
+OH. The change in immediate OH yield is therefore an incomplete guide
+to the change in chamber OH. The loss of the prompt CO route is more
+visible in the model. The Case~I effect is much smaller again.
+
+The finite-capture step at unchanged net yields changes the seven
+NMAEs by less than 0.00003~pp across both schedules. The largest
+differences in the full model comparisons come from the upstream
+shift and exchange kinetics, and for \ho\ and \dco\ also from partition.
+The near-zero Case~I OH differences are comparable with the numerical
+changes on refinement, especially for RCC. The HPCE lifetime and its
+subsequent chemistry were held fixed.
+
+\keypoint{The numerical check addresses discretization. The measured
+signal, the observation operator and the relation between the tested
+branch and OH set the experimental constraint. They provide no direct
+observation of the new epoxide.}
 
 \chapterpage{Discussion}{Conclusions and next measurements}{sec:conclude}
 \topic{What the comparison supports}
@@ -1286,13 +2101,15 @@ shifts give roughly 78--81\% of that mean. M1 and M2 demonstrate why
 a faster intrinsic shift alone is insufficient. The reactive population
 depends on reversible oxygen addition and competing sinks.
 
-\textbf{The Leuven update improves the principal comparison.}
-LIM2 reduces all seven NMAEs relative to LIM1 for the inferred amounts.
-The product improvement is the largest. With nominal amounts the OH and
-\ho\ improvements persist across all three days, but the product
-improvement reverses on 20~July. M2 and M3 remain useful benchmarks.
-Neither the absolute radical deficits nor the original bulk-rate and
-regeneration estimates are fully explained.
+\textbf{The benefit depends on which chemistry is replaced.}
+Both LIM2 variants reduce all seven errors relative to LIM1 and M1
+for the inferred amounts. Case~II exchange helps explain the LIM1
+difference. Increased Case~I access to $Z$ helps explain the M1 difference.
+On M3 alone the UCC Case~II pair reduces OH, \ho\ and \dco\ errors
+on all three days. With the full Case~I and yield updates UCC improves
+\dco, but M3 has smaller errors for the other six channels. With nominal
+amounts the product ranking reverses against both LIM1 and M3. The
+radical deficits, bulk rates and OH regeneration remain unresolved.
 
 \textbf{The two families constrain different questions.}
 Case~I gives the larger OH response to an increased shift rate. The
@@ -1321,25 +2138,24 @@ wall losses, could test branching independently of the composite GC
 measurement. The Case~II epoxide is the larger predicted target.
 \end{enumerate}
 
-\keypoint{Use LIM2 as an isomer-resolved hypothesis alongside LIM1, M2
-and M3. The sensitivity experiments identify useful measurements and
-competing explanations. No parameter was optimized separately for a
-mechanism, and these contrasts do not provide fitted rate uncertainties.}
+\keypoint{Use LIM2-UCC with 9.37~\persec\ at 298~K as the preferred
+kinetic hypothesis and retain LIM2-RCC, LIM1, M2 and M3 for comparison.
+The study uses common inputs and provides no fitted rate uncertainties.}
 
 \appendix
 \chapterpage{Reproducibility}{Reproducing the calculations}{sec:replay}
 The \href{https://github.com/peter88szabo/Kiste}{Kiste repository}
 contains the Fortran chemistry, Python analysis, model files and aggregate
-results. The reference campaign used model code from revision
-\texttt{6d2a2b7}. The accompanying analysis adds the peroxy budget,
-nominal-dose perturbations and nominal controls without changing the
-chemical solver.
+results. Use the model files that accompany this edition. The short
+\sourcecode{lim2} selector now points to \sourcecode{lim2-ucc}.
+Revision \texttt{009c04c} used the RCC pair under that name.
+Select \sourcecode{lim2-rcc} explicitly to repeat the former chemistry.
 
 \topic{Rebuild the report}
 From the project directory, \sourcecode{make paper} compiles the LaTeX
 source and packages the figures. \sourcecode{make check-paper} compares
 the generated table rows with the archived CSVs.
-\sourcecode{make paper-assets} regenerates those rows and four compact
+\sourcecode{make paper-assets} regenerates those rows and ten compact
 figures. The archive is self-contained for typesetting. Extract it and
 run \sourcecode{latexmk -pdf kiste.tex} inside the extracted folder.
 
@@ -1356,17 +2172,20 @@ make -j4
 make -j4 test
 make campaign OUT=results/repeat JOBS=3
 make paper-runs OUT=results/repeat JOBS=3
+make effects OUT=results/repeat JOBS=3
+make check-effects OUT=results/repeat
 \end{verbatim}
-The first campaign reproduces the main and companion experiments, forcing
-tests and convergence studies. The last command adds nine runs exporting
-individual peroxy concentrations, two Leuven sensitivity studies at nominal
-doses, a Fig.~3 check and four nominal controls. The verifier checks 99
-baseline trajectories, including repeats, and 146 perturbations in all.
-The report describes the reference results. A separate output directory
-keeps trial results from overwriting them.
+The campaign covers the chamber, forcing and numerical controls.
+The paper runs add peroxy and reaction budgets, nominal sensitivity
+tests and temperature controls. Together the campaign checks cover 116
+baseline trajectories and 230 perturbations. Separate checks cover 22
+reaction replays, 2,310 matched trajectories, 300 grid entries and 20
+M3 comparisons across four schedules. Some repeat baseline runs.
+The interactive \sourcecode{report/lim2-explorer.html} displays the
+archived changes and saves individual Fortran inputs.
 
 \topic{Change one chemical assumption}
-Copy \sourcecode{models/lim2.nml} to \sourcecode{models/trial.nml}.
+Copy \sourcecode{models/lim2-ucc.nml} to \sourcecode{models/trial.nml}.
 In the appropriate \sourcecode{case_i} or \sourcecode{case_ii} block,
 set \sourcecode{k16_298_s} for the first-generation rate. Set
 \sourcecode{alpha} and its complement \sourcecode{gamma} for the
@@ -1385,8 +2204,8 @@ custom injections and species selection.
 \subpage{Supplementary mechanisms and result files}{sec:files}
 The nine principal rows in Table~\ref{tab:errors} and the six rows
 below cover the 15-model low-NO comparison. Three further input files
-test the assumptions in Table~\ref{tab:control}. The full catalogue
-of 18 Fortran presets is in \sourcecode{models/README.md}.
+test the assumptions in Table~\ref{tab:control}. Two M3 controls isolate
+the Case~II pair. The 20 presets are listed in \sourcecode{models/README.md}.
 
 \begin{results}{Additional 20~July NMAEs in percent, using the same doses
 and measurement masks as Table~\ref{tab:errors}.}{tab:extra}{lrrrrrrr}
@@ -1412,10 +2231,9 @@ The intermediate steps in Table~\ref{tab:steps} use
 \sourcecode{lim2_fig3.nml} tests the alternate Case~I epoxide fraction.
 
 \topic{Where to inspect the numbers}
-All paths below are relative to \sourcecode{results/}. The CSVs store NMAE
-as a fraction. The columns \sourcecode{response_pct} and
-\sourcecode{delta_nmae_pp} already contain percent and percentage
-points, respectively.
+All paths below are relative to \sourcecode{results/}. Standard \sourcecode{nmae}
+is a fraction. \sourcecode{response_pct} is in percent and
+\sourcecode{delta_nmae_pp} in percentage points.
 \begin{itemize}\raggedright
 \item \sourcecode{study/scores.csv}, \sourcecode{study/injection_scores.csv}
 and \sourcecode{reports/all_scores.csv} contain the instrument comparisons.
@@ -1423,9 +2241,9 @@ and \sourcecode{reports/all_scores.csv} contain the instrument comparisons.
 \sourcecode{reports/peroxy_fates.csv} give concentrations, cumulative
 formation and the independent first-generation loss calculation.
 \item The \sourcecode{study/} and \sourcecode{nominal_sensitivity/} folders
-each have \sourcecode{lim1/sensitivity.csv} and
-\sourcecode{lim2/sensitivity.csv}. Each \sourcecode{sensitivity_scores.csv}
-contains 511 paired scores.
+each contain \sourcecode{sensitivity.csv} for \sourcecode{lim1},
+\sourcecode{lim2} and \sourcecode{lim2_rcc}. Each
+\sourcecode{sensitivity_scores.csv} has 805 paired scores.
 \item The \sourcecode{reports/} folder contains the additional comparisons
 in \sourcecode{oh_regeneration.csv}, \sourcecode{shift_exchange.csv},
 \sourcecode{lim1_sb4.csv}, \sourcecode{forcing_sensitivity.csv}
@@ -1440,6 +2258,52 @@ lists the reactions perturbed together. For example, the C$_4$ group
 contains OH reactions of MVK, MACR, HC4ACHO and HC4CCHO. The later carbonyl
 group includes the hydroperoxy products DHPMEK and DHPMPAL as well as
 glyoxal, methylglyoxal and other oxygenates.
+
+\subpage{Reproducing the controlled comparisons}{sec:reproeffects}
+\topic{A model file for every comparison}
+The folder \sourcecode{results/effects/} contains
+\sourcecode{models.zip}, with the complete Fortran inputs, and
+\sourcecode{models.csv}, a map from target, reference and active
+switches to the file stem. The same file can appear under several
+comparisons when the definitions coincide. Read the model column to
+find the corresponding row of \sourcecode{runs.csv}. A single case
+such as \sourcecode{shift_II} changes the Case~II curve only. The
+absence of a group retains its reference value.
+
+The two base targets are \sourcecode{lim2-ucc} and
+\sourcecode{lim2-rcc}. The standard study folders use
+\sourcecode{lim2/} and \sourcecode{lim2_rcc/}. The source file
+\sourcecode{tools/effect_design.py} specifies each group, both site
+orders, the special M0 control and the fixed-yield trials.
+\sourcecode{make lim2-compare} produces a short chamber comparison
+using the two explicit filenames, LIM1, M2 and M3.
+
+\topic{Units and signs in the matched files}
+\begin{description}[style=multiline,leftmargin=39mm,labelsep=4pt,font=\sffamily\small\bfseries\color{sea}]
+\item[runs.csv] Absolute model responses. Select \sourcecode{step_s=10}
+and \sourcecode{dose=koh} for the main study. \sourcecode{logged} gives
+nominal doses. The \sourcecode{err_} columns are percentages. Gross
+formation uses ppbv. Concentrations retain their native units.
+\item[effects.csv] Target minus reference. Sum the initial capture entry
+and the average rows with \sourcecode{case=both}. Case I and II partition
+their group. First and last are alternative orders.
+\item[controls.csv] Trial minus final LIM2. Includes shift removal,
+exchange divided by five, crossed UCC/RCC pairs, fixed-net-HPCE and
+fixed-partition yield tests.
+\item[interactions.csv] Absolute results for the four combinations of
+$k$ and $K$. Only the interaction row is a double difference.
+\item[chamber\_grid.csv] Absolute scores for 12 mechanisms at 25 sets
+of chamber inputs. The inferred fraction varies from zero to one.
+\end{description}
+
+\topic{Independent budgets}
+The \sourcecode{results/reports/} folder contains the factors of
+Eq.~\eqref{eq:exposure} in \sourcecode{isomer_exposure.csv}, the
+minute-grid integrals in \sourcecode{channel_budget.csv} and the full
+reaction accounting in \sourcecode{reaction_budget.csv} and
+\sourcecode{oh_difference.csv}. The latter two can be repeated with
+\sourcecode{make budgets} after the campaign. The time series and EDF
+files remain local.
 
 \subpage{Numerical checks and scope of verification}{sec:checks}
 The Kinetic PreProcessor (KPP) generated the Fortran chemistry kernel.
@@ -1460,9 +2324,9 @@ dilution, overlapping events and instrument matching.
 \topic{Product accounting}
 For each family, the difference between cumulative shifts and cumulative
 formation of all four product classes equals the remaining allyl inventory
-up to numerical error and any loss of that intermediate. In the archived
+up to numerical error and any loss of that intermediate. For the 116 baseline
 runs the largest absolute residual after subtracting the remaining allyl
-was $6.95\times10^{-13}$~ppbv. This is a channel bookkeeping test. It
+was $6.93\times10^{-13}$~ppbv. This is a channel bookkeeping test. It
 does not establish the chemical completeness of individual product fates.
 
 The loss analysis independently uses the seven saved radical concentrations,
@@ -1481,7 +2345,7 @@ interval and tenfold tighter tolerances.
 the largest absolute relative change among the seven instrument ratios.
 The OH RMS difference is scaled by reference mean OH.}{tab:numeric}{lrr}
 Maximum interval & Change of mean ratios (\%) & OH trace RMS (\%)\\\midrule
-60~s & 0.0250 & 1.602\\
+60~s & 0.0254 & 1.601\\
 10~s & 0.0032 & 0.207\\
 \end{results}
 At fixed 60~s forcing, tightening the two solver tolerances by a factor
@@ -1560,7 +2424,8 @@ quasiclassical trajectories. \emph{J. Phys. Chem. A} \textbf{130}, 8209--8215.
 
 \bibitem{working} Leuven project working inputs. Case~I rate anchor and
 recommended $Z/\beta$ ratio from the REVOCS kinetic notes. Case~II equilibrium
-and tunnelling-inclusive 1,6-H rates from the 2022 supporting tables.
+and tunnelling-inclusive 1,6-H rates from the 2022 supporting tables,
+p.~7. Checked against the deduplicated workbook, Sheet1 cells K6 and K18.
 The profiles used here are given in Table~\ref{tab:rates}.
 
 \bibitem{gamma} Leuven project, second-generation $\gamma$-peroxy chemistry,

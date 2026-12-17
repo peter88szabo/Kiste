@@ -14,9 +14,10 @@ DISPLAY = {
     "mcm": "York MCM", "novelli_mcm": "Novelli MCM", "m0_normalized": "M0 normalized",
     "tier2_branching": "Tier-2 branching", "caltech": "Tier-2 Caltech",
     "lim2_shift": "LIM2 first generation", "lim2_no_hpce": "LIM2 without HPCE",
-    "lim2_ucc": "LIM2 UCC", "lim2_fig3": "LIM2 Fig. 3", "constant_c1": "Constant k₁,₆ I",
+    "lim2": "LIM2-UCC", "lim2-ucc": "LIM2-UCC", "lim2-rcc": "LIM2-RCC",
+    "lim2_rcc": "LIM2-RCC", "lim2_ucc": "LIM2-UCC", "lim2_fig3": "LIM2 Fig. 3", "constant_c1": "Constant k₁,₆ I",
     "constant_c4": "Constant k₁,₆ II", "native_ratio": "LIM2 York Z/β",
-    **{k: k.upper() for k in ("lim1", "lim2", "m0", "m1", "m2", "m3")},
+    **{k: k.upper() for k in ("lim1", "m0", "m1", "m2", "m3")},
 }
 CSS = """
 :root {color-scheme:light; --ink:#142f40; --line:#d6e1e4; --teal:#026961}
@@ -89,7 +90,7 @@ class Report:
                          "".join("<th>" + escape(v) + "</th>" for v in headers) + "</tr></thead><tbody>")
         for row in rows:
             self.md.append("| " + " | ".join(row) + " |")
-            tag = '<tr class="mark">' if row[0] == "LIM2" else "<tr>"
+            tag = '<tr class="mark">' if row[0] == "LIM2-UCC" else "<tr>"
             self.html.append(tag + "".join("<td>" + escape(v) + "</td>" for v in row) + "</tr>")
         self.html.append("</tbody></table></section>")
         self.md.append("")
@@ -143,11 +144,22 @@ def measurement_summary(doc, scores, focus):
         errors = scores.pivot(index="metric", columns="model", values="nmae")
         delta = 100*(errors.lim2-errors.lim1).dropna()
         if not delta.empty:
-            doc.paragraph(f"LIM2 has a smaller normalized mean absolute error than LIM1 for "
+            doc.paragraph(f"LIM2-UCC has a smaller normalized mean absolute error than LIM1 for "
                           f"{int((delta<0).sum())} of {len(delta)} signals. The largest absolute change is "
                           f"for {SIGNALS[delta.abs().idxmax()]} at "
                           f"{number(delta.loc[delta.abs().idxmax()],'+.2f')} percentage points. "
                           "A negative change means closer agreement with the samples.")
+    if {"lim2", "lim2_rcc", "m3"} <= set(scores.model):
+        errors = 100*scores.pivot(index="metric", columns="model", values="nmae")
+        doc.section("Case II and the comparison with M3")
+        doc.paragraph("LIM2-UCC pairs 9.37 s⁻¹ with Z/β = 0.00972 at 298 K. LIM2-RCC pairs "
+                      "6.12 s⁻¹ with 0.00985. Both use the temperature profiles and the same product yields.")
+        for metric in ("OH_cm3", "PRODUCT_ppb", "CO_delta_ppb"):
+            if metric in errors.index:
+                row = errors.loc[metric]
+                doc.paragraph(f"{SIGNALS[metric]} NMAE is {row.lim2:.2f}% for UCC, "
+                              f"{row.lim2_rcc:.2f}% for RCC and {row.m3:.2f}% for M3.")
+        doc.figure("lim2_comparison", "Both Case II calculations with LIM1, M3 and SAPHIR.")
     doc.section("Measured and predicted signals")
     doc.paragraph("HO₂* and RO₂* include the LIF interference correction. Product denotes the GC signal "
                   "for MVK, MACR and the five ISOPOOH isomers combined. ΔCO is the change in CO. "
@@ -255,7 +267,7 @@ def sensitivity_section(doc, model, source, fitted):
                   "A dash marks an undefined response, including zero baseline concentration.")
     if model == "lim1":
         doc.paragraph("For LIM1, α specifies the direct HPALD fraction. The remaining fraction forms di-HPCARP.")
-    if model == "lim2":
+    if model in ("lim2", "lim2-ucc", "lim2-rcc", "lim2_ucc", "lim2_rcc"):
         doc.paragraph("For LIM2, α specifies the site of oxygen capture. The complementary fraction γ decreases "
                       "when α increases. The γ5 yield is conditional on γ capture. The two cases are perturbed separately.")
     chosen = [("rate_1pct", "k16", "1,6-H +1%"), ("branch_1pp", "alpha", "α +1 point"),

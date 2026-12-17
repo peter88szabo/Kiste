@@ -8,7 +8,7 @@
  hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.0002
 /
 &case_ii
- shift='rcc', k16_298_s=6.12, equilibrium='rcc'
+ shift='ucc', k16_298_s=9.37, equilibrium='ucc'
  capture_cm3_s=1.3e-11, alpha=0.50, gamma=0.50
  hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.025
 /

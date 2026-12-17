@@ -66,7 +66,7 @@ The following sources are relative to the project root. They are private working
 
 **Case I.** `../../Papers/REVOCS_Jozef_Peeters/REVOCS_status_RO2-isomerization_Jan. 22.docx` reports the ROHF result of 0.77 s⁻¹ at 298 K. `../../from_Jozef_Peeters/Run_Kq_constant.odt` gives the recommended `K = [Z]/[β] = 2.14 exp(−1653/T)`, about 0.00834 at 298 K. The available input for this case is a single 298 K rate anchor. The `lim2` family uses a LIM1 temperature curve rescaled to that anchor. This is an assumption, especially at the measured 309–319 K. To test its effect, copy `lim2.nml`, set the Case I shape to `constant` and retain `k16_298_s=0.77`.
 
-**Case II.** The relevant supporting collection is `../../Eval_Keq_and_Rates/Supplementary_Material_Final_2022.pdf`, under the Case 2 equilibrium and 1,6-H rate tables. The solver uses the final summed rates with tunnelling. The two versions pair a rate with the corresponding equilibrium constant. RCCSD(T) is the default comparison, UCCSD(T) a separate input. No tunnelling factor is applied a second time.
+**Case II.** The relevant supporting collection is `../../Eval_Keq_and_Rates/Supplementary_Material_Final_2022.pdf`, under the Case 2 equilibrium and 1,6-H rate tables. The solver uses the final summed rates with tunnelling. The two versions pair a rate with the corresponding equilibrium constant. The best estimate in [LIM2-UCC](../models/lim2-ucc.nml) is the UCCSD(T) pair. [LIM2-RCC](../models/lim2-rcc.nml) keeps the alternate pair. No tunnelling factor is applied a second time.
 
 | T (K) | RCC rate (s⁻¹) | RCC Z/β | UCC rate (s⁻¹) | UCC Z/β |
 |---:|---:|---:|---:|---:|
@@ -78,9 +78,15 @@ The following sources are relative to the project root. They are private working
 | 310 | 12.10 | 0.01154 | 18.68 | 0.01137 |
 | 320 | 21.01 | 0.01307 | 32.56 | 0.01287 |
 
+The sums can be checked in the local LibreOffice workbook `../../Eval_Keq_and_Rates/Remove_duplicate_rates_from_final_list.ods`. In Sheet1 the 298 K UCCSD(T) row gives `K6 = SUM(C6:J6) = 9.373800358` s⁻¹. The RCCSD(T) row gives `K18 = SUM(C18:J18) = 6.118200204` s⁻¹. Six retained contributions enter each sum after removing duplicate transition states. The older `Summary_2022_09_01.xlsx` first sheet, E8, still has the uncorrected 10.98267 s⁻¹ UCC value. The final SI, page 7, rounds the corrected sums to 9.37 and 6.12. All seven corrected temperature nodes agree at the printed precision. The 2023–2024 HPALD supplements treat the downstream chemistry.
+
 The solver interpolates the natural logarithm of each positive quantity linearly in 1/T. It stops outside the tabulated range. At 298 K the same SI gives 0.059 s⁻¹ (RCC) and 0.102 s⁻¹ (UCC) without tunnelling. Those values help distinguish the table columns. The DFT and individual transition-state tables are separate calculations.
 
 **Application of the equilibrium.** The external data specify a ratio. They do not determine four individual exchange coefficients. Kiste leaves both addition coefficients and β redissociation unchanged, and sets `k−Z = (k+Z/k+β) k−β / K` for the cis pair. The compartment populations then evolve kinetically. NO, HO₂, RO₂ and H shifts can move Z/β away from equilibrium. The `Keq` sensitivity varies just this chosen reverse coefficient.
+
+For the matched comparisons `equilibrium='lim1'` and `equilibrium='caltech'` preserve the ratios from the two old schemes while the remaining exchange coefficients move to York. The formula for each cis pair is `K=(k+Z/k+β)(k−β/k−Z)`. Thus the exchange term measures the other kinetic changes at fixed Z/β. It includes the E and β channels. A separate control divides **every** York exchange rate by five at the new ratios, isolating the overall timescale.
+
+On 20 July, the 385 recorded temperatures span 308.59–318.52 K. The resulting Case II rates are 17.24–30.06 s⁻¹ for UCC and 11.18–19.40 s⁻¹ for RCC. The 298 K inputs are reference values.
 
 ## Second generation
 
@@ -101,6 +107,10 @@ For γ chemistry the source is `../../ZhenLie_project/Manuscript_SecondGen_2026/
 In the model `Y(HPALD) = α hα + γ hγ`, `Y(HPCE) = γ eγ`, `Y(di-HPCARP) = γ (1 − hγ − eγ)` and `Y(unassigned) = α (1 − hα)`. Their sum is one. Multiplication by `k_capture [O₂]` gives the four first-order allyl loss coefficients. Explicit formation and consumption of ZZOH1 and ZZOH4 replace the native direct 1,6-H products. Reaction numbers 1580, 1581, 1904 and 1905 are zero in all resolved runs.
 
 The γ2 to γ4 process and the rapid subsequent O₂ addition are represented by net branching. The model diverts prompt γ5 to HPCE + OH. Default γ-derived HPALD is zero. HPCE is tracked with dilution and optional loss. No follow-up OH yield or unverified epoxide mechanism is assigned. Both total capture and conditional yields are held at their reference values under varying chamber conditions. A new measured or computed pressure and temperature surface would be needed to remove that approximation.
+
+### Which effects are separable?
+
+With `hpald_from_alpha=1` and `hpald_from_gamma=0`, the net HPALD yield equals α exactly. Changing α at fixed conditional γ5 also changes the number of γ captures available for epoxide production. A test of the **net** HPALD yield at fixed net HPCE therefore sets the desired HPALD fraction H and adjusts the conditional probability to `eγ = Y(HPCE)/(1−H)`. The change in HPALD is balanced by di-HPCARP. Additional tests vary the conditional yields at fixed α and γ. The [factor analysis](lim2_effects.md) explains why these diagnostic contrasts are reported separately from the total model difference.
 
 ## Bulk rates and interpretation
 

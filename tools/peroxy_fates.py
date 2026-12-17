@@ -10,12 +10,42 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-MODELS = ("mcm", "novelli_mcm", "m0", "m1", "m2", "m3", "lim1", "lim2", "lim2_ucc")
+MODELS = ("mcm", "novelli_mcm", "m0", "m1", "m2", "m3", "lim1", "lim2", "lim2_rcc",
+          "caltech", "tier2_branching")
 # E, beta, Z for the two terminal families, then the minor 3,4 adduct.
 SPECIES = ("ISOPAO2", "ISOPBO2", "CISOPAO2", "ISOPCO2", "ISOPDO2", "CISOPCO2", "ISOP34O2")
 # Summed RO2 permutation coefficients from York reactions 290–292, 347–348,
 # 1932–1934, 396–398, 434–436, 1937–1939 and 1592–1594, in that order.
 PERMUTATION = 1.e-12 * np.array([2.4, 0.8, 2.4, 2.0, 2.9, 2.0, 2.65])
+
+
+def exposure(x, model):
+    """Resolve the sampled shift integral into four exact factors per family.
+
+    With the mixing-ratio/time weights w, the four factors are w*beta,
+    w*(K beta)/(w*beta), w*Z/(w*(K beta)) and w*(k Z)/(w*Z). A measured
+    equilibrium is not assumed. M0 lacks a reversible network.
+    """
+    if model == "m0":
+        return
+    t = x.time_s.to_numpy()
+    dt = np.diff(t)
+    if len(t) < 2 or not (dt > 0).all():
+        raise ValueError("Isomer exposure needs increasing sample times")
+    w = (np.r_[0., dt] + np.r_[dt, 0.]) * .5e9 / x.air_cm3.to_numpy()
+    for case, site, beta, z in [("I", "C1", "ISOPBO2", "CISOPAO2"), ("II", "C4", "ISOPDO2", "CISOPCO2")]:
+        B, Z = x["raw_"+beta], x["raw_"+z]
+        K, k = x["Keq_"+site], x[f"k16_{site}_s"]
+        b, expected, actual = w @ B, w @ (K*B), w @ Z
+        if not (b > 0 and expected > 0 and actual > 0):
+            raise ValueError("Exposure needs a nonempty family and positive K")
+        equilibrium, availability, rate = expected/b, actual/expected, (w @ (k*Z))/actual
+        flux = w @ x["F16_"+site]
+        np.testing.assert_allclose(b*equilibrium*availability*rate, flux, rtol=1.e-10)
+        yield dict(model=model, case=case, start_s=t[0], end_s=t[-1],
+                   beta_ppb_s=b, K_beta_weighted=equilibrium, Zeq_ppb_s=expected,
+                   Z_ppb_s=actual, Z_over_Zeq=availability, k16_Z_weighted_s=rate,
+                   F16_grid_ppb=flux)
 
 
 def losses(x, model):
@@ -66,7 +96,7 @@ def losses(x, model):
 
 def export(root):
     folder = root / "peroxy_fates"
-    rows = []
+    rows, isomers = [], []
     for model in MODELS:
         x = pd.read_csv(folder / model / "timeseries.csv").query("observed == 1")
         primary = pd.read_csv(root / "study" / model / "timeseries.csv").query("observed == 1")
@@ -74,10 +104,12 @@ def export(root):
         common = [key for key in primary if not key.startswith("raw_")]
         np.testing.assert_allclose(x[common], primary[common], rtol=1.e-10, atol=1.e-15)
         rows.extend(losses(x, model))
+        isomers.extend(exposure(x, model))
     table = pd.DataFrame(rows)
     path = root / "reports" / "peroxy_fates.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(path, index=False, float_format="%.12g")
+    pd.DataFrame(isomers).to_csv(path.with_name("isomer_exposure.csv"), index=False, float_format="%.13g")
     print(table[["model", "species", "shift_fraction", "H16_quadrature_error_pct"]].to_string(index=False))
     print("Wrote", path)
 

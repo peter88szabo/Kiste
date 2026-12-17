@@ -101,7 +101,7 @@ contains
     end if
     if (status/=0) error stop 'Invalid case namelist '//trim(error)
     if (all(shift/=[character(16)::'mcm','caltech','lim1','constant','rcc','ucc'])) error stop 'Invalid 1,6-H profile'
-    if (all(equilibrium/=[character(16)::'native','liu','rcc','ucc'])) error stop 'Invalid equilibrium profile'
+    if (all(equilibrium/=[character(16)::'native','lim1','caltech','liu','rcc','ucc'])) error stop 'Invalid equilibrium profile'
     if (i==1 .and. (shift=='rcc' .or. shift=='ucc' .or. equilibrium=='rcc' .or. equilibrium=='ucc')) &
          error stop 'The LIM2 tables cover Case II only'
     if (i==2 .and. equilibrium=='liu') error stop 'The Liu equilibrium covers Case I only'
@@ -203,6 +203,21 @@ contains
     select case(b%equilibrium)
     case('native')
       r=native_ratio(i)
+    case('lim1')
+      ! Hold the Table S8 Z/beta ratios while replacing the other exchange
+      ! coefficients. Derived from the cis pairs 4/3 and 5/6 in apply_rates.
+      if (i==1) then
+        r=(0.7_dp/0.6_dp)*(1.7e15_dp/1.e15_dp)*exp((9838._dp-11322._dp)/t)
+      else
+        r=(0.4_dp/0.7_dp)*(2.1e15_dp/6.1e14_dp)*exp((10254._dp-11705._dp)/t)
+      end if
+    case('caltech')
+      ! Same operation for the cis addition pairs in Novelli Table S3.
+      if (i==1) then
+        r=(0.1_dp/0.8_dp)*(2.2e15_dp/1.8e14_dp)*exp((8830._dp-10865._dp)/t)
+      else
+        r=(0.2_dp/0.7_dp)*(2.5e15_dp/1.7e14_dp)*exp((9054._dp-10890._dp)/t)
+      end if
     case('liu')
       r=2.14_dp*exp(-1653._dp/t)
     case('rcc')

@@ -68,7 +68,7 @@ class Chemistry(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "invalid.nml"
             for old, new in [("alpha=0.85", "alpha=0.80"), ("hpce_from_gamma=0.025", "hpce_from_gamma=1.025"),
-                             ("shift='lim1'", "shift='rcc'"), ("k16_298_s=6.12", "k16_298_s=-2.0"),
+                             ("shift='lim1'", "shift='rcc'"), ("k16_298_s=9.37", "k16_298_s=-2.0"),
                              ("hpce_loss_s=0.0", "hpce_loss_s=-0.1"), ("capture_cm3_s=1.3e-11", "capture_cm3_s=0"),
                              ("gamma=0.15", "gamma=-1.0"), ("gamma=0.15", "gamma=0.15, hpce_cm3_s=0.1"),
                              ("hpce_from_gamma=0.025", "hpce_cm3_s=1.3e-11")]:
@@ -107,9 +107,9 @@ class Chemistry(unittest.TestCase):
             np.testing.assert_allclose(rates[rates.site == "C1"].k16_s, .4)
             np.testing.assert_allclose(rates[rates.site == "C1"].HPCE_yield, .2*.0002)
             weight = (1/300 - 1/298) / (1/305 - 1/298)
-            k300 = 6.12**(1-weight)*9.12**weight
+            k300 = 9.37**(1-weight)*14.02**weight
             np.testing.assert_allclose(rates[rates.site == "C4"].k16_s,
-                                       [2.10, 3.82, 5.13, 6.12, k300, 9.12, 12.10, 21.01])
+                                       [3.14, 5.82, 7.85, 9.37, k300, 14.02, 18.68, 32.56])
 
 
 class Comparisons(unittest.TestCase):
@@ -121,7 +121,8 @@ class Comparisons(unittest.TestCase):
         self.assertNotIn("new", cfg["models"])
         for name, rates, hpald, hpce in [
                 ("lim1", [.520771401, 5.727854266], [.50, .50], [0, 0]),
-                ("lim2", [.77, 6.12], [.85, .50], [.00003, .0125]),
+                ("lim2", [.77, 9.37], [.85, .50], [.00003, .0125]),
+                ("lim2_rcc", [.77, 6.12], [.85, .50], [.00003, .0125]),
                 ("tier2_branching", [.50, 5.80], [.85, .50], [0, 0])]:
             output = subprocess.check_output([BIN, mechanism(name)], text=True)
             table = pd.read_csv(StringIO(output)).query("T_K == 298")
@@ -221,7 +222,7 @@ class Comparisons(unittest.TestCase):
             table = pd.read_csv(StringIO(subprocess.check_output([BIN, path], text=True)))
             rates = table[table.T_K == 298].set_index("site")
             self.assertAlmostEqual(rates.at["C1","k16_s"], .9)
-            self.assertAlmostEqual(rates.at["C4","k16_s"], 6.12)
+            self.assertAlmostEqual(rates.at["C4","k16_s"], 9.37)
             self.assertAlmostEqual(rates.at["C1","HPCE_yield"], .2*.0002)
             self.assertAlmostEqual(rates.at["C4","HPCE_yield"], .5*.025)
 

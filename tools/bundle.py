@@ -31,7 +31,7 @@ def bundle(build, out):
                                          "study_report.py")]
     for name in ("config", "docs", "model", "models", "plotting", "src", "tests", "tools"):
         sources += [file for file in sorted((ROOT / name).iterdir())
-                    if file.is_file() and (file.suffix in (".kpp", ".eqn", ".f90", ".py", ".md", ".yaml", ".nml")
+                    if file.is_file() and (file.suffix in (".kpp", ".eqn", ".f90", ".py", ".md", ".yaml", ".nml", ".html")
                                            or file.name == "Makefile_mcm")]
     with ZipFile(out / "kiste-source.zip", "w", compression=ZIP_DEFLATED) as z:
         for file in sources:

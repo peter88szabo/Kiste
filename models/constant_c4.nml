@@ -1,4 +1,4 @@
-! Hold the Case II shift at its 298 K value. Keep the RCC equilibrium.
+! Hold the Case II shift at its 298 K value. Keep the UCC equilibrium.
 &mechanism
  name='LIM2 constant Case II rate', pathway='resolved', exchange='mcm', hpcarp='novelli', photolysis='novelli'
 /
@@ -8,7 +8,7 @@
  hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.0002
 /
 &case_ii
- shift='constant', k16_298_s=6.12, equilibrium='rcc'
+ shift='constant', k16_298_s=9.37, equilibrium='ucc'
  capture_cm3_s=1.3e-11, alpha=0.50, gamma=0.50
  hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.025
 /

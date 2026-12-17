@@ -12,15 +12,15 @@ KERNEL = mcm_Precision mcm_Parameters mcm_Global mcm_Monitor mcm_Util mcm_Functi
 BOX = chemistry peroxy_balance chamber_physics mcm_Integrator experiment diagnostics simulation sensitivity
 OBJ = $(addprefix $(BUILD)/,$(addsuffix .o,$(KERNEL) $(BOX)))
 MODEL ?= lim2
-# Default to both Leuven mechanisms for a study. Explicit MODEL also
+# Default to LIM1 and both LIM2 variants for a study. Explicit MODEL also
 # accepts a space-separated list of namelist files or preset names.
-STUDIES = $(if $(filter file,$(origin MODEL)),lim1 lim2,$(MODEL))
+STUDIES = $(if $(filter file,$(origin MODEL)),lim1 lim2 lim2_rcc,$(MODEL))
 CONFIG ?= config/novelli.yaml
 OUT ?= results
 JOBS ?= 2
 .PHONY: all run compare leuven study controls rates list species check test debug clean demo plots bundle
 .PHONY: campaign reports convergence pack-results forcing verify-campaign bulk-check
-.PHONY: paper paper-runs paper-assets check-paper
+.PHONY: paper paper-runs paper-assets check-paper effects check-effects lim2-compare budgets explorer m3-compare
 all: $(BUILD)/kiste
 
 $(GEN)/.ready: model/mcm_latest_export.eqn model/kiste.eqn model/kiste.kpp tools/prepare_mechanism.py tools/generate.py
@@ -55,13 +55,17 @@ $(B)/kiste: $(OBJ) $(B)/main.o
 	$(FC) $(FFLAGS) $^ -o $@
 $(B)/bulk_scan: src/bulk_scan.f90 $(OBJ)
 	$(COMPILE) $^ -o $@
+$(B)/reaction_budget: src/reaction_budget.f90 $(OBJ)
+	$(COMPILE) $^ -o $@
 
 run: all
 	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/run" --models $(MODEL) --jobs $(JOBS)
 compare: all
 	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/compare" --jobs $(JOBS)
 leuven: all
-	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/leuven" --jobs $(JOBS) --models m2 m3 lim1 lim2
+	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/leuven" --jobs $(JOBS) --models m2 m3 lim1 lim2_rcc lim2
+lim2-compare: all
+	$(CHAMBER) --config "$(CONFIG)" --out "$(OUT)/lim2_compare" --models m2 m3 lim1 lim2-rcc lim2-ucc
 study: all
 	$(PYTHON) kiste.py --exe $(BUILD)/kiste --config "$(CONFIG)" --out "$(OUT)/study" --study $(STUDIES) --jobs $(JOBS)
 controls: all
@@ -91,21 +95,46 @@ verify-campaign:
 # above and the Python CLI accept changes to mechanisms and forcing.
 CHAMBER = $(PYTHON) kiste.py --exe $(BUILD)/kiste --jobs $(JOBS)
 # The paper uses the standard runs plus an independent loss budget and a
-# repeat of all 73 perturbations with the nominal instead of inferred doses.
+# repeat of all 115 perturbations with the nominal instead of inferred doses.
 paper-runs: all
-	$(CHAMBER) --out "$(OUT)/peroxy_fates" --no-plots --models mcm novelli_mcm m0 m1 m2 m3 lim1 lim2 lim2_ucc \
+	$(CHAMBER) --out "$(OUT)/peroxy_fates" --no-plots --models mcm novelli_mcm m0 m1 m2 m3 lim1 lim2 lim2_rcc caltech tier2_branching \
 	    --species ISOPAO2 ISOPBO2 CISOPAO2 ISOPCO2 ISOPDO2 CISOPCO2 NO3 NO HO2 ISOP34O2
-	$(CHAMBER) --out "$(OUT)/nominal_sensitivity" --no-plots --doses logged --models lim1 lim2 lim2_fig3 --study lim1 lim2
+	$(CHAMBER) --out "$(OUT)/nominal_sensitivity" --no-plots --doses logged --models lim1 lim2 lim2_rcc lim2_fig3 --study lim1 lim2 lim2_rcc
 	$(CHAMBER) --out "$(OUT)/nominal_controls" --no-plots --doses logged --models lim2 constant_c1 constant_c4 native_ratio
 	$(PYTHON) -m tools.peroxy_fates --out "$(OUT)"
+	$(PYTHON) -m tools.channel_budget --out "$(OUT)"
+	$(MAKE) budgets
 	$(PYTHON) -m tools.verify_campaign --out "$(OUT)" --paper
+
+budgets: $(B)/reaction_budget
+	$(PYTHON) -m tools.reaction_budget --out "$(OUT)" --exe $(B)/reaction_budget --jobs $(JOBS)
+
+# M3 with only the Case II k(T), K(T) pair replaced. Keep direct products.
+M3_CHECK = $(CHAMBER) --no-plots --models m3 m3_case2_ucc m3_case2_rcc lim2-ucc lim2-rcc
+m3-compare: all
+	$(M3_CHECK) --out "$(OUT)/m3_case/study"
+	$(M3_CHECK) --doses logged --out "$(OUT)/m3_case/logged"
+	$(M3_CHECK) --config config/novelli_18.yaml --out "$(OUT)/m3_case/day18"
+	$(M3_CHECK) --config config/novelli_19.yaml --out "$(OUT)/m3_case/day19"
+	$(PYTHON) -m tools.m3_diagnostic --out "$(OUT)"
+
+# Matched factorial runs and attribution. Raw EDF files stay local.
+effects: m3-compare
+	$(PYTHON) -m tools.run_effects --exe $(BUILD)/kiste --out "$(OUT)/effects" --jobs $(JOBS)
+	$(PYTHON) -m tools.chamber_grid --exe $(BUILD)/kiste --out "$(OUT)/effects" --jobs $(JOBS)
+	$(PYTHON) -m tools.effect_analysis --out "$(OUT)"
+check-effects:
+	$(PYTHON) -m tools.effect_analysis --out "$(OUT)" --check
 
 # Reference edition. Typesetting only needs the checked-in TeX files and
 # figure PDFs. The aggregate CSV files suffice to regenerate the assets.
-paper-assets:
+explorer:
+	$(PYTHON) -m tools.effect_view
+paper-assets: explorer
 	$(PYTHON) -m tools.paper_assets
 check-paper:
 	$(PYTHON) -m tools.paper_assets --check
+	$(PYTHON) -m tools.effect_view --check
 paper:
 	mkdir -p "$(BUILD)/paper"
 	cd report && latexmk -pdf -halt-on-error -interaction=nonstopmode -outdir="$(abspath $(BUILD)/paper)" kiste.tex
@@ -113,10 +142,10 @@ paper:
 	$(PYTHON) -m tools.pack_paper
 
 campaign: all
-	$(CHAMBER) --out "$(OUT)/study" --study lim1 lim2
-	$(CHAMBER) --out "$(OUT)/leuven" --models m2 m3 lim1 lim2
+	$(CHAMBER) --out "$(OUT)/study" --study lim1 lim2 lim2_rcc
+	$(CHAMBER) --out "$(OUT)/leuven" --models m2 m3 lim1 lim2_rcc lim2
 	$(CHAMBER) --out "$(OUT)/assumptions" --models lim2 constant_c1 constant_c4 native_ratio
-	$(CHAMBER) --out "$(OUT)/logged" --models mcm novelli_mcm m0 m1 m2 m3 lim1 lim2 lim2_ucc --doses logged
+	$(CHAMBER) --out "$(OUT)/logged" --models mcm novelli_mcm m0 m1 m2 m3 lim1 lim2 lim2_rcc caltech tier2_branching m0_normalized --doses logged
 	$(CHAMBER) --out "$(OUT)/tier2" --models mcm lim1 tier2_branching caltech m3 lim2 --doses tier2
 	$(CHAMBER) --out "$(OUT)/day18" --config config/novelli_18.yaml
 	$(CHAMBER) --out "$(OUT)/day19" --config config/novelli_19.yaml
