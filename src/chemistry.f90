@@ -14,6 +14,7 @@ module chemistry
     real(dp) :: k16_298_s=-1, alpha=0.5_dp, gamma=0.5_dp, capture_cm3_s=0
     real(dp) :: hpald_from_alpha=1, hpald_from_gamma=0, hpce_from_gamma=0
     real(dp) :: hpald_j_scale=1, hpald_oh_scale=1, hpce_loss_s=0
+    real(dp) :: keq_298=0, dh_over_r_k=0
   end type
 
   type, public :: mechanism_t
@@ -81,15 +82,16 @@ contains
     character(16) :: shift, equilibrium
     real(dp) :: k16_298_s, alpha, gamma, capture_cm3_s, hpald_from_alpha, hpald_from_gamma, hpce_from_gamma
     real(dp) :: hpald_j_scale, hpald_oh_scale, hpce_loss_s
-    real(dp) :: hpald_alpha_cm3_s,hpce_cm3_s
+    real(dp) :: hpald_alpha_cm3_s,hpce_cm3_s,keq_298,dh_over_r_k
     real(dp), parameter :: unset=-huge(1._dp)
     integer :: status
     character(256) :: error
-    namelist /case_i/ shift,k16_298_s,equilibrium,alpha,gamma,capture_cm3_s,hpald_from_alpha, &
+    namelist /case_i/ shift,k16_298_s,equilibrium,keq_298,dh_over_r_k,alpha,gamma,capture_cm3_s,hpald_from_alpha, &
          hpald_from_gamma,hpce_from_gamma,hpald_j_scale,hpald_oh_scale,hpce_loss_s,hpald_alpha_cm3_s,hpce_cm3_s
-    namelist /case_ii/ shift,k16_298_s,equilibrium,alpha,gamma,capture_cm3_s,hpald_from_alpha, &
+    namelist /case_ii/ shift,k16_298_s,equilibrium,keq_298,dh_over_r_k,alpha,gamma,capture_cm3_s,hpald_from_alpha, &
          hpald_from_gamma,hpce_from_gamma,hpald_j_scale,hpald_oh_scale,hpce_loss_s,hpald_alpha_cm3_s,hpce_cm3_s
     shift=''; k16_298_s=unset; equilibrium='native'
+    keq_298=unset; dh_over_r_k=unset
     alpha=unset; gamma=unset; capture_cm3_s=0
     hpald_from_alpha=unset; hpald_from_gamma=0; hpce_from_gamma=unset
     hpald_alpha_cm3_s=unset; hpce_cm3_s=unset
@@ -101,13 +103,20 @@ contains
     end if
     if (status/=0) error stop 'Invalid case namelist '//trim(error)
     if (all(shift/=[character(16)::'mcm','caltech','lim1','constant','rcc','ucc'])) error stop 'Invalid 1,6-H profile'
-    if (all(equilibrium/=[character(16)::'native','lim1','caltech','liu','rcc','ucc'])) error stop 'Invalid equilibrium profile'
+    if (all(equilibrium/=[character(16)::'native','lim1','caltech','liu','vanthoff','rcc','ucc'])) error stop 'Invalid equilibrium profile'
     if (i==1 .and. (shift=='rcc' .or. shift=='ucc' .or. equilibrium=='rcc' .or. equilibrium=='ucc')) &
          error stop 'The LIM2 tables cover Case II only'
     if (i==2 .and. equilibrium=='liu') error stop 'The Liu equilibrium covers Case I only'
     if (.not.all(ieee_is_finite([k16_298_s,alpha,gamma,capture_cm3_s,hpald_from_alpha,hpald_from_gamma, &
-         hpce_from_gamma,hpald_j_scale,hpald_oh_scale,hpce_loss_s,hpald_alpha_cm3_s,hpce_cm3_s]))) &
+         hpce_from_gamma,hpald_j_scale,hpald_oh_scale,hpce_loss_s,hpald_alpha_cm3_s,hpce_cm3_s,keq_298,dh_over_r_k]))) &
          error stop 'Non-finite model parameter'
+    if (equilibrium=='vanthoff') then
+      if (keq_298<=0) error stop 'vanthoff requires a positive keq_298'
+      if (dh_over_r_k==unset) error stop 'Specify dh_over_r_k for vanthoff, or zero for constant K'
+    else
+      if (keq_298/=unset .or. dh_over_r_k/=unset) error stop 'keq_298 and dh_over_r_k require vanthoff'
+      keq_298=0; dh_over_r_k=0
+    end if
     if (alpha==unset .and. gamma==unset) error stop 'Supply alpha or gamma'
     if (alpha==unset) alpha=1-gamma
     if (gamma==unset) gamma=1-alpha
@@ -145,7 +154,7 @@ contains
     if (pathway=='branches' .and. (capture_cm3_s/=0 .or. hpce_from_gamma/=0 .or. hpald_from_alpha/=1 &
          .or. hpald_from_gamma/=0 .or. hpce_loss_s/=0)) error stop 'Use resolved pathway for explicit capture'
     b=branch(shift,equilibrium,k16_298_s,alpha,gamma,capture_cm3_s,hpald_from_alpha,hpald_from_gamma, &
-         hpce_from_gamma,hpald_j_scale,hpald_oh_scale,hpce_loss_s)
+         hpce_from_gamma,hpald_j_scale,hpald_oh_scale,hpce_loss_s,keq_298,dh_over_r_k)
   end subroutine
 
   real(dp) function interpolate(t,values) result(v)
@@ -220,6 +229,9 @@ contains
       end if
     case('liu')
       r=2.14_dp*exp(-1653._dp/t)
+    case('vanthoff')
+      ! K = [Z-delta]/[beta]. Enter Delta H/R in kelvin for beta -> Z.
+      r=b%keq_298*exp(b%dh_over_r_k*(1._dp/298._dp-1._dp/t))
     case('rcc')
       r=interpolate(t,rcc_eq)
     case('ucc')
@@ -291,6 +303,7 @@ contains
             ! Keep capture and beta redissociation. Set just the reverse
             ! Z-delta rate by detailed balance, without forcing a steady state.
             ratio=equilibrium_ratio(b,i,temp)*mech%keq_scale(i)
+            if (ratio<=0 .or. .not.ieee_is_finite(ratio)) error stop 'Invalid Z/beta equilibrium ratio'
             rconst(reverse(z))=rconst(forward(z))/rconst(forward(beta))*rconst(reverse(beta))/ratio
           end if
           select case(mech%pathway)

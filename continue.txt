@@ -1,0 +1,4 @@
+Disconnected. No turn is running.
+To reconnect, run:
+  codex resume 01a283dc-dabb-7363-a3f2-1a959b2f606a
+

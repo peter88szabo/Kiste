@@ -1,12 +1,14 @@
 # Interpreting the sensitivity experiments
 
-The [scientific report](../report/kiste.pdf) discusses the sensitivity tests on pages 23–30. [Why the mechanisms differ](lim2_effects.md) explains the separate contributions of rate, equilibrium and product changes relative to LIM1, M1–M3, Caltech, MCM and the Tier-2 split. Unless otherwise specified, LIM2 refers to **LIM2-UCC**. The [LaTeX package](../report/kiste-latex.zip) includes the figures and the editable text.
+The [scientific report](../report/kiste.pdf) discusses the sensitivity tests on pages 24–34. [Why the mechanisms differ](lim2_effects.md) explains the separate contributions of rate, equilibrium and product changes relative to LIM1, M1–M3, Caltech, MCM and the Tier-2 split. Unless otherwise specified, LIM2 refers to **LIM2-UCC**. The [LaTeX package](../report/kiste-latex.zip) includes the figures and the editable text.
 
 [Illustrated report](../results/reports/sensitivity.pdf) · [LIM1 responses](../results/study/lim1/sensitivity.csv) · [LIM2-UCC responses](../results/study/lim2/sensitivity.csv) · [LIM2-RCC responses](../results/study/lim2_rcc/sensitivity.csv) · [Paired instrument errors](../results/study/sensitivity_scores.csv)
 
 ## What is most visible in the low-NO chamber?
 
-In the 20 July experiment, doubling the Case I intrinsic 1,6-H rate in LIM2 raises the mean OH prediction by **13.42%**. The Case II effect is **1.93%**. In the separate RCC calculation the corresponding values are 13.62% and 2.70%. Doubling Case I improves OH error while increasing the error in the combined product signal. Doubling Case II reduces both errors. The experiment is also sensitive to the assumed Z/β equilibrium. An OH fit alone provides limited separation between shifts and exchange.
+For the inferred 20 July doses, doubling the Case I intrinsic 1,6-H rate in LIM2-UCC raises mean OH by **13.37%**. The Case II effect is **1.95%**. The corresponding RCC changes are 13.57% and 2.72%. Doubling Case I reduces OH error in both models. It raises the GC product error by 5.14 percentage points in UCC and lowers it by 0.92 points in RCC. Doubling Case II reduces both errors in both models. An OH fit alone provides limited separation between shifts and exchange.
+
+Both models use the [Case I Eckart estimate and provisional equilibrium](case_i.md) at 298 K. The [controlled comparison](../results/effects/case_i.csv) changes the rate and equilibrium one at a time, then together. The OH error falls by 2.28 points with the new rate alone and rises by 2.98 points with the new equilibrium alone in UCC. Using both raises it by only 0.36 points. The effects therefore depend on which equilibrium is used in the test.
 
 ![LIM2 doubled shift trials compared to the measured time series](../results/study/plots/lim2_hshift_traces.png)
 
@@ -24,12 +26,12 @@ A one-sided test instead reports `100 (H − B) / B` with L set to B. The column
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|
 | LIM1, Case I | +14.38 | −4.36 | −3.58 | −1.62 | −0.71 | −10.41 | −13.42 | −8.34 |
 | LIM1, Case II | +1.01 | −0.40 | −0.28 | −0.13 | −0.17 | −0.96 | −1.67 | −0.71 |
-| LIM2-UCC, Case I | +13.42 | −3.15 | −4.74 | −1.46 | +0.18 | −7.04 | +9.57 | −6.90 |
-| LIM2-UCC, Case II | +1.93 | −0.60 | −0.53 | −0.26 | −0.15 | −1.67 | −2.64 | −1.38 |
-| LIM2-RCC, Case I | +13.62 | −3.46 | −4.79 | −1.47 | −0.19 | −8.12 | +3.80 | −7.04 |
-| LIM2-RCC, Case II | +2.70 | −0.85 | −0.74 | −0.36 | −0.28 | −2.34 | −4.12 | −1.92 |
+| LIM2-UCC, Case I | +13.37 | −3.33 | −4.71 | −1.47 | −0.04 | −7.72 | +5.14 | −6.90 |
+| LIM2-UCC, Case II | +1.95 | −0.61 | −0.54 | −0.27 | −0.19 | −1.68 | −2.90 | −1.39 |
+| LIM2-RCC, Case I | +13.57 | −3.63 | −4.75 | −1.48 | −0.43 | −8.77 | −0.92 | −7.01 |
+| LIM2-RCC, Case II | +2.72 | −0.90 | −0.74 | −0.36 | −0.33 | −2.45 | −4.40 | −1.93 |
 
-The contrast between the two families follows from the evolving Z-δ peroxy population. Doubling the UCC Case I rate lowers its mean Z concentration by 24.7% and increases mean flux by 49.9%. Doubling Case II lowers its mean Z by 46.5% and increases mean flux by only 7.0%. Eliminating the Case II route entirely raises OH error by 13.47 points. The active pathway carries a large flux even though small increases in its rate provide little further conversion. [See the switch-off controls](../results/effects/controls.csv).
+The contrast between the two families follows from the evolving Z-δ peroxy population. Doubling the UCC Case I rate lowers its mean Z concentration by 23.9% and increases mean flux by 51.5%. Doubling Case II lowers its mean Z by 46.5% and increases mean flux by only 7.0%. Eliminating the Case II route entirely raises OH error by 13.76 points. The active pathway carries a large flux even though small increases in its rate provide little further conversion. [See the switch-off controls](../results/effects/controls.csv).
 
 There are 314 OH samples but only 12 GC samples for the product signal. The changes above describe the observed times in this experiment. They are one-at-a-time tests with no uncertainty weights, parameter optimization or independent validation.
 
@@ -39,16 +41,16 @@ The [nominal-dose repeat](../results/nominal_sensitivity/sensitivity_scores.csv)
 
 | Input doubled | OH mean, inferred | OH mean, nominal | Product NMAE change, inferred | Product NMAE change, nominal |
 |:--|--:|--:|--:|--:|
-| UCC Case I shift | +13.42% | +11.79% | +9.57 pp | +18.03 pp |
-| UCC Case II shift | +1.93% | +1.65% | −2.64 pp | +2.72 pp |
-| RCC Case I shift | +13.62% | +11.96% | +3.80 pp | +18.27 pp |
-| RCC Case II shift | +2.70% | +2.29% | −4.12 pp | +3.78 pp |
+| UCC Case I shift | +13.37% | +11.75% | +5.14 pp | +18.01 pp |
+| UCC Case II shift | +1.95% | +1.66% | −2.90 pp | +2.74 pp |
+| RCC Case I shift | +13.57% | +11.92% | −0.92 pp | +18.25 pp |
+| RCC Case II shift | +2.72% | +2.32% | −4.40 pp | +3.81 pp |
 
-Both shifts increase OH and reduce mean products with either dose assumption. For UCC Case II the same decrease of about 3.4% in products improves the fit with inferred amounts and worsens it with nominal amounts. The baseline product ratio is 1.053 for inferred amounts and 0.810 for nominal amounts. A preference for a larger Case II rate based on product agreement alone would therefore depend on the assumed doses.
+Both shifts increase OH and reduce mean products with either dose assumption. For UCC Case II the same decrease of about 3.3% in products improves the fit with inferred amounts and worsens it with nominal amounts. The baseline product ratio is 1.077 for inferred amounts and 0.829 for nominal amounts. A preference for a larger Case II rate based on product agreement alone would therefore depend on the assumed doses.
 
 [![How the change in paired NMAE depends on isoprene delivery](../report/figures/tradeoffs.png)](../report/figures/tradeoffs.pdf)
 
-The [additional controls](../results/nominal_controls/scores.csv) show a related trade-off. Preserving York Z/β with the LIM2 shifts brings the nominal OH ratio to 0.982 and the product ratio to 0.677. Holding the Case I rate fixed at 0.77 s⁻¹ gives 0.810 and 0.981 respectively. The [report guide](../report/README.md) shows how to reproduce both sets.
+The [additional controls](../results/nominal_controls/scores.csv) show a related trade-off. Preserving York Z/β with the LIM2 shifts brings the nominal OH ratio to 1.058 and the product ratio to 0.564. Holding the Case I rate fixed at 1.198045 s⁻¹ gives 0.804 and 0.996 respectively. The [report guide](../report/README.md) shows how to reproduce both sets.
 
 ## First-generation shift versus Z/β exchange
 
@@ -56,25 +58,25 @@ The instantaneous 1,6-H flux is `k₁,₆ [Z]`. Raising the intrinsic rate or in
 
 ![LIM2 response to changing either the first-generation rate or equilibrium](../results/reports/shift_exchange.png)
 
-For each signal, let a equal the doubled-rate trace minus the baseline and b equal the doubled-equilibrium trace minus the baseline. At the valid sampling times, `100 RMS(a − b) / RMS(a)` measures their mismatch. The [response comparison](../results/reports/shift_exchange.csv) also gives the individual RMS amplitudes and the cosine of the two vectors. For LIM2 the OH mismatch is 1.22% in Case I and 1.28% in Case II. The product mismatches are 0.81% and 0.39%. The close agreement is specific to these finite perturbations and the common forcing. An independent equilibrium constraint or an isomer-specific measurement would help separate the two influences.
+For each signal, let a equal the doubled-rate trace minus the baseline and b equal the doubled-equilibrium trace minus the baseline. At the valid sampling times, `100 RMS(a − b) / RMS(a)` measures their mismatch. The [response comparison](../results/reports/shift_exchange.csv) also gives the individual RMS amplitudes and the cosine of the two vectors. For LIM2 the OH mismatch is 0.73% in Case I and 1.27% in Case II. The product mismatches are 0.54% and 0.39%. The close agreement is specific to these finite perturbations and the common forcing. An independent equilibrium constraint or an isomer-specific measurement would help separate the two influences.
 
 ## Second generation and γ5
 
 For LIM1, α is the direct HPALD yield. For LIM2 it is the fraction captured at the α site. The three following operations answer different questions.
 
-1. Increase α while reducing γ. For Case I, increasing α from 0.85 to 0.95 reduces Case I HPCE by about two thirds. Mean OH changes by −0.218%.
-2. Keep the site fractions fixed and reduce the conditional HPALD yield from α capture from 1 to 0.9. This changes LIM2 OH by −1.98% for Case I and −1.49% for Case II. The unassigned remainder has no additional radical chemistry.
-3. Redistribute the γ products between di-HPCARP and HPCE + OH. Case I tests use 0, 0.01%, 0.25% and 0.7% of γ around the 0.02% V3 text value. Case II tests use 0, 1% and 6% around 2.5% of γ. The trial with 0.25% increases Case I HPCE by a factor of 12.5 and changes mean OH by −0.0022%. Across the single-site γ5 alternatives, the largest absolute OH error change is about 0.015 percentage points.
+1. Increase α while reducing γ. For Case I, increasing α from 0.85 to 0.95 reduces Case I HPCE by about two thirds. Mean OH changes by −0.190%.
+2. Keep the site fractions fixed and reduce the conditional HPALD yield from α capture from 1 to 0.9. This changes LIM2 OH by −1.92% for Case I and −1.53% for Case II. The unassigned remainder has no additional radical chemistry.
+3. Redistribute the γ products between di-HPCARP and HPCE + OH. Case I tests use 0, 0.01%, 0.25% and 0.7% of γ around the 0.02% V3 text value. Case II tests use 0, 1% and 6% around 2.5% of γ. The trial with 0.25% increases Case I HPCE by a factor of 12.5 and changes mean OH by −0.0021%. Across the single-site γ5 alternatives, the largest absolute OH error change is about 0.014 percentage points.
 
 ![Changes in LIM2 products from adjusting capture and selectivity](../results/study/plots/lim2_yields.png)
 
 ![Conditional γ5 tests in the two families](../results/study/plots/lim2_gamma5.png)
 
-The [paired convergence check](../results/convergence_gamma5.csv) repeats the Fig. 3 and both-sites-off contrasts against the text baseline. With a 10 s forcing interval the mean OH changes are −0.002188% and −0.037092% respectively. At 2 s and tenfold tighter solver tolerances they are −0.002190% and −0.037121%. These comparisons assess numerical stability of the differences. The γ5 pathway remains indirect and weakly expressed in the measured radical signals. HPCE predictions depend on the assumed loss rate.
+The [paired convergence check](../results/convergence_gamma5.csv) repeats the Fig. 3 and both-sites-off contrasts against the text baseline. With a 10 s forcing interval the mean OH changes are −0.002119% and −0.035797% respectively. At 2 s and tenfold tighter solver tolerances they are −0.002107% and −0.035773%. These comparisons assess numerical stability of the differences. The γ5 pathway remains indirect and weakly expressed in the measured radical signals. HPCE predictions depend on the assumed loss rate.
 
 ## Downstream chemistry and wall sources
 
-The later-chemistry trials double selected reaction groups separately. They include HPALD photolysis and OH loss by isomer, di-HPCARP decomposition, MVK/MACR and related C₄ compounds, ISOPOOH, IEPOX, subsequent carbonyl photolysis and OH reactions, and HCHO + OH. See `build/gen/rate_groups.csv` for detailed membership after building. Doubling combined HPALD photolysis raises mean LIM2 OH by 8.74%. Doubling later carbonyl OH loss lowers it by 9.60%. The HCHO wall-source scan uses 0, 0.30, 0.60, 1.20 and 1.80 ppbv h⁻¹ referenced to J(NO₂) = 0.005 s⁻¹. The 0.30 case is the common baseline.
+The later-chemistry trials double selected reaction groups separately. They include HPALD photolysis and OH loss by isomer, di-HPCARP decomposition, MVK/MACR and related C₄ compounds, ISOPOOH, IEPOX, subsequent carbonyl photolysis and OH reactions, and HCHO + OH. See `build/gen/rate_groups.csv` for detailed membership after building. Doubling combined HPALD photolysis raises mean LIM2 OH by 8.66%. Doubling later carbonyl OH loss lowers it by 9.54%. The HCHO wall-source scan uses 0, 0.30, 0.60, 1.20 and 1.80 ppbv h⁻¹ referenced to J(NO₂) = 0.005 s⁻¹. The 0.30 case is the common baseline.
 
 ![LIM2 product response matrix](../results/study/plots/lim2_product_sensitivity.png)
 
@@ -86,7 +88,7 @@ The [additional forcing trials](../results/reports/forcing_sensitivity.csv) keep
 
 ![Effect of varying effective HONO or duration on LIM1 and LIM2 errors](../results/reports/forcing_sensitivity.png)
 
-For LIM2, changing the rectangular feed from instantaneous to 300 s at the logged times changes the mean OH ratio from 0.7998 to 0.7986. The isoprene ratio changes from 1.189 to 1.231. The effective HONO multipliers 0, 0.5, 1, 1.5 and 2 give OH ratios of 0.603, 0.702, 0.799, 0.896 and 0.993. At twice the effective HONO, OH NMAE still amounts to 28.9%. The mean ratio alone hides timing and amplitude errors. The experiment has no independent HONO observation, so these scenarios cannot establish a preferred value. [OH regeneration](low_no.md#oh-regeneration-and-the-common-primary-source) depends on the same source.
+For LIM2, changing the rectangular feed from instantaneous to 300 s at the logged times changes the mean OH ratio from 0.7902 to 0.7891. The isoprene ratio changes from 1.199 to 1.241. The effective HONO multipliers 0, 0.5, 1, 1.5 and 2 give OH ratios of 0.594, 0.692, 0.789, 0.886 and 0.983. At twice the effective HONO, OH NMAE still amounts to 28.9%. The mean ratio alone hides timing and amplitude errors. The experiment has no independent HONO observation, so these scenarios cannot establish a preferred value. [OH regeneration](low_no.md#oh-regeneration-and-the-common-primary-source) depends on the same source.
 
 The [25-setting grid](../report/figures/chamber_grid.pdf) varies the common HONO concentration and the three delivered amounts together. UCC has smaller OH error than LIM1 at 24 of the 25 settings, and smaller error than M3 at four. The [full matched analysis](lim2_effects.md) also separates the effect of intrinsic rates from that of the other O₂ exchange rates.
 

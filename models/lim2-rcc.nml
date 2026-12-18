@@ -8,8 +8,9 @@
  name='LIM2, Case II RCC', pathway='resolved', exchange='mcm', hpcarp='novelli', photolysis='novelli'
 /
 &case_i
- ! OH on C1, CISOPAO2. LIM1 temperature shape anchored to Liu at 298 K.
- shift='lim1', k16_298_s=0.77, equilibrium='liu'
+ ! Case I CISOPAO2, 298 K. Seven-path Eckart k, provisional reported Z/beta.
+ ! The LIM1 k shape and 1653 K equilibrium slope are extrapolation assumptions.
+ shift='lim1', k16_298_s=1.198045, equilibrium='vanthoff', keq_298=0.005, dh_over_r_k=1653
  capture_cm3_s=2.4e-11, alpha=0.85, gamma=0.15
  hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.0002
  hpald_j_scale=1.0, hpald_oh_scale=1.0, hpce_loss_s=0.0

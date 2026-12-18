@@ -20,7 +20,7 @@ OUT ?= results
 JOBS ?= 2
 .PHONY: all run compare leuven study controls rates list species check test debug clean demo plots bundle
 .PHONY: campaign reports convergence pack-results forcing verify-campaign bulk-check
-.PHONY: paper paper-runs paper-assets check-paper effects check-effects lim2-compare budgets explorer m3-compare
+.PHONY: paper paper-runs paper-assets check-paper effects check-effects lim2-compare budgets explorer m3-compare case-i-compare audit-case-i
 all: $(BUILD)/kiste
 
 $(GEN)/.ready: model/mcm_latest_export.eqn model/kiste.eqn model/kiste.kpp tools/prepare_mechanism.py tools/generate.py
@@ -118,10 +118,18 @@ m3-compare: all
 	$(M3_CHECK) --config config/novelli_19.yaml --out "$(OUT)/m3_case/day19"
 	$(PYTHON) -m tools.m3_diagnostic --out "$(OUT)"
 
+# Separate the 298 K Case I inputs on fixed UCC and RCC backgrounds.
+audit-case-i:
+	$(PYTHON) -m tools.audit_case_i $(if $(JEREMY),"$(JEREMY)")
+	$(PYTHON) -m tools.case_i_geometry $(if $(JEREMY),"$(JEREMY)")
+case-i-compare: m3-compare
+	$(PYTHON) -m tools.case_i --exe $(BUILD)/kiste --out "$(OUT)" --jobs $(JOBS)
+
 # Matched factorial runs and attribution. Raw EDF files stay local.
-effects: m3-compare
+effects: case-i-compare
 	$(PYTHON) -m tools.run_effects --exe $(BUILD)/kiste --out "$(OUT)/effects" --jobs $(JOBS)
 	$(PYTHON) -m tools.chamber_grid --exe $(BUILD)/kiste --out "$(OUT)/effects" --jobs $(JOBS)
+	$(PYTHON) -m tools.chamber_grid --exe $(BUILD)/kiste --out "$(OUT)/effects" --jobs $(JOBS) --previous
 	$(PYTHON) -m tools.effect_analysis --out "$(OUT)"
 check-effects:
 	$(PYTHON) -m tools.effect_analysis --out "$(OUT)" --check

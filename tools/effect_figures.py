@@ -50,6 +50,57 @@ def ranking(folder, v):
 
 
 @plt.rc_context(STYLE)
+def case_i(folder, data):
+    """The same rate and equilibrium substitutions under both 20 July feeds."""
+    order = ["previous", "rate_only", "equilibrium_only", "eckart", "sheet3", "sheet4", "constant_K"]
+    labels = ["Earlier pair", "Eckart k only", "Reported K only", "LIM2-UCC", "K from Sheet 3",
+              "K from Sheet 4", "Constant K"]
+    fig, axes = plt.subplots(1, 3, figsize=(6.55, 3.04))
+    fig.subplots_adjust(left=.19, right=.985, bottom=.105, top=.805, wspace=.21)
+    fields = [("F16_I", "Case I shifts (ppbv)", (1.3, 3.58), [1.5, 2., 2.5, 3., 3.5]),
+              ("err_OH", "OH error (%)", (28.5, 37.), [29, 31, 33, 35, 37]),
+              ("err_products", "GC sum error (%)", (5, 32), [5, 10, 15, 20, 25, 30])]
+    for i, (ax, (column, title, limits, ticks)) in enumerate(zip(axes, fields)):
+        panel(ax, labels, title, limits, ticks, i == 0)
+        ax.axhspan(2.5, 3.5, color=LIGHT, zorder=-3)
+        ax.axhline(3.5, color=GRID, lw=.9)
+        for run, color, shape, offset in [("study", TEAL, "o", -.10), ("logged", ORANGE, "D", .10)]:
+            v = data.loc[run, "lim2-ucc"].loc[order, column]
+            ax.axvline(v.loc["previous"], color=color, lw=.85, ls="--", alpha=.67)
+            ax.scatter(v, np.arange(len(order))+offset, marker=shape, color=color, s=22,
+                       edgecolor="white", linewidth=.45, zorder=4)
+        if i == 0:
+            ax.get_yticklabels()[3].set_fontweight("bold")
+    key(fig, ["Inferred feeds", "Logged feeds"], [TEAL, ORANGE], ["o", "D"], .997)
+    save(fig, folder, "case_i")
+
+
+@plt.rc_context(STYLE)
+def case_i_windows(folder, data):
+    """Signed changes in agreement with SAPHIR at each of the three additions."""
+    from tools.effect_design import TARGETS
+    from tools.run_effects import SIGNALS
+
+    fig, axes = plt.subplots(2, 1, figsize=(6.55, 4.35))
+    fig.subplots_adjust(left=.195, right=.985, bottom=.105, top=.885, hspace=.51)
+    labels = [f"{model[-3:].upper()}   ·   {n}" for model in TARGETS for n in (1, 2, 3)]
+    for ax, dose, title in zip(axes, ["study", "logged"], ["Inferred amounts", "Logged amounts"]):
+        matrix = np.array([[data.at[(dose, target, key, n), "delta_nmae_pp"] for key in SIGNALS]
+                           for target in TARGETS for n in (1, 2, 3)])
+        cells(ax, matrix, 3.)
+        ax.axhline(2.5, color=INK, lw=1.1)
+        ax.set_yticks(range(len(labels)), labels)
+        ax.set_xticks(range(len(TAGS)), TITLES)
+        ax.xaxis.tick_top()
+        ax.set_title(title, loc="left", pad=5)
+        ax.set_ylabel("Model  ·  feed", labelpad=5)
+    fig.text(.10, .032, "Lower error", ha="left", weight="bold", color=TEAL)
+    fig.text(.545, .032, "Updated minus earlier NMAE (percentage points)", ha="center")
+    fig.text(.98, .032, "Higher error", ha="right", weight="bold", color=ORANGE)
+    save(fig, folder, "case_i_windows")
+
+
+@plt.rc_context(STYLE)
 def first_shift(folder, effects):
     """Change only the Case II k(T) against the capture-equivalent starting point."""
     order = ["lim1","m1","caltech","m2","m3"]

@@ -96,7 +96,29 @@ class Design(unittest.TestCase):
         self.assertEqual(source, OUTPUT.read_text())
         block = source.split('<script id="data" type="application/json">')[1].split('</script>')[0]
         db = json.loads(block)
+        from tools.case_i import design as case_i_design
         self.assertEqual(len(db["grid"]), 25)
+        for target in TARGETS:
+            for position, dose in [("1/0", "logged"), ("1/1", "koh")]:
+                for name in (target, target+"_previous"):
+                    np.testing.assert_allclose(db["grid"][position][name], db["runs"][dose][name][:8],
+                                               rtol=2.e-10)
+        self.assertEqual(len(db["case_i"]), 7)
+        self.assertEqual(len(db["distances"]), 28)
+        for key, block in db["distances"].items():
+            dose, target, signal = key.split("/")
+            self.assertEqual(len(block), 4)
+            self.assertEqual(block[0][0], sum(b[0] for b in block[1:]))
+            idx = list(db["signals"]).index(signal)
+            expected = [db["runs"][dose][n][idx] for n in ("m3", target+"_previous", target)]
+            np.testing.assert_allclose(block[0][1:4], expected, rtol=2.e-9)
+        for (target, setting), body in case_i_design().items():
+            model = f"{target}_{setting}"
+            self.assertEqual(db["models"][model], body)
+            for block in db["runs"].values():
+                self.assertIn(model, block)
+                if setting == "eckart":
+                    np.testing.assert_allclose(block[model], block[target], rtol=2.e-10)
         for key, entries in db["effects"].items():
             dose, target, ref = key.split("/")
             diff = np.subtract(db["runs"][dose][target], db["runs"][dose][ref])

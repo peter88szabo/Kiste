@@ -3,7 +3,7 @@
  name='LIM2 with York Z/beta', pathway='resolved', exchange='mcm', hpcarp='novelli', photolysis='novelli'
 /
 &case_i
- shift='lim1', k16_298_s=0.77, equilibrium='native'
+ shift='lim1', k16_298_s=1.198045, equilibrium='native'
  capture_cm3_s=2.4e-11, alpha=0.85, gamma=0.15
  hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.0002
 /

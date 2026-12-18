@@ -18,6 +18,7 @@ from tools.effect_design import (ALPHA, CASES, DOSES, GAMMA5, PAIR, REFERENCES, 
 from tools.run_effects import SIGNALS, refine
 from tools.chamber_grid import check as check_grid
 from tools.m3_diagnostic import verify as check_direct
+from tools.case_i import verify as check_case_i
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = {"lim2-ucc": "lim2", "lim2-rcc": "lim2_rcc"}
@@ -179,6 +180,7 @@ def main(root, check=False):
     verify(root, runs, models, lookup)
     check_grid(root/"effects", runs)
     check_direct(root, runs)
+    check_case_i(root)
     for name, data in analyze(runs, lookup).items():
         path = root/"effects"/name
         if check:

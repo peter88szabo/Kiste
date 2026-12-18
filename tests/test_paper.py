@@ -140,7 +140,12 @@ class PrimaryLossBudget(unittest.TestCase):
 @unittest.skipUnless((PAPER / "kiste.tex").exists(), "The portable solver archive omits the paper")
 class Paper(unittest.TestCase):
     def test_reference_tables(self):
-        self.assertEqual(assets(), (PAPER / "tables.tex").read_text())
+        source = assets()
+        self.assertEqual(source, (PAPER / "tables.tex").read_text())
+        panel = source.split(r"\CaseIMthreeRows", 1)[1].split(r"\newcommand", 1)[0]
+        self.assertIn("OH & ", panel)
+        self.assertIn("Product sum & ", panel)
+        self.assertNotIn("previous & ", panel)
 
     def test_portable_source(self):
         with tempfile.TemporaryDirectory() as folder:

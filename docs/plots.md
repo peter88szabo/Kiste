@@ -1,10 +1,25 @@
 # Kiste plot gallery
 
-**[Scientific report · 62 pages](../report/kiste.pdf)** · [Six main findings](../report/kiste.pdf#page=61) · [Offline comparison](../report/lim2-explorer.html) · [Editable LaTeX ZIP](../report/kiste-latex.zip) · [Page guide](../report/README.md)
+**[Scientific report · 66 pages](../report/kiste.pdf)** · [Six main findings](../report/kiste.pdf#page=65) · [Offline comparison](../report/lim2-explorer.html) · [Editable LaTeX ZIP](../report/kiste-latex.zip) · [Page guide](../report/README.md)
 
 [Chamber comparison · 15 pages](../results/reports/chamber.pdf) · [Sensitivity analysis · 21 pages](../results/reports/sensitivity.pdf) · [All 46 low-NO figures](../results/study/figures.pdf)
 
 The main comparison uses the 20 July 2016 SAPHIR experiment in [Novelli et al. (2020)](https://acp.copernicus.org/articles/20/3333/2020/). The points show measurements. Vertical lines mark injection starts. Open a PNG for a quick view or a PDF for the vector figure.
+
+## Comparing the Case I inputs
+
+[Earlier pair, updated LIM2, M3 and measurements](../results/reports/case_i_chamber.pdf) · [Direct M3 distances](../results/effects/case_i_m3.csv) · [Source check and discussion](case_i.md)
+
+[![Case I conversion, OH error and summed product error under both dose assumptions](../report/figures/case_i.png)](../report/figures/case_i.pdf)
+
+| 20 July trajectories | Inferred feeds | Logged feeds |
+|:--|:--|:--|
+| LIM2-UCC | [PDF](../results/reports/case_i_ucc_study.pdf) · [PNG](../results/reports/case_i_ucc_study.png) | [PDF](../results/reports/case_i_ucc_logged.pdf) · [PNG](../results/reports/case_i_ucc_logged.png) |
+| LIM2-RCC | [PDF](../results/reports/case_i_rcc_study.pdf) · [PNG](../results/reports/case_i_rcc_study.png) | [PDF](../results/reports/case_i_rcc_logged.pdf) · [PNG](../results/reports/case_i_rcc_logged.png) |
+
+[![Current minus earlier error for each isoprene addition](../report/figures/case_i_windows.png)](../report/figures/case_i_windows.pdf)
+
+[Changes after each feed](../results/effects/case_i_windows.csv) · [Why the third feed matters](case_i.md#which-feed-accounts-for-the-change) · [Case I analysis on pages 27–29](../report/kiste.pdf#page=27)
 
 ## Why the variants differ
 
@@ -29,9 +44,9 @@ The main comparison uses the 20 July 2016 SAPHIR experiment in [Novelli et al. (
 | Figure | Vector PDF | PNG |
 |:--|:--|:--|
 | Share of peroxy loss through H shifts and agreement with OH | [Page 1](../report/figures/overview.pdf) | [Preview](../report/figures/overview.png) |
-| Ratios of paired means on 18, 19 and 20 July at nominal doses | [Page 15](../report/figures/transfer.pdf) | [Preview](../report/figures/transfer.png) |
-| Gross HPALD, di-HPCARP and HPCE formation per case and interval | [Page 19](../report/figures/gross_products.pdf) | [Preview](../report/figures/gross_products.png) |
-| How dose assumptions affect the sensitivity of measurement errors | [Page 27](../report/figures/tradeoffs.pdf) | [Preview](../report/figures/tradeoffs.png) |
+| Ratios of paired means on 18, 19 and 20 July at nominal doses | [Page 16](../report/figures/transfer.pdf) | [Preview](../report/figures/transfer.png) |
+| Gross HPALD, di-HPCARP and HPCE formation per case and interval | [Page 20](../report/figures/gross_products.pdf) | [Preview](../report/figures/gross_products.png) |
+| How dose assumptions affect the sensitivity of measurement errors | [Page 31](../report/figures/tradeoffs.pdf) | [Preview](../report/figures/tradeoffs.png) |
 
 [![Paired sensitivity results for nominal and inferred isoprene amounts](../report/figures/tradeoffs.png)](../report/figures/tradeoffs.pdf)
 

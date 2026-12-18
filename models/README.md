@@ -17,9 +17,11 @@ make study
 
 ## Which file to use
 
+Both LIM2 presets use the [seven-path Case I Eckart result](../docs/case_i.md), **1.198045 s⁻¹** and the provisional reported **Z/β = 0.005** at 298 K. The UCC and RCC labels apply to Case II. `shift='lim1'` supplies only the temperature shape in Case I. The equilibrium slope of 1653 K is also an assumption. Inspect the anchors and slopes in `&case_i`.
+
 **[lim2-ucc.nml](lim2-ucc.nml)** is the recommended model. **[lim2-rcc.nml](lim2-rcc.nml)** is the alternative using the restricted calculation. They differ in the Case II shift and its paired equilibrium. The short selector `lim2` and the older `lim2_ucc` point to `lim2-ucc`. The selector `lim2_rcc` points to `lim2-rcc`. The standard output directories retain `lim2/` and `lim2_rcc/`. A custom command uses the selected filename unchanged. The distribution contains 20 distinct presets and three alias names.
 
-Up to revision `009c04c`, `lim2` selected RCC. To repeat that calculation on the current code, use `make run MODEL=lim2-rcc`. To edit a scenario independently, copy the file with `cp models/lim2-ucc.nml models/trial.nml` and edit the copy. The aliases in a Git checkout are symbolic links.
+Up to revision `009c04c`, `lim2` selected RCC. To reproduce the earlier RCC chemistry with the previous Case I pair, run `python3 -m tools.case_i --export results/work/case_i` followed by `make run MODEL=results/work/case_i/lim2-rcc_previous.nml OUT=results/work/rcc`. Select `lim2-ucc_previous.nml` for the earlier UCC chemistry. Both current presets use the updated Case I inputs. To edit a scenario independently, copy the file with `cp models/lim2-ucc.nml models/trial.nml` and edit the copy. The aliases in a Git checkout are symbolic links.
 
 The first pair of numbers in the table gives the intrinsic 1,6-H rate in s⁻¹ at 298 K for **Case I, 1-OH, C1** and **Case II, 4-OH, C4**. HPALD fractions apply per shifted radical in each family. The values are evaluated at exactly 298 K. Small differences from rounded values in [Novelli et al. (2020), Table 2](https://acp.copernicus.org/articles/20/3333/2020/) reflect the temperature equations in the supplement.
 
@@ -36,17 +38,17 @@ The first pair of numbers in the table gives the intrinsic 1,6-H rate in s⁻¹ 
 | [lim1.nml](lim1.nml) | 0.5208 / 5.7279 | 0.50 / 0.50 | Leuven Isoprene Mechanism 1, Fig. S5 and Table S8 exchange with Peeters et al. (2014) Eqs. 3a and 3b |
 | [caltech.nml](caltech.nml) | 0.40 / 3.60 | 0.40 / 0.40 | Caltech using the rounded 298 K anchors in the supplied Tier-2 presets |
 | [tier2_branching.nml](tier2_branching.nml) | 0.50 / 5.80 | 0.85 / 0.50 | Earlier Python branching and rounded shift anchors on the detailed network, with York exchange divided by five |
-| [lim2_shift.nml](lim2_shift.nml) | 0.77 / 9.37 | 0.50 / 0.50 | Change first-generation Z/β equilibrium and 1,6-H rates together |
-| [lim2_no_hpce.nml](lim2_no_hpce.nml) | 0.77 / 9.37 | 0.85 / 0.50 | Add allyl capture and LIM2 α/γ capture, route all γ to di-HPCARP |
-| **[lim2-ucc.nml](lim2-ucc.nml)** | **0.77 / 9.37** | **0.85 / 0.50** | **Leuven Isoprene Mechanism 2, Case II UCCSD(T) with Z/β = 0.00972. Uses the V3 γ5 text values** |
-| [lim2-rcc.nml](lim2-rcc.nml) | 0.77 / 6.12 | 0.85 / 0.50 | Alternative RCCSD(T) Case II pair with Z/β = 0.00985. Same Case I chemistry and second-generation yields |
-| [lim2_fig3.nml](lim2_fig3.nml) | 0.77 / 9.37 | 0.85 / 0.50 | Sensitivity to an approximate reading of V3 Fig. 3, 0.25% of γ in Case I |
+| [lim2_shift.nml](lim2_shift.nml) | 1.198045 / 9.37 | 0.50 / 0.50 | Change first-generation Z/β equilibrium and 1,6-H rates together |
+| [lim2_no_hpce.nml](lim2_no_hpce.nml) | 1.198045 / 9.37 | 0.85 / 0.50 | Add allyl capture and LIM2 α/γ capture, route all γ to di-HPCARP |
+| **[lim2-ucc.nml](lim2-ucc.nml)** | **1.198045 / 9.37** | **0.85 / 0.50** | **Leuven Isoprene Mechanism 2, Case II UCCSD(T) with Z/β = 0.00972. Uses the V3 γ5 text values** |
+| [lim2-rcc.nml](lim2-rcc.nml) | 1.198045 / 6.12 | 0.85 / 0.50 | Alternative RCCSD(T) Case II pair with Z/β = 0.00985. Same Case I chemistry and second-generation yields |
+| [lim2_fig3.nml](lim2_fig3.nml) | 1.198045 / 9.37 | 0.85 / 0.50 | Sensitivity to an approximate reading of V3 Fig. 3, 0.25% of γ in Case I |
 | [m0_normalized.nml](m0_normalized.nml) | 0 / 0 | — | Renormalize the four S2 fractions to 0.916. The printed sum of 0.920 plus 0.084 of minor pathways gives 1.004 |
-| [constant_c1.nml](constant_c1.nml) | 0.77 / 9.37 | 0.85 / 0.50 | Hold the Case I rate at 0.77 s⁻¹ through the experiment |
-| [constant_c4.nml](constant_c4.nml) | 0.77 / 9.37 | 0.85 / 0.50 | Hold the Case II rate at 9.37 s⁻¹ and keep UCC equilibrium |
-| [native_ratio.nml](native_ratio.nml) | 0.77 / 9.37 | 0.85 / 0.50 | Retain both York Z/β equilibrium ratios with the LIM2 shifts and capture |
+| [constant_c1.nml](constant_c1.nml) | 1.198045 / 9.37 | 0.85 / 0.50 | Hold the Case I rate at 1.198045 s⁻¹ through the experiment |
+| [constant_c4.nml](constant_c4.nml) | 1.198045 / 9.37 | 0.85 / 0.50 | Hold the Case II rate at 9.37 s⁻¹ and keep UCC equilibrium |
+| [native_ratio.nml](native_ratio.nml) | 1.198045 / 9.37 | 0.85 / 0.50 | Retain both York Z/β equilibrium ratios with the LIM2 shifts and capture |
 
-For an incremental comparison use `novelli_mcm → lim2_shift → lim2_no_hpce → lim2`. To isolate changes in individual parameters, start with `lim2` and use the sensitivity output. The first 15 models form the default comparison. Run `make controls` for the last three alongside `lim2`.
+For an incremental comparison use `novelli_mcm → lim2_shift → lim2_no_hpce → lim2`. To isolate changes in individual parameters, start with `lim2` and use the sensitivity output. The [default comparison](../config/novelli.yaml) runs 15 models. The two M3 Case II controls have a separate target, `make m3-compare`. Run `make controls` for the last three alongside `lim2`.
 
 For a complete decomposition of changes from LIM1, M1, M2, M3, Caltech, MCM or the Tier-2 models, see [Why the mechanisms differ](../docs/lim2_effects.md). Each [diagnostic input](../results/effects/models.zip) is a complete namelist. The reference capture step translates an older direct product split into an explicit reaction with the same net yield. Its inferred site fractions have no status as independent measurements.
 
@@ -69,7 +71,8 @@ Each case has independent parameters. The following example changes only Case I,
 
 ```fortran
 &case_i
- shift='lim1', k16_298_s=0.90, equilibrium='liu'
+ shift='lim1', k16_298_s=0.90
+ equilibrium='vanthoff', keq_298=0.005, dh_over_r_k=1653
  capture_cm3_s=2.4e-11, alpha=0.80
  hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.0002
  hpald_j_scale=1.0, hpald_oh_scale=1.0, hpce_loss_s=0.0
@@ -85,7 +88,9 @@ Retain `&mechanism` and `&case_ii` in the file. The section order is mechanism, 
 | `hpcarp`, `photolysis` | Each takes `mcm` or `novelli` for the aldehyde H shift or HPALD/PACALD photolysis |
 | `shift` | `lim1`, `mcm`, `caltech`, `rcc` or `ucc` chooses the temperature dependence. `constant` uses the same rate at every T |
 | `k16_298_s` | Optional reference rate in s⁻¹. The selected shape is multiplied by the requested value divided by its 298 K value. Required for `constant`. Zero disables that shift |
-| `equilibrium` | `native` keeps the selected exchange, `liu` sets Case I Z/β, `rcc` and `ucc` set Case II Z/β. The two SI profiles cover 280–320 K. Use `lim1` or `caltech` to preserve the corresponding Z/β equations while changing the other exchange rates |
+| `equilibrium` | `native` keeps the selected exchange, `vanthoff` uses the explicit ratio and slope below, `liu` reproduces the older Case I ratio, `rcc` and `ucc` set Case II Z/β. The two SI profiles cover 280–320 K. Use `lim1` or `caltech` to preserve the corresponding Z/β equations while changing the other exchange rates |
+| `keq_298` | Positive [Z]/[β] at 298 K for `equilibrium='vanthoff'`. Both arms accept this option |
+| `dh_over_r_k` | ΔH/R in K for β → Z. The ratio is `keq_298 × exp[dh_over_r_k × (1/298 − 1/T)]`. Choose zero to hold the ratio constant. Supply both inputs only for `vanthoff` |
 | `capture_cm3_s` | Total post-shift allyl + O₂ coefficient in cm³ molecule⁻¹ s⁻¹ |
 | `alpha`, `gamma` | Site fractions. Supply either one or both summing to one |
 | `hpald_from_alpha` | Fraction of α capture forming δ-HPALD + HO₂. The residual goes to a separately tracked unassigned product |

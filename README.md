@@ -4,16 +4,17 @@ Kiste simulates gas-phase isoprene oxidation in a well-mixed chamber. A Fortran 
 
 **LIM means Leuven Isoprene Mechanism.** One executable reads a separate model file for each scenario. Switch files or edit either isomer's parameters without recompiling. [The step-by-step guide](readm.md) shows how to make a run, change the kinetics, design an experiment and read the results.
 
-**LIM2 now defaults to [LIM2-UCC](models/lim2-ucc.nml)**, with the Case II 1,6-H shift at 9.37 s⁻¹ and Z/β = 0.00972 at 298 K. [LIM2-RCC](models/lim2-rcc.nml) retains 6.12 s⁻¹ and 0.00985. Both use full temperature profiles. Use `make lim2-compare OUT=results/work JOBS=3` for the two files alongside M2, M3 and LIM1.
+**LIM2 now defaults to [LIM2-UCC](models/lim2-ucc.nml)**, with the Case II 1,6-H shift at 9.37 s⁻¹ and Z/β = 0.00972 at 298 K. [LIM2-RCC](models/lim2-rcc.nml) retains 6.12 s⁻¹ and 0.00985. Both use the [Case I Eckart calculation](docs/case_i.md) with **1.198045 s⁻¹** and provisional **Z/β = 0.005** at 298 K. Case II has a temperature table. The Case I temperature dependence is assumed. Use `make lim2-compare OUT=results/work JOBS=3` for the two files alongside M2, M3 and LIM1.
 
 ## Results from the completed runs
 
-**[Read the scientific report](report/kiste.pdf)** · [Six main findings, pp. 61–62](report/kiste.pdf#page=61) · [Editable LaTeX package](report/kiste-latex.zip) · [Main TeX file](report/kiste.tex) · [Page and build guide](report/README.md)
+**[Read the scientific report](report/kiste.pdf)** · [Six main findings, pp. 65–66](report/kiste.pdf#page=65) · [Editable LaTeX package](report/kiste-latex.zip) · [Main TeX file](report/kiste.tex) · [Page and build guide](report/README.md)
 
 The report compares the mechanisms, follows each isomer through both generations and tests how the interpretation changes with the dose. It includes the [changes by reaction group](report/figures/contributions.pdf), [OH and carbonyl budgets](report/figures/channel_budget.pdf), [chamber uncertainty tests](report/figures/chamber_grid.pdf), the [primary peroxy loss budget](report/figures/overview.pdf) and [paired sensitivity tests with inferred and nominal amounts](report/figures/tradeoffs.pdf).
 
 | Open | Contents |
 |:--|:--|
+| **[Case I source and sensitivity](docs/case_i.md)** · [Comparisons](results/effects/case_i.csv) | Seven-path Eckart sum, alternative equilibrium inputs and separate effects of the two Case I changes on all four schedules |
 | [Download the interactive comparison](report/lim2-explorer.html) | Open locally in a browser to change individual reaction groups, inspect the errors and save a complete Fortran model input |
 | **[Why the mechanisms differ](docs/lim2_effects.md)** · [Reaction contributions](results/effects/effects.csv) | Both LIM2 versions compared with LIM1, M1, M2, M3, Caltech, Tier-2 and both MCM references under two injection schedules |
 | [Chamber report · PDF](results/reports/chamber.pdf) | Agreement with SAPHIR for 18–20 July 2016, the three injections, comparison to the reduced Python model, product formation and limitations |
@@ -21,15 +22,27 @@ The report compares the mechanisms, follows each isomer through both generations
 | **[Plot gallery](docs/plots.md)** · [All low-NO plots · PDF](results/study/figures.pdf) | Individual PNG and vector PDF figures, by experiment, mechanism and sensitivity test |
 | [Chamber analysis](docs/low_no.md) · [Sensitivity analysis](docs/sensitivity.md) | Findings, assumptions, calculations and links to the underlying output |
 
-With the 20 July additions inferred from OH reactivity, **LIM2-UCC reduces all seven errors relative to LIM1**. OH error falls from 35.45% to 33.05% and product error from 19.04% to 8.15%. Mean OH is still 20.1% low. M3 gives smaller errors for six signals. UCC fits CO buildup more closely.
+With the 20 July additions inferred from OH reactivity, **LIM2-UCC reduces all seven errors relative to LIM1**. OH error falls from 35.45% to 33.41% and product error from 19.04% to 10.14%. Mean OH is still 21.1% low. M3 gives smaller errors for six signals. UCC fits CO buildup more closely.
+
+**What changed from the earlier LIM2?** With the same inferred feeds, the earlier Case I pair gave slightly lower OH error (33.05%) and lower GC sum error (8.15%) for UCC. The faster Eckart rate alone lowers OH error to 30.77%. The lower K reduces the supply of Z radicals and offsets that gain. With logged amounts the new pair improves the product comparison. [Compare the pairs against SAPHIR and M3](docs/case_i.md#changes-against-saphir-and-m3), [open the overlays](results/reports/case_i_chamber.pdf) or [compare individual injections](report/figures/case_i_windows.pdf).
 
 The causes differ among references. Compared with M1, the revised Case I Z/β ratio supplies substantially more reactive peroxy radicals. Compared with LIM1, faster shifts and faster O₂ exchange outweigh the effect of smaller Z/β ratios. Compared with M3, those two first-generation effects largely cancel. The strongest product result changes with delivery. With nominal doses, LIM1 has a smaller error for the product sum than either LIM2 variant. The inference depends on the injected amounts, the approximate wall sources and the assumed temperature dependence of the Case I shift. The data contain no direct HPCE measurement. The reconstructed bulk rates differ from Novelli's Table 2.
 
 [![SAPHIR measurements and M3, LIM1, LIM2-RCC and LIM2-UCC predictions](results/study/plots/lim2_comparison.png)](results/study/plots/lim2_comparison.pdf)
 
-**Changing only the Case II rate and equilibrium on M3** improves OH, HO₂* and ΔCO on all three nominal days with either pair. On 20 July with inferred amounts the UCC pair lowers OH error from 32.52% to 31.57%. Adding the remaining Case I and yield changes brings it to 33.05%. [See the steps](docs/lim2_effects.md#why-adding-the-case-ii-pair-to-m3-helps-more-than-the-full-update) and [the control plots](results/reports/m3_diagnostics.pdf). Use `make m3-compare OUT=results/work JOBS=2` to repeat these controls.
+**Changing only the Case II rate and equilibrium on M3** improves OH, HO₂* and ΔCO on all three nominal days with either pair. On 20 July with inferred amounts the UCC pair lowers OH error from 32.52% to 31.57%. Adding the remaining Case I and yield changes brings it to 33.41%. [See the steps](docs/lim2_effects.md#why-adding-the-case-ii-pair-to-m3-helps-more-than-the-full-update) and [the control plots](results/reports/m3_diagnostics.pdf). Use `make m3-compare OUT=results/work JOBS=2` to repeat these controls.
 
 The [plot gallery](docs/plots.md) shows the archived runs. To generate your own figures and offline reports, run `make campaign OUT=results/repeat` and open `results/repeat/README.md`. The measured EDF files, full trajectories and run archives stay local.
+
+### Reproduce the earlier Case I pair
+
+The [earlier calculation](docs/case_i.md) used 0.77 s⁻¹ and K = 0.008344 at 298 K. Export the controls once, then select any combination of inputs. This example compares the earlier UCC pair, the current UCC pair and M3 with identical forcing.
+
+```sh
+python3 -m tools.case_i --export results/work/case_i
+python3 kiste.py --models m3 results/work/case_i/lim2-ucc_previous.nml lim2-ucc \
+  --out results/work/previous_vs_current --jobs 2
+```
 
 ## Choose a model
 
@@ -41,21 +54,21 @@ The [plot gallery](docs/plots.md) shows the archived runs. To generate your own 
 | [m3_case2_ucc](models/m3_case2_ucc.nml) · [m3_case2_rcc](models/m3_case2_rcc.nml) | Diagnostic inputs that change only the Case II shift and equilibrium on M3. They keep its direct products and 75% HPALD in both families |
 | **[lim1](models/lim1.nml)** | Leuven Isoprene Mechanism 1 on MCM as tested in Fig. S5. Uses Table S8 exchange and Peeters et al. (2014) H shifts |
 | **[lim2-ucc](models/lim2-ucc.nml)** · `lim2` | Leuven Isoprene Mechanism 2, the default. Revised first-generation Z-δ peroxy shifts and equilibria, explicit allyl + O₂ capture, α/γ fractions, HPALD, di-HPCARP and γ5 epoxide chemistry |
-| **[lim2-rcc](models/lim2-rcc.nml)** | Alternative Case II rate and equilibrium. Use this file to repeat the former `lim2` calculation from commit `009c04c` |
+| **[lim2-rcc](models/lim2-rcc.nml)** | Alternative Case II rate and equilibrium. Shares the updated Case I inputs with UCC |
 | [tier2_branching](models/tier2_branching.nml) | The earlier reduced Python study's rounded anchors and branching applied to the detailed network |
 
 The [full catalogue of 20 mechanisms](models/README.md) includes controls for exchange, temperature, capture, γ5 and the Case II RCCSD(T) and UCCSD(T) calculations. The [chemical sources and equations](docs/chemistry.md) identify the original SI tables and manuscript version.
 
 | LIM2 input or output | Case I · 1-OH, C1 | Case II · 4-OH, C4 |
 |:--|--:|--:|
-| First-generation Z-δ peroxy 1,6-H at 298 K, s⁻¹ | 0.77 | 9.37 |
-| Z/β equilibrium at 298 K | 0.00834 | 0.00972 |
+| First-generation Z-δ peroxy 1,6-H at 298 K, s⁻¹ | 1.198045 | 9.37 |
+| Z/β equilibrium at 298 K | 0.005 (provisional) | 0.00972 |
 | Post-shift allyl + O₂ at 300 K, cm³ molecule⁻¹ s⁻¹ | 2.4 × 10⁻¹¹ | 1.3 × 10⁻¹¹ |
 | α / γ capture | 85% / 15% | 50% / 50% |
 | γ5 fraction **within γ** at 300 K, 760 Torr | 0.02% | 2.5% |
 | HPALD / di-HPCARP / HPCE per captured allyl | 85% / 14.997% / 0.003% | 50% / 48.75% / 1.25% |
 
-The main file uses the V3 manuscript text for Case I. [lim2_fig3](models/lim2_fig3.nml) tests the approximate 0.25% figure reading. Case I uses the LIM1 curve rescaled to a single 298 K rate. Case II uses the supporting tables with tunnelling over 280–320 K.
+For second-generation γ5, the main file uses the V3 manuscript text for Case I. [lim2_fig3](models/lim2_fig3.nml) tests the approximate 0.25% figure reading. Case I uses the LIM1 curve rescaled to a single 298 K rate. Case II uses the supporting tables with tunnelling over 280–320 K.
 
 ## Build and run
 
@@ -80,6 +93,8 @@ The example has two isoprene feeds and an NO pulse. It works without chamber fil
 | `make paper` | Build the reference PDF and portable LaTeX ZIP under `report/` from checked-in sources and figures. No EDF files or chemical solver needed |
 | `make check-paper` / `make paper-assets` | Check the tables and offline page or regenerate them and the comparison plots from the reference summaries |
 | `make explorer` | Build [the offline comparison](report/lim2-explorer.html) from saved results |
+| `make audit-case-i` | Reconstruct the seven-path rate and check the workbook against the local Gaussian files. No chamber integration |
+| `make case-i-compare` | Compare the earlier and updated pairs, crossed inputs and K alternatives on four schedules. Plot both variants with M3 and SAPHIR |
 | `make m3-compare` | Compare the two Case II pairs on M3 on all three July days. The two main plots are in `reports/m3_diagnostics.pdf` |
 | `make paper-runs JOBS=3` | After `make campaign`, add the loss calculation and nominal-dose sensitivity and control runs, then verify both campaigns |
 | `make effects JOBS=4` | After the campaign, run the matched chemical substitutions for both LIM2 inputs and both dose conventions. Resumes from validated inputs in `build/effects/` |

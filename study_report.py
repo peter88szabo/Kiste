@@ -150,10 +150,13 @@ def chamber_report(root, scores, reference, recycling):
                    f"{focus.at['OH_cm3','correlation']:.2f}, {focus.at['HO2star_cm3','correlation']:.2f} and "
                    f"{focus.at['RO2star_cm3','correlation']:.2f}. Correlation can remain high despite a bias in the mean.")
         if (study/"plots/lim2_comparison.png").exists():
+            rates = pd.read_csv(study/"lim2/reference_rates.csv").query("T_K == 298").set_index("site")
+            rcc = pd.read_csv(study/"lim2_rcc/reference_rates.csv").query("T_K == 298").set_index("site")
+            first, u, r = rates.loc["C1"], rates.loc["C4"], rcc.loc["C4"]
             book.plate("02    /    Low NO", "The two Case II calculations",
-                       "Both LIM2 models use the same Case I shift, capture and products. UCC pairs a Case II "
-                       "rate of 9.37 s⁻¹ with Z/β = 0.00972 at 298 K. RCC pairs 6.12 s⁻¹ with 0.00985. "
-                       "Both follow the tabulated temperature dependence.",
+                       f"At 298 K both models use Case I k = {first.k16_s:.7g} s⁻¹ and Z/β = {first.Keq_Z_beta:.6g}. "
+                       f"Case II uses {u.k16_s:g} s⁻¹ and {u.Keq_Z_beta:g} for UCC or {r.k16_s:g} s⁻¹ and "
+                       f"{r.Keq_Z_beta:g} for RCC. Both use the same capture fractions and product yields.",
                        study/"plots/lim2_comparison.png",
                        f"OH error is {errors.loc['lim2','OH_cm3']:.2f}% for UCC, "
                        f"{errors.loc['lim2_rcc','OH_cm3']:.2f}% for RCC and {errors.loc['m3','OH_cm3']:.2f}% for M3. "
@@ -299,7 +302,7 @@ def chamber_report(root, scores, reference, recycling):
         book.heading("Bulk 1,6-H rates in s⁻¹")
         rows = []
         for m, original in [("novelli_mcm","0.002"),("m1","0.002"),("m2","0.006"),("m3","0.006"),
-                            ("lim1","0.008"),("lim2","—")]:
+                            ("lim1","0.008"),("lim2_rcc","—"),("lim2","—")]:
             row = means.loc[m]
             rows.append([display(m),original,number(row.pool_weighted_kbulk_s,".5f"),
                          number(row.mean_kbulk_ss_s,".5f"),number(row.mean_kbulk_ss_298_s,".5f")])
@@ -311,16 +314,15 @@ def chamber_report(root, scores, reference, recycling):
         book.paragraph("The published bulk rates are not reproduced. These definitions, the radical bath and chamber "
                        "calibration matter. No rate was adjusted to force agreement.")
         book.heading("Kinetic assumptions")
-        book.paragraph("LIM1 uses the printed Table S8 O₂ exchange, the Peeters temperature laws and a 50% HPALD "
-                       "branch in each case. LIM2 uses a Case I anchor at 298 K with an assumed LIM1 temperature shape. "
-                       "Case II uses UCCSD(T) with tunnelling, 9.37 s⁻¹ at 298 K and its paired Z/β over 280–320 K.")
-        book.paragraph("LIM2 imposes revised Z/β equilibrium ratios by changing Z redissociation. O₂ capture and "
-                       "conditional γ5 probabilities stay fixed at their 300 K values. Accuracy outside that reference "
-                       "condition requires further kinetic data.")
+        book.paragraph("LIM1 uses Table S8 exchange, Peeters temperature laws and 50% HPALD. LIM2 uses the "
+                       "Case I Eckart sum and provisional Z/β at 298 K. The LIM1 rate shape and 1653 K equilibrium "
+                       "slope are assumptions. The Case II pairs cover 280–320 K.")
+        book.paragraph("LIM2 changes Z redissociation to set Z/β. It holds O₂ capture and conditional γ5 "
+                       "probabilities at their 300 K values.")
         book.heading("Sources and files")
         book.paragraph("Novelli et al. (2020), doi.org/10.5194/acp-20-3333-2020, Table 2, Fig. S5 and Tables S2–S5, S8. "
                        "Peeters et al. (2014), doi.org/10.1021/jp5033146, Eqs. 3a and 3b. Kinetic sources and local "
-                       "supporting tables are listed in docs/chemistry.md.")
+                       "tables are listed in docs/chemistry.md. See docs/case_i.md for the Eckart calculation.")
         book.paragraph("The electronic reports contain the run settings, injection windows, model-specific time series "
                        "and per-instrument statistics. See results/README.md for the index.")
         validation = bulk_figure(root)
@@ -575,6 +577,15 @@ def reports(root, folder=None):
               "* [Sensitivity errors against measurements](study/sensitivity_scores.csv)",
               "* [OH regeneration diagnostic](reports/oh_regeneration.csv)",
               "* [Shift and equilibrium response traces](reports/shift_exchange.pdf) and [paired differences](reports/shift_exchange.csv)"]
+    if (out/"case_i_chamber.pdf").exists():
+        lines += ["* [Earlier and revised Case I versus the observations and M3](reports/case_i_chamber.pdf)",
+                  "* [Case I controls](effects/case_i.csv), [direct differences from M3](effects/case_i_m3.csv) "
+                  "and [changes by injection](effects/case_i_windows.csv)",
+                  "* [GC components](effects/case_i_products.csv) and [earlier β and Z exposures](effects/previous_exposure.csv)"]
+    if (root/"effects/previous_grid.csv").exists() and (root/"effects/chamber_grid.csv").exists():
+        lines += ["* [Chamber input grid](effects/chamber_grid.csv) and [earlier Case I grid](effects/previous_grid.csv)"]
+    if (out/"m3_diagnostics.pdf").exists():
+        lines += ["* [Changing the Case II pair within M3](reports/m3_diagnostics.pdf)"]
     if forcing is not None:
         lines += ["* [HONO and feed duration scans](reports/forcing_sensitivity.pdf) and [scores](reports/forcing_sensitivity.csv)"]
     if (root/"bulk_rates.csv").exists():

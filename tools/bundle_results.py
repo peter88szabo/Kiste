@@ -21,11 +21,15 @@ def pack(root):
                  "python_reference.csv", "python_reference.json", "python_comparison.csv"):
         if (reports/name).is_file():
             pages.append(reports/name)
+    pages.extend(sorted(reports.glob("case_i_*.pdf")))
+    pages.extend(sorted(reports.glob("case_i_*.png")))
     extra = [root/name for name in ("convergence.csv", "convergence_gamma5.csv", "reference_rates_all.csv", "bulk_rates.csv")
              if (root/name).is_file()]
     extra.extend(root/"effects"/name for name in ("models.csv", "models.zip", "runs.csv", "effects.csv",
                                                    "controls.csv", "interactions.csv", "chamber_grid.csv",
-                                                   "m3_direct.csv", "m3_windows.csv")
+                                                   "m3_direct.csv", "m3_windows.csv", "case_i.csv", "case_i_m3.csv",
+                                                   "case_i_windows.csv", "case_i_products.csv",
+                                                   "previous_grid.csv", "previous_exposure.csv")
                  if (root/"effects"/name).is_file())
     files = [root/"README.md", *pages, *extra]
     for run in [*RUNS, "peroxy_fates", "nominal_sensitivity", "nominal_controls",

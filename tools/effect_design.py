@@ -49,6 +49,9 @@ REFERENCES = {
     "mcm": Reference("mcm", "mcm", (.5, .5), YORK, background="mcm"),
     "tier2_branching": Reference("mcm_div5", "mcm", (.85, .5), (.5, 5.8)),
 }
+# 298 K Case I inputs. The February summary gives only one temperature.
+CASE_I_RATE = 1.198045
+CASE_I_EQ = "equilibrium='vanthoff', keq_298=0.005, dh_over_r_k=1653"
 ALPHA = (.85, .50)
 GAMMA5 = (.0002, .025)
 CAPTURE = (2.4e-11, 1.3e-11)
@@ -109,17 +112,17 @@ def resolved(reference, target, active, *, test=None, site=None):
         shift, anchor = source.shift, source.anchors[i]
         if changed("shift"):
             shift = ("lim1", rate)[i]
-            anchor = (.77, 9.37 if rate == "ucc" else 6.12)[i]
+            anchor = (CASE_I_RATE, 9.37 if rate == "ucc" else 6.12)[i]
         if test == "off" and site in (None, case):
             anchor = 0.
         # When only the remaining exchange coefficients move to York, restore
         # the reference Z/beta ratio via k_minus_Z. The Tier-2 factor of five
         # cancels from the ratio. Native avoids roundoff in the endpoint.
-        eq = "native"
+        eq = "equilibrium='native'"
         if changed("equilibrium"):
-            eq = ("liu", ratio)[i]
+            eq = CASE_I_EQ if i == 0 else f"equilibrium='{ratio}'"
         elif exchange != source.exchange and source.exchange != "mcm_div5":
-            eq = source.exchange
+            eq = f"equilibrium='{source.exchange}'"
         alpha = ALPHA[i] if changed("partition") else source.hpald[i]
         e = GAMMA5[i] if changed("epoxide") else 0.
         ha = .90 if test == "alpha90" and site == case else 1.
@@ -131,7 +134,7 @@ def resolved(reference, target, active, *, test=None, site=None):
             alpha = source.hpald[i]
             e = (1-ALPHA[i])*GAMMA5[i]/(1-alpha)
         strength = "" if anchor is None else f", k16_298_s={anchor}"
-        rows.extend([f"&case_{case.lower()}", f" shift='{shift}'{strength}, equilibrium='{eq}'",
+        rows.extend([f"&case_{case.lower()}", f" shift='{shift}'{strength}, {eq}",
                      f" capture_cm3_s={CAPTURE[i]}, alpha={alpha}, gamma={1-alpha:.12g}",
                      f" hpald_from_alpha={ha}, hpald_from_gamma={hg}, hpce_from_gamma={e}", "/"])
     return "\n".join(rows) + "\n"

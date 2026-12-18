@@ -69,6 +69,8 @@ fieldset {margin:12px 0;border:none;padding:0}
 pre {font:normal .85rem/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f6;padding:14px}
 #trial-label {font-size:1.15rem;margin:20px 0 4px;max-width:60ch}
 tr.focus {background:var(--tint)}
+#case-distances {border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+#distance-title {margin-bottom:6px}
 #matrix {border-collapse:separate;border-spacing:3px;max-width:810px;margin:auto}
 #matrix th {background:none}
 #matrix td {border:none;border-radius:3px;color:#18323f;font-weight:600}
@@ -154,9 +156,30 @@ footer p {margin-top:8px}
   <pre id="command"></pre>
  </details>
 </section>
+<section aria-labelledby="case-title">
+ <p class="eyebrow">03 &nbsp; Case I kinetics</p>
+ <h2 id="case-title">How do the rate and equilibrium interact?</h2>
+ <p class="note">The earlier pair used 0.77 s⁻¹ and Z/β = 0.00834 at 298 K. The new pair uses 1.198045 s⁻¹ with Eckart tunnelling and the reported Z/β = 0.005. Each single change starts from the earlier pair. Case II and the product chemistry stay fixed.</p>
+ <div class="wrap"><table id="case-table" aria-label="Case I control results"></table></div>
+ <p class="note">Choose a row to inspect all signals or save the input in section 02. The two sheet entries use the Eckart rate with alternative workbook ratios, 0.004611 and 0.004019. Constant K holds 0.005 throughout the day. The other new ratios use the assumed 1653 K slope.</p>
+ <div id="case-distances" hidden>
+  <h3 id="distance-title">Agreement with SAPHIR and distance from M3</h3>
+  <p class="note">The first three errors compare each prediction with the measurements. The change in error is new minus earlier. The last three columns compare the curves directly. Each distance uses the sum of absolute M3 values at the same sample times as its denominator.</p>
+  <div class="wrap"><table id="distance-table" aria-labelledby="distance-title"></table></div>
+  <p id="distance-note" class="note"></p>
+ </div>
+</section>
 <section id="grid" aria-labelledby="gridtitle">
- <p class="eyebrow">03 &nbsp; Chamber assumptions</p>
- <h2 id="gridtitle">Does the ranking change?</h2>
+ <p class="eyebrow">04 &nbsp; Chamber assumptions</p>
+ <div class="flex">
+  <h2 id="gridtitle">Does the ranking change?</h2>
+  <label>Compare the selected LIM2 with
+   <select id="grid-ref">
+    <option value="reference">The selected reference</option>
+    <option value="previous">Its earlier Case I pair</option>
+   </select>
+  </label>
+ </div>
  <p id="gridtext"></p>
  <div class="wrap"><table id="matrix" aria-label="LIM2 minus reference NMAE in percentage points"></table></div>
  <p class="note">Rows scale effective HONO. Columns move each feed from its nominal to its inferred amount. The outline marks the selected schedule. Teal cells have lower LIM2 error and orange cells have higher error. The 25 model comparisons receive no probability weights.</p>
@@ -165,7 +188,7 @@ footer p {margin-top:8px}
 <footer>
  <strong>Kiste &nbsp;·&nbsp; Leuven Isoprene Mechanism</strong>
  <p>Offline results from the 10 s forcing calculations. The full model comparisons and the chamber grid stay fixed while you test a hybrid. All numbers are computed from archived integrations. No solver or network is required to view them.</p>
- <p>HO₂* and RO₂* include the instrument responses. The GC sum contains MVK, MACR and ISOPOOH at 12 samples. HPALD and HPCE are model predictions. The Case I shift uses the LIM1 temperature shape at a revised 298 K anchor. The chamber calculation holds the capture fractions and conditional yields fixed.</p>
+ <p>HO₂* and RO₂* include the instrument responses. The GC sum contains MVK, MACR and ISOPOOH at 12 samples. HPALD and HPCE are model predictions. Both LIM2 variants use the seven-path Eckart rate of 1.198045 s⁻¹ and provisional Z/β of 0.005 at 298 K in Case I. The LIM1 rate shape and 1653 K equilibrium slope are assumptions. The chamber calculation holds the capture fractions and conditional yields fixed.</p>
 </footer>
 <script id="data" type="application/json">@@KISTE_DATA@@</script>
 <script>
@@ -191,6 +214,7 @@ const tests = {
   alpha90_I:"90% of α forms HPALD · I", alpha90_II:"90% of α forms HPALD · II",
   gamma10_I:"10% of γ forms HPALD · I", gamma10_II:"10% of γ forms HPALD · II"
 };
+for (const [id,label] of Object.entries(db.case_i)) tests["case_"+id] = "Case I · "+label;
 const signals = Object.values(db.signals);
 const addOption = (select,id,label) => select.add(new Option(label,id));
 Object.keys(db.groups).forEach(id => addOption($("reference"),id,labels[id]));
@@ -247,19 +271,62 @@ function summary(s) {
     "<tbody>"+rows+"</tbody><tfoot><tr><th>Full change</th><td></td>"+value(diff,err)+"<td></td><td></td></tr></tfoot>";
   $("orders").innerHTML = tableHeader(["Change ("+delta+")","First","Average","Last"])+"<tbody>"+details+"</tbody>";
 }
+function compareCaseI(s) {
+  const {target,metric,signal,unit,delta,runs,err} = s;
+  const before = runs[target+"_previous"][metric];
+  const after = runs[target][metric];
+  const head = [labels[target],signal+(err?" error":"")+" ("+unit+")","Δ vs earlier ("+delta+")","Δ vs new ("+delta+")"];
+  let html = tableHeader(head)+"<tbody>";
+  for (const [id,label] of Object.entries(db.case_i)) {
+    const x = runs[target+"_"+id][metric];
+    html += '<tr class="'+(id==="eckart"?"focus":"")+'"><th scope="row"><button data-case="'+id+'">'+label+'</button></th><td>'+
+      fmt(x)+"</td>"+value(x-before,err)+value(x-after,err)+"</tr>";
+  }
+  $("case-table").innerHTML = html+"</tbody>";
+  const key = [s.dose,target,Object.keys(db.signals)[metric]].join("/");
+  const block = db.distances[key];
+  $("case-distances").hidden = !block;
+  if (!block) return;
+  $("distance-title").textContent = labels[target]+" · "+signal+" against SAPHIR and M3";
+  const columns = ["Interval","Samples","M3 error","Earlier error","New error","Δ error (pp)",
+    "Earlier to M3","New to M3","Earlier to new"];
+  let body = tableHeader(columns)+"<tbody>";
+  const cell = x=>"<td>"+fmt(x,false,2)+"%</td>";
+  block.forEach(([n,m3,old,now,a,b,ab],i)=>{
+    body += '<tr class="'+(i===0?"focus":"")+'"><th scope="row">'+(i===0?"All feeds":"Feed "+i)+
+      "</th><td>"+n+"</td>"+cell(m3)+cell(old)+cell(now)+value(now-old,true)+cell(a)+cell(b)+cell(ab)+"</tr>";
+  });
+  $("distance-table").innerHTML = body+"</tbody>";
+  const [,m3,old,now,a,b] = block[0];
+  const winner = (x,y)=>x===y ? "The two inputs are equally close to " :
+    (x<y ? "The earlier pair is closer to " : "The updated pair is closer to ");
+  $("distance-note").textContent = winner(old,now)+"SAPHIR. "+winner(a,b)+
+    "M3. Each interval starts at an isoprene addition. The full result pools all valid samples.";
+}
+$("case-table").addEventListener("click", e=>{
+  const id = e.target.dataset.case;
+  if (!id) return;
+  $("control").value = "case_"+id;
+  trial(state());
+  $("control").focus();
+});
 function drawGrid(s) {
   const {ref,target,dose,metric,err,signal} = s;
   $("grid").hidden = !err;
   if (!err) return;
+  const previous = $("grid-ref").value==="previous";
+  const baseline = previous ? target+"_previous" : ref;
+  const title = previous ? "its earlier Case I pair" : labels[ref];
   const f = [0,.25,.5,.75,1], scales = [1.5,1.25,1,.75,.5];
   const cells = scales.map(h=>f.map(t=>{
     const row = db.grid[h+"/"+t];
-    return row[target][metric]-row[ref][metric];
+    return row[target][metric]-row[baseline][metric];
   }));
   const max = Math.max(...cells.flat().map(Math.abs),1e-16);
   const count = cells.flat().filter(x=>x<0).length;
-  $("gridtext").textContent = labels[target]+" has a lower "+signal+" error than "+labels[ref]+" at "+count+
-    " of 25 settings. Each cell gives the difference in percentage points.";
+  $("gridtext").textContent = labels[target]+" has a lower "+signal+" error than "+title+" at "+count+
+    " of 25 settings. Each cell gives the difference in percentage points."+
+    (previous ? " Only the Case I rate and equilibrium change." : "");
   let html = tableHeader(["HONO ×","Nominal","25%","50%","75%","Inferred"])+"<tbody>";
   cells.forEach((row,i)=>{
     html += '<tr><th scope="row">'+scales[i].toFixed(2)+"</th>";
@@ -301,6 +368,8 @@ function selected(s) {
   if (test==="m3pair" && s.ref==="m3") {
     return ["m3_case2_"+s.target.slice(-3),"Direct M3 products, 75% HPALD and unchanged Case I. Only the Case II rate and equilibrium come from "+labels[s.target]+"."];
   }
+  if (test.startsWith("case_")) return [s.target+"_"+test.slice(5),
+    "Only Case I kinetics change from the selected LIM2. Section 03 compares each input with both the earlier and updated pairs."];
   if (test==="target") return [s.target,"Full LIM2 mechanism with the paired Case II curves."];
   if (test.startsWith("old_hpald")) return [s.idx[test],"Restores the reference HPALD fraction on LIM2 at fixed net HPCE. Di-HPCARP balances the probability."];
   if (test!=="hybrid") {
@@ -354,12 +423,14 @@ function render(reset=false) {
   if (reset) switches(s);
   summary(s);
   trial(s);
+  compareCaseI(s);
   drawGrid(s);
 }
 for (const id of ["reference","target","dose","metric"]) {
   $(id).addEventListener("change",()=>render(id==="reference"));
 }
 $("control").addEventListener("change",()=>trial(state()));
+$("grid-ref").addEventListener("change",()=>drawGrid(state()));
 $("pair4").addEventListener("click",()=>{
   $("control").value = "m3pair";
   trial(state());

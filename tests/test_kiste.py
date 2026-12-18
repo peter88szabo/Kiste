@@ -70,6 +70,10 @@ class Chemistry(unittest.TestCase):
             for old, new in [("alpha=0.85", "alpha=0.80"), ("hpce_from_gamma=0.025", "hpce_from_gamma=1.025"),
                              ("shift='lim1'", "shift='rcc'"), ("k16_298_s=9.37", "k16_298_s=-2.0"),
                              ("hpce_loss_s=0.0", "hpce_loss_s=-0.1"), ("capture_cm3_s=1.3e-11", "capture_cm3_s=0"),
+                             ("keq_298=0.005", "keq_298=0"), ("keq_298=0.005", "keq_298=-0.005"),
+                             ("keq_298=0.005, ", ""), (", dh_over_r_k=1653", ""),
+                             ("equilibrium='vanthoff'", "equilibrium='liu'"),
+                             ("dh_over_r_k=1653", "dh_over_r_k=NaN"),
                              ("gamma=0.15", "gamma=-1.0"), ("gamma=0.15", "gamma=0.15, hpce_cm3_s=0.1"),
                              ("hpce_from_gamma=0.025", "hpce_cm3_s=1.3e-11")]:
                 with self.subTest(change=new):
@@ -102,7 +106,7 @@ class Chemistry(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "custom.nml"
             path.write_text(mechanism("lim2").read_text().replace("alpha=0.85, gamma=0.15", "alpha=0.8")
-                            .replace("shift='lim1', k16_298_s=0.77", "shift='constant', k16_298_s=0.4"))
+                            .replace("shift='lim1', k16_298_s=1.198045", "shift='constant', k16_298_s=0.4"))
             rates = pd.read_csv(StringIO(subprocess.check_output([BIN, path], text=True)))
             np.testing.assert_allclose(rates[rates.site == "C1"].k16_s, .4)
             np.testing.assert_allclose(rates[rates.site == "C1"].HPCE_yield, .2*.0002)
@@ -121,8 +125,8 @@ class Comparisons(unittest.TestCase):
         self.assertNotIn("new", cfg["models"])
         for name, rates, hpald, hpce in [
                 ("lim1", [.520771401, 5.727854266], [.50, .50], [0, 0]),
-                ("lim2", [.77, 9.37], [.85, .50], [.00003, .0125]),
-                ("lim2_rcc", [.77, 6.12], [.85, .50], [.00003, .0125]),
+                ("lim2", [1.198045, 9.37], [.85, .50], [.00003, .0125]),
+                ("lim2_rcc", [1.198045, 6.12], [.85, .50], [.00003, .0125]),
                 ("tier2_branching", [.50, 5.80], [.85, .50], [0, 0])]:
             output = subprocess.check_output([BIN, mechanism(name)], text=True)
             table = pd.read_csv(StringIO(output)).query("T_K == 298")

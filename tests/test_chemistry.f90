@@ -82,9 +82,11 @@ program test_chemistry
   call check(model%name=='LIM2','LIM2 preset name')
   call check(all(rconst([1580,1581,1904,1905])==0),'no double counting of native shifts')
   k=rate16()
-  call close_to(k(1),.77_dp,1.e-12_dp,'LIM2 first-generation C1')
+  call close_to(k(1),1.198045_dp,1.e-12_dp,'LIM2 Case I seven-path Eckart')
   call close_to(k(2),9.37_dp,1.e-12_dp,'LIM2 first-generation C4')
-  call close_to(native_ratio(1),2.14_dp*exp(-1653._dp/298),1.e-12_dp,'Case I Z/beta')
+  call close_to(native_ratio(1),.005_dp,1.e-12_dp,'Case I Z/beta')
+  call close_to(equilibrium_ratio(model%arm(1),1,310._dp),.005_dp*exp(1653._dp*(1._dp/298-1._dp/310)), &
+       1.e-12_dp,'Case I assumed equilibrium slope')
   call close_to(native_ratio(2),.00972_dp,1.e-12_dp,'Case II Z/beta')
   call close_to(shift_rate(model%arm(2),2,310._dp),18.68_dp,1.e-12_dp,'SI interpolation node')
   call close_to(shift_rate(model%arm(2),2,320._dp),32.56_dp,1.e-12_dp,'SI upper limit')

@@ -4,7 +4,7 @@
  name='LIM2 first generation only', pathway='branches', exchange='mcm', hpcarp='novelli', photolysis='novelli'
 /
 &case_i
- shift='lim1', k16_298_s=0.77, equilibrium='liu', alpha=0.5
+ shift='lim1', k16_298_s=1.198045, equilibrium='vanthoff', keq_298=0.005, dh_over_r_k=1653, alpha=0.5
 /
 &case_ii
  shift='ucc', k16_298_s=9.37, equilibrium='ucc', alpha=0.5

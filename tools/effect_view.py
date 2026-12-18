@@ -1,11 +1,15 @@
 """Build the offline comparison page entirely from checked-in model inputs and summaries."""
 import argparse
+from hashlib import sha256
 from csv import DictReader
 import json
+from math import isclose
 from pathlib import Path
 from zipfile import ZipFile
 
+from tools.case_i import LABELS, model as case_i_model
 from tools.effect_design import DOSES, MODELS, REFERENCES, TARGETS, groups
+from tools.run_effects import SIGNALS as MEASUREMENTS
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = Path(__file__).with_name("explorer.html")
@@ -39,6 +43,11 @@ def payload(root):
         return [float(row[k])*scale for k, (_, unit, scale) in SIGNALS.items()
                 if not errors_only or unit == "%"]
 
+    def require_match(a, b, name):
+        if len(a) != len(b) or any(not isclose(x, y, rel_tol=2.e-9, abs_tol=1.e-11)
+                                   for x, y in zip(a, b)):
+            raise ValueError(f"Inconsistent {name}. Run make check-effects before building the page.")
+
     runs = {d: {} for d in DOSES}
     for r in rows("runs.csv"):
         if int(r["step_s"]) == 10:
@@ -59,6 +68,15 @@ def payload(root):
         if r["model"] in (*TARGETS, *REFERENCES):
             key = f'{float(r["hono_scale"]):g}/{float(r["inferred_fraction"]):g}'
             grid.setdefault(key, {})[r["model"]] = series(r, errors_only=True)
+    for r in rows("previous_grid.csv"):
+        key = f'{float(r["hono_scale"]):g}/{float(r["inferred_fraction"]):g}'
+        model = r["model"]+"_previous"
+        if r["model"] not in TARGETS or model in grid[key]:
+            raise ValueError(f"Unexpected or duplicate earlier pair {model} at {key}")
+        grid[key][model] = series(r, errors_only=True)
+    grid_models = set(REFERENCES) | set(TARGETS) | {t+"_previous" for t in TARGETS}
+    if len(grid) != 25 or any(set(entry) != grid_models for entry in grid.values()):
+        raise ValueError("Missing chamber grid responses")
     names = set(runs[DOSES[0]])
     used = {model for lookup in index.values() for model in lookup.values()}
     if not used.issubset(names) or any(set(block) != names for block in runs.values()):
@@ -73,7 +91,51 @@ def payload(root):
             dose = "koh" if r["run"] == "study" else "logged"
             runs[dose][model] = series(r)
             models[model] = (MODELS/(model+".nml")).read_text(encoding="utf-8")
-    return dict(signals=SIGNALS, groups={n: groups(n) for n in REFERENCES},
+    seen = set()
+    for r in rows("case_i.csv"):
+        if r["run"] not in ("study", "logged"):
+            continue
+        dose = "koh" if r["run"] == "study" else "logged"
+        target, setting = r["target"], r["setting"]
+        name = f"{target}_{setting}"
+        body = case_i_model(target, setting)
+        if sha256(body.encode()).hexdigest() != r["sha256"] or (dose, name) in seen:
+            raise ValueError(f"Stale or duplicate Case I control {name} for {dose}")
+        seen.add((dose, name))
+        runs[dose][name] = series(r)
+        if setting == "eckart":
+            require_match(runs[dose][name], runs[dose][target], f"{target} endpoint for {dose}")
+        models[name] = body
+    if len(seen) != len(DOSES)*len(TARGETS)*len(LABELS):
+        raise ValueError("Missing Case I controls")
+    for dose, key in [("koh", "1/1"), ("logged", "1/0")]:
+        for name, response in grid[key].items():
+            require_match(response, runs[dose][name][:len(response)], f"{name} grid endpoint for {dose}")
+    distances = {}
+    for filename in ("case_i_m3.csv", "case_i_windows.csv"):
+        for r in rows(filename):
+            if r["run"] not in ("study", "logged"):
+                continue
+            dose = "koh" if r["run"] == "study" else "logged"
+            signal = "err_"+MEASUREMENTS[r["metric"]]
+            key = "/".join([dose, r["target"], signal])
+            block = distances.setdefault(key, [None]*4)
+            segment = int(r.get("injection", 0))
+            if block[segment] is not None:
+                raise ValueError(f"Duplicate interval for {key}")
+            block[segment] = [int(r["n"]), *(float(r[field]) for field in
+                               ("m3_error_pct", "previous_error_pct", "eckart_error_pct",
+                                "previous_to_m3_pct", "eckart_to_m3_pct", "update_over_m3_pct"))]
+            if not segment:
+                target = r["target"]
+                metric = list(SIGNALS).index(signal)
+                expected = [runs[dose][m][metric] for m in ("m3", target+"_previous", target)]
+                require_match(block[0][1:4], expected, key+" daily errors")
+    if len(distances) != len(DOSES)*len(TARGETS)*len(MEASUREMENTS) or any(
+            None in segments for segments in distances.values()):
+        raise ValueError("Incomplete Case I comparisons by injection")
+    return dict(signals=SIGNALS, case_i=LABELS, distances=distances,
+                groups={n: groups(n) for n in REFERENCES},
                 runs=runs, models=models, index=index, effects=effects, grid=grid)
 
 

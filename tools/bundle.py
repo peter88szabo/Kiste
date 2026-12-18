@@ -25,7 +25,8 @@ def bundle(build, out):
             z.write(path, path.relative_to(ROOT))
         z.write(table, table.name)
         z.writestr("species.txt", "\n".join(species) + "\n")
-        z.write(ROOT / "docs/chemistry.md", "docs/chemistry.md")
+        for name in ("chemistry.md", "case_i.md"):
+            z.write(ROOT / "docs" / name, "docs/" + name)
     sources = [ROOT / name for name in ("Makefile", "README.md", "LICENSE", ".gitignore",
                                          "requirements.txt", "kiste.py", "kiste_io.py", "kiste_report.py", "readm.md",
                                          "study_report.py")]

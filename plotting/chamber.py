@@ -36,6 +36,8 @@ PALETTE = {
     "lim2_fig3": ("Fig. 3 estimate", "#889228", ":"),
     "lim2": ("LIM2-UCC", WARM, "-"),
     "lim2-ucc": ("LIM2-UCC", WARM, "-"),
+    "lim2-ucc_previous": ("UCC with earlier Case I", "#155687", "--"),
+    "lim2-rcc_previous": ("RCC with earlier Case I", WARM, "-."),
     "lim2-rcc": ("LIM2-RCC", "#267986", "--"),
     "lim2_rcc": ("LIM2-RCC", "#267986", "--"),
     "lim2_ucc": ("LIM2-UCC", "#267986", "--"),

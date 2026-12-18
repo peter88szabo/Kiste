@@ -4,6 +4,8 @@ The [main README](README.md) is the quick start. This guide follows one calculat
 
 **Choose the Case II calculation first.** [LIM2-UCC](models/lim2-ucc.nml) is the default `lim2`. [LIM2-RCC](models/lim2-rcc.nml) is the earlier alternative. The two files pair the shift and equilibrium curves at every temperature. `lim2_ucc` and `lim2_rcc` work as compatibility names. In the archived tables, `lim2` means UCC and `lim2_rcc` means RCC. Revision `009c04c` used `lim2` for RCC and `lim2_ucc` for UCC.
 
+**Which Case I values are active?** Both current LIM2 files use the February seven-path Eckart result and the provisional reported equilibrium. [The source check](docs/case_i.md) covers the evidence and temperature assumptions. To repeat the earlier inputs from revision `fef6d2e`, run `python3 -m tools.case_i --export results/work/case_i`. Inspect `lim2-ucc_previous.nml` or `lim2-rcc_previous.nml` there. Each file is a complete scenario.
+
 ## 1. Find the input that controls your question
 
 For interpretation of the results, open the [scientific report](report/kiste.pdf). The [LaTeX ZIP](report/kiste-latex.zip) includes the complete source and every required figure. The [report guide](report/README.md) lists the pages, data sources and commands to repeat the additional runs.
@@ -36,7 +38,7 @@ python3 kiste.py --config config/example.yaml --models mcm m2 lim1 lim2 \
 
 Open `results/tutorial/report.html` locally. It embeds the plots, so it works offline. A simple test is to inspect `results/tutorial/injections.csv`. The 4 ppbv C₅H₈ feed starts at 60 s and lasts 120 s. A second 3 ppbv feed starts at 1200 s and lasts 180 s. At 1245 s a 0.5 ppbv NO pulse overlaps that feed. NO then evolves chemically. There are no observation scores for this synthetic box.
 
-`make rates` prints two rows per temperature. Check `k16_s`, `Keq_Z_beta`, the four yield columns and the partial capture coefficients. At 298 K the LIM2 shift rates are 0.77 and 9.37 s⁻¹. A rate-table calculation needs no EDF and is a quick check before a long experiment.
+`make rates` prints two rows per temperature. Check `k16_s`, `Keq_Z_beta`, the four yield columns and the partial capture coefficients. At 298 K the LIM2-UCC shift rates are 1.198045 and 9.37 s⁻¹. The Z/β ratios are 0.005 and 0.00972. LIM2-RCC keeps the same Case I inputs and uses 6.12 s⁻¹ and 0.00985 in Case II. A rate-table calculation needs no EDF and is a quick check before a long experiment.
 
 ## 3. Run the Novelli comparisons
 
@@ -62,6 +64,20 @@ For the full set of reports with the same layout as the delivered results, run `
 
 ### Separate the causes of the model differences
 
+For the Case I change, `make case-i-compare OUT=results/work JOBS=2` runs the four schedules, checks the M3 comparison, and writes `results/work/effects/case_i.csv`. It tests the old inputs, each new parameter alone, the full pair, the two spreadsheet K values and a temperature-independent K. The [results by feed](results/effects/case_i_windows.csv), [product means](results/effects/case_i_products.csv) and [earlier isomer exposures](results/effects/previous_exposure.csv) help explain the changes. With the original local files, `make audit-case-i` reproduces the seven-path rate without running the chamber.
+
+The [Case I guide](docs/case_i.md) explains the earlier rate and K, the new pair, and why restoring only one of them can give a misleading comparison. The following command generates all fourteen namelists without the private workbooks. Use the same names with `lim2-rcc` for the RCC controls. Add `--doses logged` for nominal amounts.
+
+```sh
+python3 -m tools.case_i --export results/work/case_i
+python3 kiste.py --models m3 results/work/case_i/lim2-ucc_previous.nml \
+  results/work/case_i/lim2-ucc_rate_only.nml \
+  results/work/case_i/lim2-ucc_equilibrium_only.nml lim2-ucc \
+  --out results/work/case_i_steps --jobs 2
+```
+
+The [Case I time series](results/reports/case_i_chamber.pdf) show both LIM2 variants. The [direct distances](results/effects/case_i_m3.csv) compare trajectories at valid instrument times, with the sum of absolute M3 concentrations as denominator. The [interval scores](results/effects/case_i_windows.csv) also show how the agreement changes after each addition. Use `python3 -m tools.case_i --out results --check` to verify these three Case I summaries without the original chamber measurements.
+
 For an isolated test of the Case II kinetics, run `python3 kiste.py --models m3 m3_case2_ucc m3_case2_rcc lim2-ucc lim2-rcc --out results/work/m3`. Both [UCC](models/m3_case2_ucc.nml) and [RCC](models/m3_case2_rcc.nml) controls keep the Case I mechanism and the 75% HPALD fraction of M3. `make m3-compare OUT=results/work JOBS=2` also tests the nominal schedules. See the [two-page comparison](results/reports/m3_diagnostics.pdf) and [window scores](results/effects/m3_windows.csv).
 
 The full [factor analysis](docs/lim2_effects.md) compares both LIM2 variants to eight reference mechanisms. For the archived numbers, use `make check-effects`. No chamber files are needed for that check. For a new calculation with the original measurements use the **same output root** for all steps.
@@ -75,7 +91,7 @@ make check-effects OUT=results/repeat
 
 The third step integrates more than two thousand model and dose combinations. Matching calculations are reused from `build/effects/`. Each record is keyed to the solver, code, namelist, chamber forcing, event and measurement inputs. A repeated command completes any missing cases. The new CSVs and `models.zip` are written under `results/repeat/effects/`. The solver uses ordinary Fortran namelists throughout. For a quick comparison of two or three changed rates, copy a model as in Section 4 and run it directly.
 
-To select an input visually, download [the offline comparison](report/lim2-explorer.html), open it in your browser and choose the chemistry and signal. The **Save model** link gives the exact `.nml` for the displayed selection. The two dose choices change the experiment separately. Pass `--doses logged` for the nominal amounts or `--doses koh` for inferred amounts. The explorer uses archived results and requires no network connection.
+To select an input visually, download [the offline comparison](report/lim2-explorer.html), open it in your browser and choose the chemistry and signal. The **Save model** link gives the exact `.nml` for the displayed selection. The two dose choices change the experiment separately. Pass `--doses logged` for the nominal amounts or `--doses koh` for inferred amounts. The explorer uses archived results and requires no network connection. Section 03 lists seven Case I settings with their effects. Choose a measured signal to compare each injection interval against SAPHIR and M3. Select a Case I row to load its model into section 02 for export.
 
 To reproduce one hybrid from the index, open [models.csv](results/effects/models.csv), find the target, reference and active switches, and extract the matching `.nml` from the [model archive](results/effects/models.zip). For example, the following commands re-run the Case II shift change alone on the M3 reference with explicit capture.
 
@@ -105,7 +121,8 @@ Edit the copy, keeping the three sections and the closing `/` on its own line. T
  name='Trial C1', pathway='resolved', exchange='mcm', hpcarp='novelli', photolysis='novelli'
 /
 &case_i
- shift='lim1', k16_298_s=0.90, equilibrium='liu'
+ shift='lim1', k16_298_s=0.90
+ equilibrium='vanthoff', keq_298=0.005, dh_over_r_k=1653
  capture_cm3_s=2.4e-11, alpha=0.80
  hpald_from_alpha=1.0, hpald_from_gamma=0.0, hpce_from_gamma=0.0002
  hpald_j_scale=1.0, hpald_oh_scale=1.0, hpce_loss_s=0.0
@@ -132,6 +149,7 @@ The Case I label denotes addition of OH to C1. Its first-generation Z-δ peroxy 
 | Experiment | Exact change |
 |:--|:--|
 | Double one intrinsic 1,6-H rate at all T | Multiply that case's `k16_298_s` by 2 while retaining its `shift` and `equilibrium`. For a profile without an anchor, first read its value at 298 K |
+| Change Z/β in either case | Use `equilibrium='vanthoff', keq_298=0.005, dh_over_r_k=1653`. Change the positive ratio and ΔH/R as needed. Set `dh_over_r_k=0` for a constant ratio. Remove both numeric fields when switching to a built-in equilibrium profile |
 | Keep a 298 K rate constant across the run | Set `shift='constant'` and specify `k16_298_s`. A table-based equilibrium still has its own temperature limits |
 | Compare the alternate Case II calculation | Use [lim2-rcc.nml](models/lim2-rcc.nml) for the paired RCCSD(T) calculation at 6.12 s⁻¹. The earlier [lim2_ucc.nml](models/lim2_ucc.nml) gives the same chemistry as the current [lim2.nml](models/lim2.nml) |
 | Change the capture site | Supply `alpha` only or change `alpha` and `gamma` together so their sum remains one |

@@ -82,8 +82,50 @@ def m3_tables(root, base, lookup, add):
                        for model,label in order))
 
 
+def case_i_tables(root, figures, add):
+    """Paired Case I responses from both Case II treatments and all schedules."""
+    from tools.case_i import LABELS as settings, read, verify
+    from tools.effect_design import TARGETS
+    verify(root)
+    data = read(root)
+    controls = []
+    for case, label in settings.items():
+        a, b = [data.loc["study", target, case] for target in TARGETS]
+        controls.append(row(label, f"{a.Z_I/1.e6:.3f}", f"{a.F16_I:.3f}", f"{a.F_HPALD:.3f}",
+                            *(f"{v[key]:.2f}" for v in (a,b) for key in ("err_OH","err_products"))))
+    add("CaseIControls", controls)
+    transfers = []
+    for run, label in [("day18","18 log"),("day19","19 log"),("logged","20 log"),("study","20 inferred")]:
+        for j, target in enumerate(TARGETS):
+            pair = data.loc[run,target].drop(columns="sha256")
+            change = pair.loc["eckart"]-pair.loc["previous"]
+            transfers.append(row(label if j==0 else "", target[-3:].upper(), signed(change.F16_I, 3),
+                                 *(signed(change[k]) for k in ("err_OH","err_HO2","err_products","err_CO"))))
+    add("CaseIDays", transfers)
+    dist = pd.read_csv(root/"effects/case_i_m3.csv").set_index(["run", "target", "metric"]).sort_index()
+    ucc = dist.loc["study","lim2-ucc"].loc[METRICS]
+    add("CaseIMthree", (numbers(label, ucc.loc[k, ["m3_error_pct","previous_error_pct","eckart_error_pct",
+                              "previous_to_m3_pct","eckart_to_m3_pct","update_over_m3_pct"]], ".2f")
+                           for k,label in zip(METRICS,LABELS)))
+    windows = pd.read_csv(root/"effects/case_i_windows.csv").set_index(
+        ["run", "target", "metric", "injection"]).sort_index()
+    short = []
+    for metric, label in [("OH_cm3", "OH"), ("PRODUCT_ppb", "GC sum")]:
+        for n in range(1, 4):
+            w = windows.loc["study", "lim2-ucc", metric, n]
+            short.append(row(label if n == 1 else "", n, int(w.n),
+                             *(f"{w[k]:.2f}" for k in ("m3_error_pct", "previous_error_pct",
+                               "eckart_error_pct", "previous_to_m3_pct", "eckart_to_m3_pct"))))
+    add("CaseIWindows", short)
+    if figures is not None:
+        from tools.effect_figures import case_i, case_i_windows
+        case_i(figures, data)
+        case_i_windows(figures, windows)
+
+
 def effect_assets(root, figures, add):
     """Match the factor design to the mechanisms in the standard study."""
+    from tools.chamber_grid import previous_grid
     from tools.effect_analysis import MODELS as selectors, OUTPUTS, load
     from tools.effect_design import REFERENCES, TARGETS, design, groups
 
@@ -104,6 +146,7 @@ def effect_assets(root, figures, add):
     scores = pd.read_csv(root/"study/scores.csv").set_index(["model","metric"])
     obs = scores.loc["lim2", "PRODUCT_ppb"].obs_mean
     grid = pd.read_csv(f/"chamber_grid.csv").set_index(["inferred_fraction","hono_scale","model"]).sort_index()
+    previous = previous_grid(f, grid)
     if len(files) != 1127 or len(runs) != 2310 or len(grid) != 300:
         raise ValueError("Check the matched design before regenerating this edition")
     m3_tables(root, base, lookup, add)
@@ -190,9 +233,12 @@ def effect_assets(root, figures, add):
     cols = ["err_OH","err_HO2","err_RO2","err_kOH","err_isoprene","err_products","err_CO"]
     count = []
     for target in TARGETS:
+        current = grid.xs(target,level="model")[cols]
         for m in ["m1","m2","m3","lim1"]:
-            wins = (grid.xs(target,level="model")[cols] < grid.xs(m,level="model")[cols]).sum()
+            wins = (current < grid.xs(m,level="model")[cols]).sum()
             count.append(row(target[-3:].upper(),NAMES[m],*wins))
+        wins = (current < previous.xs(target,level="model")[cols]).sum()
+        count.append(row(target[-3:].upper(),"Earlier pair",*wins))
     add("Grid", count)
     # Keep the condensed closing tables tied to the same unrounded results.
     source = both.loc[ucc, "lim1"].err_OH
@@ -265,9 +311,16 @@ def assets(root=RESULTS, figures=None):
     summary = pd.read_csv(study / "summary.csv").set_index("model")
     np.testing.assert_array_equal(summary.n_times, 385)
     rates = pd.read_csv(root / "reference_rates_all.csv").set_index(["model", "T_K", "site"])
+    for model, aliases, pair in [("lim2-ucc", ("lim2", "lim2_ucc"), (9.37, .00972)),
+                                 ("lim2-rcc", ("lim2_rcc",), (6.12, .00985))]:
+        r = rates.loc[model]
+        for alias in aliases:
+            pd.testing.assert_frame_equal(r, rates.loc[alias])
+        for site, (k, ratio), branch in [("C1", (1.198045, .005), .0002), ("C4", pair, .025)]:
+            anchor = r.loc[298, site]
+            np.testing.assert_allclose([anchor.k16_s, anchor.Keq_Z_beta, anchor.HPCE_from_gamma],
+                                       [k, ratio, branch], rtol=1.e-10)
     r = rates.loc["lim2"]
-    np.testing.assert_allclose([r.loc[298, "C1"].HPCE_from_gamma, r.loc[298, "C4"].HPCE_from_gamma],
-                               [.0002, .025])
     kinetic = []
     for temp in sorted(r.index.unique("T_K")):
         values = [rates.loc[model, temp, site] for model, site in
@@ -333,7 +386,8 @@ def assets(root=RESULTS, figures=None):
                         f"{x.mean_HPCE1_ppt:.4f}", f"{x.mean_HPCE4_ppt:.3f}") for m, x in
                     summary.loc[["lim1", "lim2_shift", "lim2_no_hpce", "lim2", "lim2_rcc", "lim2_fig3"]].iterrows()))
     bulk = []
-    for m, paper in zip(["novelli_mcm", "m1", "m2", "m3", "lim1", "lim2"], ["0.002","0.002","0.006","0.006","0.008","---"]):
+    for m, paper in zip(["novelli_mcm", "m1", "m2", "m3", "lim1", "lim2_rcc", "lim2"],
+                        ["0.002", "0.002", "0.006", "0.006", "0.008", "---", "---"]):
         x = summary.loc[m]
         bulk.append(row(NAMES[m], paper, *(f"{v:.5f}" for v in
                         [x.pool_weighted_kbulk_s, x.mean_kbulk_ss_s, x.mean_kbulk_ss_298_s])))
@@ -429,6 +483,7 @@ def assets(root=RESULTS, figures=None):
         paper_figures.tradeoffs(figures, shifts)
         paper_figures.transfer(figures, run_ratios)
         paper_figures.products(figures, formed)
+    case_i_tables(root, figures, add)
     effect_assets(root, figures, add)
     return "\n".join(data)
 
